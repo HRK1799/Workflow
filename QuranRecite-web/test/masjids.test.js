@@ -11,6 +11,7 @@ const HOME = [24.8607, 67.0011];
 test('only a rounded area is sent, never the position', () => {
   const a = roundedArea(...HOME);
   assert.equal(a.key, '24.9,67');
+  assert.ok(a.s <= 24.8607 && a.n >= 24.8607 && a.w <= 67.0011 && a.e >= 67.0011, 'the area holds the learner');
   const q = overpassQuery(a);
   assert.ok(!q.includes('24.8607') && !q.includes('67.0011'), q);
   assert.ok(roundedArea(24.86, 67.04).key === roundedArea(24.88, 66.98).key, 'nearby positions share one area');
@@ -29,22 +30,33 @@ test('parse and sort by distance, with direction', () => {
   assert.equal(near[0].osm, 'https://www.openstreetmap.org/node/101');
 });
 
-test('masjidsAround falls back to the second server and caches the area', async () => {
+test('masjidsAround asks all servers at once, takes the first good answer, cancels the rest, caches', async () => {
   const calls = [];
-  const fetchImpl = async (url, init) => {
+  const aborted = [];
+  const fetchImpl = (url, init) => {
     calls.push({ url, body: init.body });
-    if (url === OVERPASS_SERVERS[0]) throw new Error('reset');
-    return json(sample);
+    init.signal.addEventListener('abort', () => aborted.push(url));
+    if (url === OVERPASS_SERVERS[0]) return Promise.reject(new Error('reset'));
+    if (url === OVERPASS_SERVERS[1]) return Promise.resolve(json({ remark: 'busy' }, 504));
+    if (url === OVERPASS_SERVERS[2]) return new Promise((r) => setTimeout(() => r(json(sample)), 20));
+    return new Promise(() => {}); // never answers
   };
   const storage = memory();
   const r = await masjidsAround(...HOME, { fetchImpl, storage, now: 1000 });
   assert.equal(r.list.length, 4);
-  assert.deepEqual(calls.map((c) => c.url), OVERPASS_SERVERS);
-  assert.ok(!decodeURIComponent(calls[1].body).includes('24.8607'));
+  assert.deepEqual(calls.map((c) => c.url).sort(), [...OVERPASS_SERVERS].sort());
+  assert.ok(calls.every((c) => !decodeURIComponent(c.body).includes('24.8607')));
+  assert.ok(aborted.includes(OVERPASS_SERVERS[3]), 'the server that never answered is cancelled');
   const again = await masjidsAround(...HOME, { fetchImpl, storage, now: 2000 });
   assert.equal(again.fromCache, true);
-  assert.equal(calls.length, 2, 'no request for a cached area');
-  await assert.rejects(masjidsAround(10, 10, { fetchImpl: async () => { throw new Error('down'); }, storage }), /could not be reached/);
+  assert.equal(calls.length, 4, 'no request for a cached area');
+});
+
+test('when no server answers in time, a plain message', async () => {
+  await assert.rejects(
+    masjidsAround(10, 10, { fetchImpl: (u, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted')))), storage: memory(), timeoutMs: 30 }),
+    /did not answer in time/,
+  );
 });
 
 test('duplicate check finds a masjid already mapped within 150 m', () => {

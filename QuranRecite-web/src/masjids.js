@@ -2,23 +2,31 @@
 // rounded to about 10 km to an Overpass server, then sorts by distance on the phone, so the exact position stays on
 // the device. Adding: a public OpenStreetMap note at the masjid's place, which local mappers verify and map.
 
-export const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+/** Public Overpass servers, asked at the same time; the first good answer wins and the others are cancelled. */
+export const OVERPASS_SERVERS = [
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
 export const NOTES_API = 'https://api.openstreetmap.org/api/0.6/notes';
 const CACHE_KEY = 'masjidAreas';
 const CACHE_MS = 24 * 3600000;
 
-/** The area sent: centred on the position rounded to 0.1° (about 11 km), 0.15° of latitude each way. */
+/** The area sent: centred on the position rounded to 0.1° (about 11 km), 0.1° of latitude each way (about 22 km
+ * across), so it always holds the learner and the masjids around them. */
 export function roundedArea(lat, lng) {
   const cLat = Math.round(lat * 10) / 10;
   const cLng = Math.round(lng * 10) / 10;
-  const dLat = 0.15;
-  const dLng = Math.min(1, 0.15 / Math.max(0.2, Math.cos((cLat * Math.PI) / 180)));
+  const dLat = 0.1;
+  const dLng = Math.min(1, 0.1 / Math.max(0.2, Math.cos((cLat * Math.PI) / 180)));
   const r = (x) => Math.round(x * 1000) / 1000;
   return { key: `${cLat},${cLng}`, s: r(cLat - dLat), w: r(cLng - dLng), n: r(cLat + dLat), e: r(cLng + dLng) };
 }
 
-export function overpassQuery({ s, w, n, e }, limit = 500) {
-  return `[out:json][timeout:25];nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${e});out center tags ${limit};`;
+/** Every masjid of the area: no cap, since the server's order is not by distance (a dense city has thousands). */
+export function overpassQuery({ s, w, n, e }) {
+  return `[out:json][timeout:25];nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${e});out center tags;`;
 }
 
 export function distanceKm(lat1, lng1, lat2, lng2) {
@@ -80,32 +88,34 @@ function writeCache(storage, key, list, now) {
 }
 
 /** The masjids of the rounded area around a position, from the cache or the first Overpass server that answers. */
-export async function masjidsAround(lat, lng, { fetchImpl = fetch, storage = globalThis.localStorage, now = Date.now(), timeoutMs = 25000 } = {}) {
+export async function masjidsAround(lat, lng, { fetchImpl = fetch, storage = globalThis.localStorage, now = Date.now(), timeoutMs = 30000 } = {}) {
   const area = roundedArea(lat, lng);
   const cached = readCache(storage, area.key, now);
   if (cached) return { list: cached, area, fromCache: true };
-  let lastError;
-  for (const server of OVERPASS_SERVERS) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), timeoutMs);
-    try {
+  const body = `data=${encodeURIComponent(overpassQuery(area))}`;
+  const controllers = OVERPASS_SERVERS.map(() => new AbortController());
+  const timer = setTimeout(() => controllers.forEach((c) => c.abort()), timeoutMs);
+  try {
+    const list = await Promise.any(OVERPASS_SERVERS.map(async (server, i) => {
       const res = await fetchImpl(server, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(overpassQuery(area))}`,
-        signal: ctl.signal,
+        body,
+        signal: controllers[i].signal,
       });
       if (!res.ok) throw new Error(`map server ${res.status}`);
-      const list = parseMasjids(await res.json());
-      writeCache(storage, area.key, list, now);
-      return { list, area, fromCache: false };
-    } catch (e) {
-      lastError = e;
-    } finally {
-      clearTimeout(timer);
-    }
+      const json = await res.json();
+      if (!Array.isArray(json?.elements)) throw new Error('map server sent no list');
+      return parseMasjids(json);
+    }));
+    writeCache(storage, area.key, list, now);
+    return { list, area, fromCache: false };
+  } catch {
+    throw new Error('The masjid map did not answer in time (its free servers are sometimes busy). Please try again in a minute.');
+  } finally {
+    clearTimeout(timer);
+    controllers.forEach((c) => c.abort()); // stop the slower servers
   }
-  throw new Error(`The masjid map could not be reached (${lastError?.message ?? 'no answer'}). Try again in a minute.`);
 }
 
 /** Masjids already mapped within `meters` of a point (the duplicate check before adding one). */
