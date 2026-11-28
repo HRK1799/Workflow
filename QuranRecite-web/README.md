@@ -16,7 +16,7 @@ and prints what it heard and `client.diagnose()` to the console.
 
 ## What it does
 
-Three tabs: **Today**, **Recite** and **Qibla**.
+Four tabs: **Today**, **Recite**, **Masjids** and **Qibla**.
 
 - **Prayer times (Today):** the five prayers with when each starts and ends, the next prayer with a countdown,
   sunrise and the Islamic midnight; methods MWL, ISNA, Egypt, Umm al-Qura and Karachi, Asr Shafi'i or Hanafi,
@@ -26,6 +26,11 @@ Three tabs: **Today**, **Recite** and **Qibla**.
   Listen, Practise it and Bookmark.
 - **Review today (Today):** a revision (muraja'a) plan: each ayah recited with a check gets a next date, doubling
   after a clear take (1, 2, 4 … 60 days), tomorrow after differences (`src/review.js`).
+- **Masjids:** masjids near you from OpenStreetMap (© OpenStreetMap contributors, ODbL) via an Overpass server,
+  with a fallback server and a one-day cache; only an area rounded to about 10 km is sent, and distances are
+  computed on the phone (`src/masjids.js`). **Add a missing masjid**: a short form (name, type, Jumu'ah, details,
+  geotag), a duplicate check within 150 m, then a public OpenStreetMap note that local mappers verify; your
+  submissions and their status are kept on the phone.
 - **Qibla:** bearing and distance from the saved location, and a live compass where the phone has one
   (`src/qibla.js`, `src/qiblaview.js`).
 

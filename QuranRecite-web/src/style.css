@@ -105,3 +105,15 @@ input[type='number'] { font: inherit; padding: 0.45rem; border-radius: 8px; bord
   background: linear-gradient(var(--accent), #1e7b34); border-radius: 3px; }
 .qibla-needle span { position: absolute; bottom: -1.6rem; left: 50%; transform: translateX(-50%); font-size: 1.6rem; }
 .dial.aligned .dial-rose { border-color: #1e7b34; box-shadow: 0 0 0 6px color-mix(in srgb, #1e7b34 25%, transparent); }
+.tabbar button { padding: 0.3rem 0.6rem; }
+.masjid-list { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.masjid-list li { border: 1px solid color-mix(in srgb, CanvasText 12%, Canvas); border-radius: 10px; padding: 0.6rem 0.75rem; }
+.masjid-name { font-weight: 600; }
+.masjid-ar { font-family: 'Noto Naskh Arabic', 'Geeza Pro', serif; margin-inline-start: 0.4rem; }
+.masjid-meta { font-size: 0.85rem; opacity: 0.75; margin: 0.15rem 0 0.4rem; }
+.masjid-links { display: flex; gap: 0.8rem; font-size: 0.9rem; }
+input:not([type='checkbox']), textarea { font: inherit; padding: 0.45rem; border-radius: 8px; border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas); min-width: 0; width: 100%; box-sizing: border-box; }
+.block-label { display: block; margin: 0.6rem 0 0.25rem; }
+.problems { color: #b3261e; margin: 0.4rem 0; padding-left: 1.2rem; }
+.problems:empty { display: none; }
+.note-text { white-space: pre-wrap; font: 0.85rem/1.5 ui-monospace, monospace; background: color-mix(in srgb, CanvasText 6%, Canvas); padding: 0.6rem; border-radius: 8px; }
