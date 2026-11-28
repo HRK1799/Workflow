@@ -20,10 +20,34 @@
     <p class="note">Written from the sounds the model heard, so the spelling follows pronunciation, not the mushaf.</p>
     <p id="status">Getting the model ready…</p>
     <div class="buttons">
-      <button id="recite" disabled>Recite</button>
+      <button id="recite" class="primary" disabled>Recite</button>
       <button id="stop" hidden>Stop</button>
       <button id="sample" hidden>Play a sample clip</button>
     </div>
+
+    <section id="take" class="card" hidden>
+      <h2>Your take</h2>
+      <div class="row">
+        <label for="effect">Voice</label>
+        <select id="effect"></select>
+        <button id="playTake">▶ Play</button>
+      </div>
+      <div id="ai" hidden>
+        <div class="row"><button id="playAi">▶ AI voice</button></div>
+        <p class="note">Sends this take to an AI voice service, which re-voices it in a generic synthetic voice (not a real reciter).</p>
+      </div>
+    </section>
+
+    <section id="compare" class="card">
+      <h2>Listen to a reciter</h2>
+      <div class="grid">
+        <label for="surah">Surah</label><select id="surah"></select>
+        <label for="ayah">Ayah</label><select id="ayah"></select>
+        <label for="reciter">Reciter</label><select id="reciter"></select>
+      </div>
+      <div class="row"><button id="playReciter">▶ Play reciter</button></div>
+      <p class="note">Recordings from everyayah.com.</p>
+    </section>
   </main>
   <script type="module" src="/src/main.js"></script>
 </body>

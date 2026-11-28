@@ -1,16 +1,22 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; --accent: #2a3b8f; }
 body { margin: 0; background: Canvas; color: CanvasText; }
-main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
+main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; display: flex; flex-direction: column; gap: 1rem; }
 h1 { margin: 0; }
+h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
 #heard { min-height: 8rem; padding: 1rem; border-radius: 12px; background: color-mix(in srgb, CanvasText 8%, Canvas);
   display: flex; flex-direction: column; gap: 0.75rem; }
 #arabic { font: 600 2rem/2 'Noto Naskh Arabic', 'Geeza Pro', serif; text-align: right; margin: 0; overflow-wrap: anywhere; }
 #tokens { font: 0.8rem/1.5 ui-monospace, monospace; opacity: 0.6; margin: 0; overflow-wrap: anywhere; }
 #tokens:empty { display: none; }
 #tentative { opacity: 0.45; }
-.note { font-size: 0.8rem; opacity: 0.6; margin: -0.5rem 0 0; }
+.note { font-size: 0.8rem; opacity: 0.6; margin: 0.25rem 0 0; }
 #status { font-size: 0.9rem; opacity: 0.75; margin: 0; }
-.buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-button { font: inherit; padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid currentColor; cursor: pointer; }
-#recite { background: #2a3b8f; color: white; border-color: #2a3b8f; }
+.buttons, .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.card { border: 1px solid color-mix(in srgb, CanvasText 15%, Canvas); border-radius: 12px; padding: 1rem; }
+.grid { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+label { font-size: 0.9rem; }
+select { font: inherit; padding: 0.45rem; border-radius: 8px; min-width: 0; max-width: 100%; }
+button { font: inherit; padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid currentColor; cursor: pointer;
+  background: Canvas; color: CanvasText; }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); }
 button:disabled { opacity: 0.5; cursor: default; }

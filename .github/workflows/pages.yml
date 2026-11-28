@@ -34,6 +34,7 @@ jobs:
       - run: npm run build
         env:
           VITE_QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
+          VITE_VOICE_URL: ${{ vars.VOICE_URL }}
           PAGES_BASE: /Workflow/
       - uses: actions/upload-pages-artifact@v3
         with:
