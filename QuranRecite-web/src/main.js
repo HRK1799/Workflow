@@ -1,16 +1,25 @@
 // Quran Recite: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
 // reports what it heard; this page shows that output as it is and judges nothing.
 import { TajweedClient } from '@quran-lab/tajweedformer';
+import { tokensToArabic } from './arabic.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
 
-/** Settled tokens as they are, the tail that can still change in grey. */
+/** What was heard, as Arabic letters: the settled part as it is, the tail that can still change in grey. */
 function show(decoded) {
   const names = decoded.tokens.map((t) => t.name);
   const settled = Math.min(decoded.settled, names.length);
-  $('settled').textContent = names.slice(0, settled).join(' ');
-  $('tentative').textContent = names.slice(settled).join(' ');
+  const all = tokensToArabic(names, { final: decoded.isFinal });
+  const fixed = decoded.isFinal ? all : tokensToArabic(names.slice(0, settled), { final: false });
+  const split = all.startsWith(fixed) ? fixed.length : 0;
+  $('settled').textContent = all.slice(0, split);
+  $('tentative').textContent = all.slice(split);
+  $('tokens').textContent = names.join(' ');
+}
+
+function clear() {
+  for (const id of ['settled', 'tentative', 'tokens']) $(id).textContent = '';
 }
 
 const describe = (e) => (e && e.code ? `${e.code}: ${e.fix ?? e.message}` : String(e));
@@ -22,8 +31,7 @@ let session = null;
 /** One take: the microphone (from undefined) or a sample clip. Ends after 1.5 s of silence, on Stop, or when the page is hidden. */
 async function take(from) {
   if (!model || session) return;
-  $('settled').textContent = '';
-  $('tentative').textContent = '';
+  clear();
   $('recite').hidden = true;
   $('stop').hidden = false;
   status(from ? `Playing sample clip ${from.name}…` : 'Listening…');
