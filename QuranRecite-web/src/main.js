@@ -141,9 +141,9 @@ async function take(clip) {
   }
   session = null;
   setBusy(false);
-  let clear = false;
-  if (check && heads && samples?.length) clear = await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
-  if (samples?.length) { practice.addTake({ surah, ayah, clear }); showProgress(); if (clear) refreshAyah(); }
+  let noDifferences = false;
+  if (check && heads && samples?.length) noDifferences = await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
+  if (samples?.length) { practice.addTake({ surah, ayah, clear: noDifferences }); showProgress(); if (noDifferences) refreshAyah(); }
   return finalText;
 }
 
@@ -155,6 +155,41 @@ async function stopTake() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && mic) stopTake(); });
 
 // ---- The correction log ------------------------------------------------------------------------------------------
+
+let tajweedTable = null;
+/** The tajweed table, fetched once (about 250 KB compressed) when the first take is checked. */
+async function loadTable() {
+  tajweedTable ??= fetch(`${import.meta.env.BASE_URL}tajweed-table.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const t = await tajweedTable;
+  if (!t) tajweedTable = null; // try again next time
+  return t;
+}
+
+function citeBlock(c) {
+  const box = document.createElement('div');
+  box.className = 'cite';
+  const head = Object.assign(document.createElement('p'), { className: 'cite-head', textContent: 'Where the books state this rule' });
+  const name = document.createElement('p');
+  name.append(Object.assign(document.createElement('span'), { lang: 'ar', dir: 'rtl', className: 'cite-ar', textContent: c.name_ar ?? '' }));
+  if (c.name_en) name.append(` (${c.name_en})`);
+  box.append(head, name);
+  if (c.row) {
+    const r = c.row;
+    const where = [r.work_ar, r.work].filter(Boolean).join(' · ');
+    const place = [r.volume != null ? `vol. ${r.volume}` : null, r.page != null ? `p. ${r.page}` : null, r.bayt != null ? `bayt ${r.bayt}` : null].filter(Boolean).join(', ');
+    const p = document.createElement('p');
+    p.textContent = [where, r.author, r.edition, place].filter(Boolean).join(' — ');
+    box.append(p);
+    if (r.excerpt && !r.remark) box.append(Object.assign(document.createElement('p'), { lang: 'ar', dir: 'rtl', className: 'cite-excerpt', textContent: r.excerpt }));
+    const s = Object.assign(document.createElement('p'), { className: 'note', textContent: c.statusWords ?? '' });
+    if (r.url) {
+      const a = Object.assign(document.createElement('a'), { href: r.url, target: '_blank', rel: 'noopener', textContent: 'Open the page' });
+      s.append(' · ', a);
+    }
+    box.append(s);
+  }
+  return box;
+}
 
 async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
   const why = cannotJudge(model);
@@ -169,9 +204,14 @@ async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
     await model.reference.fetch();
     const ref = await model.reference.units(surah, ayah);
     const names = Array.from({ length: model.tokens.count }, (_, id) => model.tokens.name(id));
-    const { entries } = correctionLog({ heads, calibration: model.calibration.json, context, ref, names });
+    const table = await loadTable();
+    const { entries, madd } = correctionLog({
+      heads, calibration: model.calibration.json, context, ref, names, table, surah, ayah, qalqalah: $('checkQalqalah').checked,
+    });
+    $('logScope').textContent = `Checked: letters, vowels${madd ? ', madd (lengthening)' : ''}${$('checkQalqalah').checked ? ', qalqalah (experimental)' : ''}.`
+      + (madd ? '' : ' Madd could not be checked for this ayah.');
     if (!entries.length) {
-      $('logSummary').innerHTML = '<span class="log-ok">✓ No differences found</span> in the letters and vowels of ';
+      $('logSummary').innerHTML = '<span class="log-ok">✓ No differences found</span> in ';
       $('logSummary').append(`${where}.`);
       return true;
     }
@@ -180,10 +220,13 @@ async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
       const li = document.createElement('li');
       li.innerHTML = `<span class="log-what"></span>
         <div class="log-words"><span>The ayah has</span><span lang="ar" dir="rtl" class="log-expected"></span>
-        <span>The model heard</span><span lang="ar" dir="rtl" class="log-heard"></span></div>`;
+        <span class="heard-label">The model heard</span><span lang="ar" dir="rtl" class="log-heard"></span></div>`;
       li.querySelector('.log-what').textContent = `Word ${e.word}: ${e.what}`;
       li.querySelector('.log-expected').textContent = e.expected;
-      li.querySelector('.log-heard').textContent = e.heard;
+      if (e.heard) li.querySelector('.log-heard').textContent = e.heard;
+      else { li.querySelector('.log-heard').remove(); li.querySelector('.heard-label').remove(); }
+      if (e.detail) li.append(Object.assign(document.createElement('p'), { className: e.experimental ? 'log-detail experimental' : 'log-detail', textContent: e.detail }));
+      if (e.cite) li.append(citeBlock(e.cite));
       $('logEntries').append(li);
     }
   } catch (e) {
@@ -231,6 +274,8 @@ $('ayah').onchange = () => { store.set('ayah', $('ayah').value); refreshAyah(); 
 $('reciter').onchange = () => store.set('reciter', $('reciter').value);
 try { $('checkTake').checked = store.get('checkTake', '1') === '1'; } catch { /* default on */ }
 $('checkTake').onchange = () => store.set('checkTake', $('checkTake').checked ? '1' : '0');
+$('checkQalqalah').checked = store.get('checkQalqalah', '0') === '1';
+$('checkQalqalah').onchange = () => store.set('checkQalqalah', $('checkQalqalah').checked ? '1' : '0');
 
 // ---- The ayah: text, navigation, bookmarks, progress ---------------------------------------------------------------
 

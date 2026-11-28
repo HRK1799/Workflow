@@ -32,8 +32,8 @@ and prints what it heard and `client.diagnose()` to the console.
 - **Correction log:** choose the ayah, recite it, and the log lists where the model heard something other than what
   the ayah has, with **▶ Hear the correct recitation**. It comes only from Quran Lab's documented feedback engine
   (`src/feedback/engine.js`, https://sdk.quranlab.ai/docs/engine) with the model's own calibration, strict set,
-  validated checks (letters and vowels, per-word readout). Madd and shadda are not checked yet (they need the
-  quran-tajweed-phonetics table). The engine passes Quran Lab's engine vectors in `test/engine.test.js`; in a dev
+  validated checks (letters, vowels, madd, per-word readout); qalqalah only when chosen (experimental); shadda
+  never (off in this calibration). Under madd and qalqalah notes: where the books state the rule. The engine passes Quran Lab's engine vectors in `test/engine.test.js`; in a dev
   build, `/?engine-check` runs the live check on every sample clip in every context.
 - **Listen to a reciter:** the same ayah by published reciters, from everyayah.com (`src/quran.js`).
 - **AI voice (optional):** re-voices your take in a generic synthetic voice through `QuranRecite-voice/` (a
@@ -47,3 +47,16 @@ A production web key works only from the site's exact `https://` origin. Once th
 assistant to add it to the key and get the production key, then set it as `VITE_QURANLAB_KEY` in
 `.env.production.local` or the host's build environment (never commit it), and `npm run build`. If the site sends a
 Content-Security-Policy, add the lines from the SDK's README.
+
+## Tajweed table
+
+`public/tajweed-table.json` (madd entries, shadda and qalqalah letters, rule citations; about 250 KB compressed) is
+built once from Quran Lab's dataset and loaded when the first take is checked:
+
+```sh
+# the dataset at a pinned revision (quran_phonetics.jsonl, rulings.jsonl, rule_citations.jsonl) into a folder, then:
+python3 tools/build_tajweed_table.py --dataset <folder> --dataset-revision <revision> --g2p-commit <quran-g2p commit> \
+  --out public/tajweed-table.json
+```
+
+`test/tajweed-table.test.js` checks it against Quran Lab's engine vectors.

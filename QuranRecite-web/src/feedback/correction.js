@@ -1,8 +1,9 @@
 // The correction log: runs the documented engine (engine.js) on a whole take, against the ayah the learner chose,
 // and words what it found as what the model heard against what the ayah has. Never a ruling on the recitation.
-// Lengthening (madd) and shadda need the quran-tajweed-phonetics table, which this app does not ship yet, so they
-// are left out; qalqalah is experimental in this calibration and not chosen, so it does not show.
+// Lengthening (madd) comes from the tajweed table (tajweed.js); qalqalah shows only when the learner chooses it
+// (experimental in this calibration: marked not validated yet); shadda is off in this calibration and never shows.
 import { runEngine } from './engine.js';
+import { ayahTajweed, citedRule, citation } from './tajweed.js';
 import { TOKEN_NAMES } from './tokens.js';
 import { tokensToArabic } from '../arabic.js';
 
@@ -29,11 +30,15 @@ export function cannotJudge(model) {
 
 const ar = (units) => tokensToArabic(units.map((u) => TOKEN_NAMES[u]));
 
+const countWords = (xs) => (xs.length === 1 ? String(xs[0]) : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
+
 /**
- * The log for one take: [{ word, expected, heard, what }], in reading order.
- * heads: the take's TajweedHeads; ref: model.reference.units(surah, ayah); context: the take's context.
+ * The log for one take: { entries: [{ word, expected, heard?, detail?, what, cite?, experimental? }], words, madd }.
+ * heads: the take's TajweedHeads; ref: model.reference.units(surah, ayah); context: the take's context;
+ * table: the tajweed table (or null); qalqalah: the learner chose the experimental qalqalah check.
  */
-export function correctionLog({ heads, calibration, context, ref, names }) {
+export function correctionLog({ heads, calibration, context, ref, names, table = null, surah, ayah, qalqalah = false }) {
+  const tj = table ? ayahTajweed(table, surah, ayah, ref.units) : null;
   const get = (n) => {
     const h = heads.get(n);
     if (!h) throw new Error(`the take has no ${n} head`);
@@ -43,8 +48,9 @@ export function correctionLog({ heads, calibration, context, ref, names }) {
     heads: Object.fromEntries(['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'attr_qalqalah'].map((n) => [n, get(n)])),
     calibration,
     context,
-    input: { units: ref.units, words: ref.words, lengthening: [], geminate: [] },
+    input: { units: ref.units, words: ref.words, lengthening: tj?.lengthening ?? [], geminate: tj?.geminate ?? [] },
     names: names ?? TOKEN_NAMES,
+    optIn: qalqalah ? ['qalqalah'] : [],
   });
   const P = r.path, W = r.path_word;
   const wordUnits = (w) => P.filter((_, i) => W[i] === w);
@@ -66,6 +72,34 @@ export function correctionLog({ heads, calibration, context, ref, names }) {
     if (!w.flagged[SET] || flaggedWords.has(w.word)) continue;
     entries.push({ word: order.indexOf(w.word) + 1, expected: ar(wordUnits(w.word)), heard: ar(w.alternative), what: WHAT[w.class] ?? w.class, at: w.lo });
   }
+  // Lengthening: only with the table (the madd classes and counts come from it).
+  if (tj) {
+    const entryAt = new Map(tj.lengthening.map((e) => [e.unit, e]));
+    for (const m of r.madd.items) {
+      if (!m.flagged[SET]) continue;
+      const w = W[m.i];
+      const rule = citedRule('madd', { item: m, entry: entryAt.get(m.i) });
+      entries.push({
+        word: order.indexOf(w) + 1, expected: ar(wordUnits(w)), at: m.i,
+        what: 'a madd (lengthening) of another length',
+        detail: `The model heard about ${m.count[SET]} counts where the ayah has ${countWords(m.scoring)}.`,
+        cite: rule ? citation(table, rule) : null,
+      });
+    }
+  }
+  if (qalqalah) {
+    for (const q of r.qalqalah) {
+      if (!q.flagged[SET]) continue;
+      const w = W[q.i];
+      const rule = citedRule('qalqalah', { rule: tj?.qalqalahRules.get(q.i) });
+      entries.push({
+        word: order.indexOf(w) + 1, expected: ar(wordUnits(w)), at: q.i, experimental: true,
+        what: 'qalqalah (the echo on a stopped letter) not heard',
+        detail: 'This check is experimental: not validated yet.',
+        cite: rule && table ? citation(table, rule) : null,
+      });
+    }
+  }
   entries.sort((a, b) => a.at - b.at);
-  return { entries, words: order.length };
+  return { entries, words: order.length, madd: Boolean(tj) };
 }

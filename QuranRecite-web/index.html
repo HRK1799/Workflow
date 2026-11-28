@@ -42,6 +42,7 @@
         </label>
       </div>
       <label class="check"><input type="checkbox" id="checkTake" checked> Check my recitation</label>
+      <label class="check"><input type="checkbox" id="checkQalqalah"> Also check qalqalah (experimental, not validated yet)</label>
       <p class="note">Listen plays each ayah (repeated, for memorising) to the end of the surah. Text and translation
         (Saheeh International) from alquran.cloud; recordings from everyayah.com.</p>
     </section>
@@ -69,14 +70,15 @@
     <section id="log" class="card" hidden aria-live="polite">
       <h2>Correction log</h2>
       <p id="logSummary"></p>
+      <p id="logScope" class="note"></p>
       <ol id="logEntries"></ol>
       <div class="row">
         <button id="logHear" class="primary">▶ Hear the correct recitation</button>
         <button id="logMine">▶ My take</button>
       </div>
-      <p class="note">What the model heard against what the ayah has, from Quran Lab's calibrated checks of letters and vowels
-        (strict). Lengthening (madd) and shadda are not checked yet. Automatic feedback can be wrong; it does not replace
-        a qualified teacher.</p>
+      <p class="note">What the model heard against what the ayah has, from Quran Lab's calibrated checks (strict). Shadda
+        is not checked: this model's check for it is switched off. Book references are from Quran Lab's tajweed dataset.
+        Automatic feedback can be wrong; it does not replace a qualified teacher.</p>
     </section>
 
     <section id="studio" class="card">
