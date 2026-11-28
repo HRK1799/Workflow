@@ -1,7 +1,47 @@
 // Profile and account screens, the top bar's avatar and the landing page's greeting.
-import { accountsAvailable, signedIn, cachedProfile, register, signIn, signOut, loadProfile, saveProfile, deleteAccount, syncNow, lastSync, photoDataUrl } from './account.js';
+import { accountsAvailable, signedIn, cachedProfile, register, signIn, signOut, loadProfile, saveProfile, deleteAccount, syncNow, lastSync } from './account.js';
 import { RECITERS } from './quran.js';
 import { savedLocation, setLocation } from './location.js';
+import { cropRect, clampOffset } from './cropper.js';
+import { shareApp, shareMessage } from './share.js';
+
+/**
+ * The crop screen: shows the photo in a square with the avatar's circle, lets the learner drag and zoom, and
+ * resolves with a 256 px square JPEG data URL of what the circle shows (or null when cancelled).
+ */
+function cropPhoto(file) {
+  return new Promise(async (resolve) => {
+    const img = await createImageBitmap(file);
+    const view = $('cropView');
+    const canvas = $('cropCanvas');
+    const st = { w: img.width, h: img.height, view: 0, zoom: 1, x: 0, y: 0 };
+    const draw = () => {
+      st.view = view.clientWidth;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(st.view * ratio); canvas.height = canvas.width;
+      Object.assign(st, clampOffset(st));
+      const r = cropRect(st);
+      canvas.getContext('2d').drawImage(img, r.sx, r.sy, r.size, r.size, 0, 0, canvas.width, canvas.height);
+    };
+    let drag = null;
+    view.onpointerdown = (e) => { drag = { px: e.clientX, py: e.clientY, x: st.x, y: st.y }; view.setPointerCapture(e.pointerId); };
+    view.onpointermove = (e) => { if (!drag) return; st.x = drag.x + (e.clientX - drag.px); st.y = drag.y + (e.clientY - drag.py); draw(); };
+    view.onpointerup = view.onpointercancel = () => { drag = null; };
+    $('cropZoom').value = '1';
+    // Zoom about the viewport's centre: the point being looked at stays in the middle.
+    $('cropZoom').oninput = () => { const z = Number($('cropZoom').value); st.x *= z / st.zoom; st.y *= z / st.zoom; st.zoom = z; draw(); };
+    const done = (value) => { $('cropper').hidden = true; img.close?.(); resolve(value); };
+    $('cropCancel').onclick = () => done(null);
+    $('cropUse').onclick = () => {
+      const r = cropRect(st);
+      const out = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+      out.getContext('2d').drawImage(img, r.sx, r.sy, r.size, r.size, 0, 0, 256, 256);
+      done(out.toDataURL('image/jpeg', 0.85));
+    };
+    $('cropper').hidden = false;
+    requestAnimationFrame(draw);
+  });
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -86,9 +126,11 @@ export function initProfile({ onChange }) {
   $('photoInput').onchange = async () => {
     const f = $('photoInput').files?.[0];
     if (!f) return;
-    $('profileMsg').textContent = 'Uploading photo…';
-    try { await saveProfile({ photo: await photoDataUrl(f) }); $('profileMsg').textContent = '✓ Photo saved'; render(); } catch (e) { $('profileMsg').textContent = e.message; }
     $('photoInput').value = '';
+    const photo = await cropPhoto(f).catch(() => null);
+    if (!photo) return;
+    $('profileMsg').textContent = 'Saving photo…';
+    try { await saveProfile({ photo }); $('profileMsg').textContent = '✓ Photo saved'; render(); } catch (e) { $('profileMsg').textContent = e.message; }
   };
   $('removePhoto').onclick = async () => { try { await saveProfile({ photo: null }); render(); } catch (e) { $('profileMsg').textContent = e.message; } };
   $('syncBtn').onclick = async () => {
@@ -100,6 +142,9 @@ export function initProfile({ onChange }) {
     if (!window.confirm('Delete your account? Your profile and synced data are erased from the server. This phone keeps its own copy.')) return;
     try { await deleteAccount(); render(); onChange(); } catch (e) { $('profileMsg').textContent = e.message; }
   };
+
+  $('shareAppHero').onclick = async () => { $('shareAppMsg').textContent = shareMessage(await shareApp()); };
+  $('shareAppProfile').onclick = async () => { $('shareAppMsg2').textContent = shareMessage(await shareApp()); };
 
   render();
   // Refresh the profile and sync quietly when the app opens.
