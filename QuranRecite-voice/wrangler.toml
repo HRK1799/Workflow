@@ -1,0 +1,10 @@
+name = "quran-recite-voice"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The sites allowed to use this proxy, comma-separated, exact origins.
+ALLOWED_ORIGINS = "https://hrk1799.github.io,http://localhost:5173"
+# A stock, generic voice from ElevenLabs' default voices (never a clone of a real reciter). Set its id here.
+VOICE_ID = ""
+# The secret ELEVENLABS_API_KEY is set with: npx wrangler secret put ELEVENLABS_API_KEY
