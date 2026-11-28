@@ -1,0 +1,15 @@
+name = "quran-recite-push"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The app's addresses allowed to use this server (comma-separated).
+ALLOWED_ORIGINS = "https://hrk1799.github.io,http://localhost:5173"
+
+[[durable_objects.bindings]]
+name = "PHONES"
+class_name = "Phone"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Phone"]

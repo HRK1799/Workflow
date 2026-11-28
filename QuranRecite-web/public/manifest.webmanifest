@@ -1,0 +1,10 @@
+{
+  "name": "Quran Recite",
+  "short_name": "Quran Recite",
+  "description": "Recite with feedback, prayer times, reminders, masjids and the Qibla. Private: no account, no ads.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2a3b8f"
+}

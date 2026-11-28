@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a3b8f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Quran Recite">
+  <link rel="manifest" href="/manifest.webmanifest">
   <title>Quran Recite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -53,6 +57,46 @@
           <button id="dailyPractise" class="primary">🎙 Practise it</button>
           <button id="dailyBookmark">☆ Bookmark</button>
         </div>
+      </section>
+
+      <section class="card" id="remindersCard">
+        <h2>🔔 Reminders</h2>
+        <p id="pushState" class="note"></p>
+        <div class="row"><button id="enablePush" class="primary">Turn on notifications</button></div>
+        <fieldset class="rem">
+          <legend><label class="check"><input type="checkbox" id="salatOn"> Salat reminders</label></legend>
+          <div class="levels" data-kind="salat"></div>
+          <div class="prayer-checks" id="salatPrayers"></div>
+          <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
+        </fieldset>
+        <fieldset class="rem">
+          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders 💧</label></legend>
+          <div class="levels" data-kind="water"></div>
+          <div class="grid">
+            <label for="waterEvery">Every</label>
+            <select id="waterEvery"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
+            <label for="waterFrom">From</label><input id="waterFrom" type="time">
+            <label for="waterTo">Until</label><input id="waterTo" type="time">
+          </div>
+        </fieldset>
+        <div class="row"><button id="testReminder">Try a reminder now</button><span id="syncNote" class="note"></span></div>
+        <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
+          never your location. While the app is open, reminders also show here.</p>
+      </section>
+
+      <section class="card" id="wallpaperCard">
+        <h2>🖼 Daily Ayah wallpaper</h2>
+        <canvas id="wallPreview" class="wall-preview"></canvas>
+        <div class="row"><button id="saveWallpaper" class="primary">⬇ Save today's wallpaper</button></div>
+        <details class="settings">
+          <summary>Set it automatically every morning (iPhone Shortcuts)</summary>
+          <ol class="steps">
+            <li>Open the <b>Shortcuts</b> app → <b>Automation</b> → <b>+</b> → <b>Time of Day</b>: 6:00, Daily → <b>Run Immediately</b> → Next.</li>
+            <li>Add <b>Get Contents of URL</b> with: <code id="wallUrl"></code></li>
+            <li>Add <b>Set Wallpaper</b> (choose Lock Screen), and turn off <b>Show Preview</b>.</li>
+            <li>Done. A new Daily Ayah wallpaper is published each night.</li>
+          </ol>
+        </details>
       </section>
 
       <section class="card" id="reviewCard">
@@ -236,6 +280,15 @@
       </section>
     </div>
   </main>
+  <div id="reminder" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="remTitle">
+    <div class="overlay-card">
+      <p id="remKind" class="note"></p>
+      <h2 id="remTitle"></h2>
+      <p id="remBody"></p>
+      <div id="remTask"></div>
+      <div id="remActions" class="rem-actions"></div>
+    </div>
+  </div>
   <nav class="tabbar" aria-label="Sections">
     <button data-tab="today">☀️<span>Today</span></button>
     <button data-tab="recite">🎙<span>Recite</span></button>

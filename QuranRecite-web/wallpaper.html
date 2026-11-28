@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quran Recite wallpaper</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+  <style>html, body { margin: 0; background: #0f1b3d; } canvas { display: block; }</style>
+</head>
+<body>
+  <!-- Renders the Daily Ayah wallpaper for one date (?date=YYYY-MM-DD&w=&h=); the nightly build screenshots it. -->
+  <canvas id="wall"></canvas>
+  <script type="module">
+    import { drawWallpaper } from '/src/wallpaper.js';
+    import { dailyAyah } from '/src/daily.js';
+    import { ayahText } from '/src/ayahtext.js';
+    import { SURAHS } from '/src/quran.js';
+    const q = new URLSearchParams(location.search);
+    const [y, m, d] = (q.get('date') || '').split('-').map(Number);
+    const date = y ? new Date(y, m - 1, d) : new Date();
+    const { surah, ayah } = dailyAyah(date);
+    const t = await ayahText(surah, ayah);
+    await drawWallpaper(document.getElementById('wall'), { ...t, ref: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` }, Number(q.get('w')) || 1290, Number(q.get('h')) || 2796);
+    document.body.dataset.ready = `${surah}:${ayah}`;
+  </script>
+</body>
+</html>
