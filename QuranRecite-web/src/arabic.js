@@ -56,8 +56,10 @@ export function tokensToArabic(names, { final = true } = {}) {
       continue;
     }
     if (isVowel(t)) {
-      // A vowel with no consonant before it (a word that starts on a vowel): carry it on an alif.
-      if (wordStart) out += t === 'aa' ? 'آ' : 'ا' + VOWELS[t].charAt(0);
+      // A vowel with no consonant before it (a word that starts on a vowel, or a vowel right after another vowel):
+      // carry it on an alif, so two vowel marks never stack on one letter.
+      const afterVowel = i > 0 && isVowel(names[i - 1]);
+      if (wordStart || afterVowel) out += t === 'aa' ? 'آ' : 'ا' + VOWELS[t];
       else out += VOWELS[t];
       wordStart = false;
       continue;

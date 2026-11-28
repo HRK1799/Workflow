@@ -12,6 +12,22 @@
 <body>
   <main>
     <h1>Quran Recite</h1>
+
+    <section id="compare" class="card">
+      <h2>1. Choose the ayah</h2>
+      <div class="grid">
+        <label for="surah">Surah</label><select id="surah"></select>
+        <label for="ayah">Ayah</label><select id="ayah"></select>
+        <label for="reciter">Reciter</label><select id="reciter"></select>
+      </div>
+      <div class="row">
+        <button id="playReciter">▶ Hear it recited</button>
+        <label class="check"><input type="checkbox" id="checkTake" checked> Check my recitation</label>
+      </div>
+      <p class="note">Recite this ayah from its start to its end. Recordings from everyayah.com.</p>
+    </section>
+
+    <h2 class="step">2. Recite</h2>
     <!-- What the model heard, written as Arabic letters: the settled part as it is, the tail that can still change in grey. -->
     <section id="heard" aria-live="polite">
       <p id="arabic" dir="rtl" lang="ar"><span id="settled"></span><span id="tentative"></span></p>
@@ -24,6 +40,19 @@
       <button id="stop" hidden>Stop</button>
       <button id="sample" hidden>Play a sample clip</button>
     </div>
+
+    <section id="log" class="card" hidden aria-live="polite">
+      <h2>Correction log</h2>
+      <p id="logSummary"></p>
+      <ol id="logEntries"></ol>
+      <div class="row">
+        <button id="logHear" class="primary">▶ Hear the correct recitation</button>
+        <button id="logMine">▶ My take</button>
+      </div>
+      <p class="note">What the model heard against what the ayah has, from Quran Lab's calibrated checks of letters and vowels
+        (strict). Lengthening (madd) and shadda are not checked yet. Automatic feedback can be wrong; it does not replace
+        a qualified teacher.</p>
+    </section>
 
     <section id="studio" class="card">
       <h2>Recordings</h2>
@@ -60,16 +89,6 @@
       </div>
     </section>
 
-    <section id="compare" class="card">
-      <h2>Listen to a reciter</h2>
-      <div class="grid">
-        <label for="surah">Surah</label><select id="surah"></select>
-        <label for="ayah">Ayah</label><select id="ayah"></select>
-        <label for="reciter">Reciter</label><select id="reciter"></select>
-      </div>
-      <div class="row"><button id="playReciter">▶ Play reciter</button></div>
-      <p class="note">Recordings from everyayah.com.</p>
-    </section>
   </main>
   <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,6 +1,7 @@
 // The recording studio: record (with or without the model listening), keep recordings on the phone, change the
 // voice (pitch, speed, echo, presets), preview it and save it as an audio file. Everything here runs on the device.
-import { audioContext, startMicrophone, renderVoice, playBuffer, bufferToWav } from './mic.js';
+import { audioContext, startMicrophone, renderVoice, bufferToWav } from './mic.js';
+import { unlock, playBlob, playUrl, stopPlayer, setAudioSession } from './player.js';
 import { modifyVoice, PRESETS, hallImpulse } from './effects.js';
 import { saveRecording, listRecordings, deleteRecording } from './recordings.js';
 import { VOICE_URL, convertVoice } from './voice.js';
@@ -30,8 +31,9 @@ function label(rec) {
 }
 
 export function stopPlayback() {
-  stopCurrent?.();
+  const stop = stopCurrent;
   stopCurrent = null;
+  stop?.();
   for (const b of document.querySelectorAll('[data-playing]')) {
     b.textContent = b.dataset.idle;
     delete b.dataset.playing;
@@ -64,9 +66,9 @@ function renderList() {
     play.setAttribute('aria-label', 'Play original');
     play.onclick = () => {
       if (stopCurrent) return stopPlayback();
-      audioContext();
+      unlock(); // inside the tap, for iOS
       renderVoice(rec.samples, rec.sampleRate, 0).then((buf) => {
-        const stop = playBuffer(buf, () => { if (stopCurrent === stop) stopPlayback(); });
+        const stop = playBlob(bufferToWav(buf), () => { if (stopCurrent === stop) stopPlayback(); });
         markPlaying(play, stop);
       });
     };
@@ -150,9 +152,9 @@ export async function initStudio({ onBeforeRecord }) {
   $('preview').onclick = async () => {
     if (stopCurrent) return stopPlayback();
     if (!selected) return;
-    audioContext(); // inside the tap, for iOS
+    unlock(); // inside the tap, for iOS
     const buffer = await renderSelected();
-    const stop = playBuffer(buffer, () => { if (stopCurrent === stop) stopPlayback(); });
+    const stop = playBlob(bufferToWav(buffer), () => { if (stopCurrent === stop) stopPlayback(); });
     markPlaying($('preview'), stop);
   };
 
@@ -176,8 +178,10 @@ export async function initStudio({ onBeforeRecord }) {
   $('record').onclick = async () => {
     if (recorder) return finishRecording();
     stopPlayback();
+    stopPlayer();
     audioContext(); // inside the tap, for iOS
     if (onBeforeRecord && !onBeforeRecord()) return;
+    setAudioSession('play-and-record');
     try {
       recorder = await startMicrophone(() => {});
       recorder.started = Date.now();
@@ -200,6 +204,7 @@ export async function initStudio({ onBeforeRecord }) {
     recorder = null;
     clearInterval(r.timer);
     r.stop();
+    setAudioSession('playback');
     $('record').textContent = '● Record';
     $('record').classList.remove('recording');
     $('studioStatus').textContent = '';
@@ -207,11 +212,11 @@ export async function initStudio({ onBeforeRecord }) {
   }
 
   // Option C on the selected recording.
-  const aiAudio = new Audio();
   const aiUrls = new Map();
   $('playAi').onclick = async () => {
     if (stopCurrent) return stopPlayback();
     if (!selected) return;
+    unlock();
     if (!aiUrls.has(selected.id)) {
       const ok = window.confirm('This sends this recording to an AI voice service to re-voice it in a generic synthetic voice. Your recording leaves this phone for that. Continue?');
       if (!ok) return;
@@ -227,10 +232,7 @@ export async function initStudio({ onBeforeRecord }) {
         $('playAi').disabled = false;
       }
     }
-    aiAudio.src = aiUrls.get(selected.id);
-    aiAudio.play();
-    const stop = () => { aiAudio.pause(); aiAudio.currentTime = 0; };
-    aiAudio.onended = () => { if (stopCurrent === stop) stopPlayback(); };
+    const stop = playUrl(aiUrls.get(selected.id), () => { if (stopCurrent === stop) stopPlayback(); });
     markPlaying($('playAi'), stop);
   };
 

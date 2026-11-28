@@ -1,11 +1,14 @@
 // Quran Recite: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
-// reports what it heard; this page shows that output and judges nothing. Takes and recordings are kept on the
-// phone, where the voice changer (studio.js) modifies them; the learner can also hear the same ayah by a reciter.
+// reports what it heard. After a take of a chosen ayah, the correction log comes only from Quran Lab's documented
+// feedback engine (feedback/engine.js, proven by the engine vectors), worded as what was heard against what the ayah
+// has. Takes and recordings are kept on the phone, where the voice changer (studio.js) modifies them.
 import { TajweedClient } from '@quran-lab/tajweedformer';
 import { tokensToArabic } from './arabic.js';
-import { audioContext, startMicrophone } from './mic.js';
+import { audioContext, startMicrophone, renderVoice, bufferToWav } from './mic.js';
 import { SURAHS, RECITERS, ayahAudioUrl } from './quran.js';
 import { initStudio, addRecording, stopPlayback, isRecording } from './studio.js';
+import { unlock, playUrl, playBlob, stopPlayer, setAudioSession } from './player.js';
+import { correctionLog, cannotJudge, ENGINE_HEADS } from './feedback/correction.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -34,12 +37,47 @@ function clear() {
   for (const id of ['settled', 'tentative', 'tokens']) $(id).textContent = '';
 }
 
+// ---- Playback buttons ----------------------------------------------------------------------------------------------
+
+let playingButton = null;
+
+function stopAll() {
+  stopPlayback();
+  stopPlayer();
+}
+
+/** Plays through the shared player and shows ■ Stop on the button until it ends. */
+function playOn(button, start) {
+  if (playingButton === button) { stopAll(); return; }
+  stopAll();
+  unlock(); // inside the tap, for iOS
+  const idle = button.textContent;
+  playingButton = button;
+  button.textContent = '■ Stop';
+  const done = (err) => {
+    if (playingButton === button) playingButton = null;
+    button.textContent = idle;
+    if (err) status(`Could not play: ${err.message ?? err}`);
+  };
+  Promise.resolve(start(done)).catch(done);
+}
+
+const chosen = () => ({ surah: Number($('surah').value), ayah: Number($('ayah').value), reciter: $('reciter').value });
+
+$('playReciter').onclick = () => {
+  const { surah, ayah, reciter } = chosen();
+  store.set('surah', surah); store.set('ayah', ayah); store.set('reciter', reciter);
+  playOn($('playReciter'), (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done));
+};
+
 // ---- Takes -----------------------------------------------------------------------------------------------------
 
 let client;
 let model;
 let session = null;
 let mic = null;
+/** The last checked take: { surah, ayah, samples, sampleRate }. */
+let checked = null;
 
 function setBusy(busy) {
   $('recite').hidden = busy;
@@ -50,19 +88,26 @@ function setBusy(busy) {
 async function take(clip) {
   if (!model || session || isRecording()) return;
   if (!clip) audioContext(); // inside the tap: iOS only starts audio from a user gesture
-  stopPlayback();
-  stopReciter?.();
+  stopAll();
   clear();
+  $('log').hidden = true;
   setBusy(true);
+  const { surah, ayah } = chosen();
+  const check = !clip && $('checkTake').checked;
   let finalText = '';
+  let heads = null;
+  let context = null;
   try {
+    // The context the take runs in, named in the session so the calibration's thresholds match it.
+    context = (await client.diagnose()).context ?? model.defaultContext;
     if (clip) {
       status(`Playing sample clip ${clip.name}…`);
       session = await model.listen({ from: clip, pace: 'fast' });
     } else {
       status('Listening…');
+      setAudioSession('play-and-record');
       const rate = audioContext().sampleRate;
-      session = model.session({ sampleRate: rate, endOnSilenceMs: 1500 });
+      session = model.session({ sampleRate: rate, endOnSilenceMs: 1500, context, heads: ENGINE_HEADS });
       const s = session;
       let live = true; // the take can end on silence while the microphone still sends a block or two
       mic = await startMicrophone((block) => {
@@ -75,21 +120,24 @@ async function take(clip) {
       show(chunk.decoded);
       if (chunk.decoded.isFinal) finalText = chunk.decoded.text;
     }
-    await session.finish().catch(() => {});
+    heads = await session.finish().catch(() => null);
     status('Tap Recite for another take.');
   } catch (e) {
     status(e?.name === 'NotAllowedError' ? 'Allow the microphone for this site (Settings › Safari › Microphone).' : describe(e));
   }
+  setAudioSession('playback');
+  let samples = null, rate = 0;
   if (mic) {
     mic.stop();
-    const samples = mic.recording();
+    samples = mic.recording();
+    rate = mic.sampleRate;
     const heard = $('settled').textContent + $('tentative').textContent;
-    const rate = mic.sampleRate;
     mic = null;
     if (samples.length > 0) await addRecording({ samples, sampleRate: rate, heard, kind: 'recite' }).catch(() => {});
   }
   session = null;
   setBusy(false);
+  if (check && heads && samples?.length) await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
   return finalText;
 }
 
@@ -100,29 +148,53 @@ async function stopTake() {
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && mic) stopTake(); });
 
-// ---- Reciters ---------------------------------------------------------------------------------------------------
+// ---- The correction log ------------------------------------------------------------------------------------------
 
-const reciterAudio = new Audio();
-reciterAudio.preload = 'none';
-let stopReciter = null;
-
-function resetReciter() {
-  stopReciter = null;
-  $('playReciter').textContent = '▶ Play reciter';
+async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
+  const why = cannotJudge(model);
+  $('log').hidden = false;
+  $('logEntries').replaceChildren();
+  checked = { surah, ayah, samples, sampleRate };
+  const where = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`;
+  if (why) { $('logSummary').textContent = why; return; }
+  $('logSummary').textContent = `Checking your take of ${where}…`;
+  await new Promise((r) => setTimeout(r, 30)); // let the status show before the work
+  try {
+    await model.reference.fetch();
+    const ref = await model.reference.units(surah, ayah);
+    const names = Array.from({ length: model.tokens.count }, (_, id) => model.tokens.name(id));
+    const { entries } = correctionLog({ heads, calibration: model.calibration.json, context, ref, names });
+    if (!entries.length) {
+      $('logSummary').innerHTML = '<span class="log-ok">✓ No differences found</span> in the letters and vowels of ';
+      $('logSummary').append(`${where}.`);
+      return;
+    }
+    $('logSummary').textContent = `${entries.length} place${entries.length > 1 ? 's' : ''} in ${where} where the model heard something other than what the ayah has:`;
+    for (const e of entries) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="log-what"></span>
+        <div class="log-words"><span>The ayah has</span><span lang="ar" dir="rtl" class="log-expected"></span>
+        <span>The model heard</span><span lang="ar" dir="rtl" class="log-heard"></span></div>`;
+      li.querySelector('.log-what').textContent = `Word ${e.word}: ${e.what}`;
+      li.querySelector('.log-expected').textContent = e.expected;
+      li.querySelector('.log-heard').textContent = e.heard;
+      $('logEntries').append(li);
+    }
+  } catch (e) {
+    $('logSummary').textContent = `Could not check this take: ${describe(e)}`;
+  }
 }
 
-$('playReciter').onclick = () => {
-  if (stopReciter) { stopReciter(); return resetReciter(); }
-  stopPlayback();
-  const surah = Number($('surah').value);
-  const ayah = Number($('ayah').value);
-  const reciter = $('reciter').value;
-  store.set('surah', surah); store.set('ayah', ayah); store.set('reciter', reciter);
-  reciterAudio.src = ayahAudioUrl(reciter, surah, ayah);
-  reciterAudio.play().catch((e) => { status(`Could not play the recording: ${e.message}`); resetReciter(); });
-  stopReciter = () => { reciterAudio.pause(); reciterAudio.currentTime = 0; };
-  reciterAudio.onended = resetReciter;
-  $('playReciter').textContent = '■ Stop';
+$('logHear').onclick = () => {
+  if (!checked) return;
+  const url = ayahAudioUrl($('reciter').value, checked.surah, checked.ayah);
+  playOn($('logHear'), (done) => playUrl(url, done));
+};
+
+$('logMine').onclick = () => {
+  if (!checked) return;
+  const { samples, sampleRate } = checked;
+  playOn($('logMine'), async (done) => playBlob(bufferToWav(await renderVoice(samples, sampleRate, 0)), done));
 };
 
 // ---- Pickers -----------------------------------------------------------------------------------------------------
@@ -147,7 +219,11 @@ $('surah').value = store.get('surah', '1');
 fillAyat();
 $('ayah').value = Math.min(Number(store.get('ayah', '1')), SURAHS[Number($('surah').value) - 1][1]);
 if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
-$('surah').onchange = () => { $('ayah').value = 1; fillAyat(); };
+$('surah').onchange = () => { $('ayah').value = 1; fillAyat(); store.set('surah', $('surah').value); store.set('ayah', 1); };
+$('ayah').onchange = () => store.set('ayah', $('ayah').value);
+$('reciter').onchange = () => store.set('reciter', $('reciter').value);
+try { $('checkTake').checked = store.get('checkTake', '1') === '1'; } catch { /* default on */ }
+$('checkTake').onchange = () => store.set('checkTake', $('checkTake').checked ? '1' : '0');
 
 // ---- Start -------------------------------------------------------------------------------------------------------
 
@@ -172,11 +248,19 @@ try {
   await client.prefetch(); // download the model at first visit, before the first tap
   model = await client.model();
   $('recite').disabled = false;
-  status('Tap Recite and recite an ayah.');
+  status('Tap Recite and recite the ayah you chose.');
+  model.reference?.fetch().catch(() => {}); // the ayah table, ahead of the first check
   if (import.meta.env.DEV) {
     $('sample').hidden = false;
     $('sample').onclick = () => sampleRun();
-    if (new URLSearchParams(location.search).has('quranlab-sample')) await sampleRun();
+    const q = new URLSearchParams(location.search);
+    if (q.has('quranlab-sample')) await sampleRun();
+    if (q.has('engine-check')) {
+      const { liveCheck } = await import('./feedback/livecheck.js');
+      const result = await liveCheck(model);
+      console.log(`QuranLabEngineCheck: ${JSON.stringify(result)}`);
+      document.body.dataset.engineCheck = JSON.stringify(result);
+    }
   }
 } catch (e) {
   status(describe(e));
