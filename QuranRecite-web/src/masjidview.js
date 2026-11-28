@@ -24,11 +24,11 @@ export function initMasjids() {
     $('masjidStatus').textContent = 'Finding your location…';
     try {
       exact = savedLocation() ?? await requestLocation();
-      $('masjidStatus').textContent = 'Searching the map…';
+      $('masjidStatus').textContent = 'Searching the map… (this can take up to 30 seconds)';
       const { list, fromCache } = await masjidsAround(exact.lat, exact.lng);
       const near = nearest(list, exact.lat, exact.lng);
       $('masjidStatus').textContent = near.length
-        ? `${list.length} mapped within about 15 km${fromCache ? ' (saved today)' : ''}; nearest first.`
+        ? `${list.length} mapped in your area${fromCache ? ' (saved today)' : ''}; the nearest ${near.length} first.`
         : 'No masjids are mapped around here yet. You can add one below.';
       $('masjidList').replaceChildren(...near.map((m) => {
         const li = document.createElement('li');
