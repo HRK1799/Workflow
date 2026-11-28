@@ -1,0 +1,8 @@
+{"_comment":"Test data in Overpass's documented JSON shape (out center tags); names and places are invented for tests.",
+ "elements":[
+  {"type":"node","id":101,"lat":24.8612,"lon":67.0050,"tags":{"amenity":"place_of_worship","religion":"muslim","name":"Test Masjid A","name:ar":"مسجد أ","addr:street":"Test Road","addr:city":"Karachi"}},
+  {"type":"way","id":202,"center":{"lat":24.8700,"lon":67.0011},"tags":{"amenity":"place_of_worship","religion":"muslim","name":"Test Masjid B"}},
+  {"type":"node","id":303,"lat":24.8500,"lon":67.0300,"tags":{"amenity":"place_of_worship","religion":"muslim","place_of_worship":"musalla","name":"Test Musalla C"}},
+  {"type":"relation","id":404,"center":{"lat":24.9000,"lon":67.1000},"tags":{"amenity":"place_of_worship","religion":"muslim"}},
+  {"type":"way","id":505,"tags":{"amenity":"place_of_worship","religion":"muslim","name":"No position"}}
+ ]}
