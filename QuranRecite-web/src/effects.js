@@ -76,6 +76,28 @@ export function changeSpeed(x, speed, sampleRate = 48000) {
   return timeStretch(x, 1 / speed, sampleRate);
 }
 
+/**
+ * Pitch and speed together: `semitones` up or down (keeping the speed) and `speed` times as fast (keeping the
+ * pitch). One stretch and one resample, so the two do not add their artifacts twice.
+ */
+export function modifyVoice(x, { semitones = 0, speed = 1 } = {}, sampleRate = 48000) {
+  if (semitones === 0 && speed === 1) return Float32Array.from(x);
+  const r = 2 ** (semitones / 12);
+  const stretched = timeStretch(x, r / speed, sampleRate);
+  return r === 1 ? stretched : resample(stretched, r);
+}
+
+/** Ready-made voices for the voice changer: pitch in semitones, speed, echo 0 to 1. */
+export const PRESETS = {
+  original: { label: 'Original', semitones: 0, speed: 1, echo: 0 },
+  deep: { label: 'Deep', semitones: -4, speed: 1, echo: 0 },
+  high: { label: 'High', semitones: 4, speed: 1, echo: 0 },
+  child: { label: 'Child', semitones: 7, speed: 1.05, echo: 0 },
+  giant: { label: 'Giant', semitones: -8, speed: 0.9, echo: 0.2 },
+  masjid: { label: 'Masjid', semitones: -1, speed: 1, echo: 0.6 },
+  slow: { label: 'Slow practice', semitones: 0, speed: 0.75, echo: 0 },
+};
+
 /** The effects the app offers. `echo` is applied while playing (a reverb), not to the samples. */
 export const EFFECTS = {
   normal: { label: 'Normal' },

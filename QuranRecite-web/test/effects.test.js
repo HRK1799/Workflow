@@ -52,3 +52,15 @@ test('normal and echo leave the samples as they are', () => {
   assert.equal(applyEffect(x, 'normal', RATE), x);
   assert.equal(applyEffect(x, 'echo', RATE), x);
 });
+
+test('modifyVoice changes pitch and speed together', async () => {
+  const { modifyVoice } = await import('../src/effects.js');
+  const x = sine(220, 2);
+  const y = modifyVoice(x, { semitones: 7, speed: 0.8 }, RATE);
+  near(y.length, x.length / 0.8, 0.01);
+  near(frequency(y), 220 * 2 ** (7 / 12), 0.03);
+  const z = modifyVoice(x, { semitones: -5, speed: 1.25 }, RATE);
+  near(z.length, x.length / 1.25, 0.01);
+  near(frequency(z), 220 * 2 ** (-5 / 12), 0.03);
+  assert.notEqual(modifyVoice(x, {}, RATE), x); // a copy, never the take itself
+});

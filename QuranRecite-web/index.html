@@ -25,16 +25,38 @@
       <button id="sample" hidden>Play a sample clip</button>
     </div>
 
-    <section id="take" class="card" hidden>
-      <h2>Your take</h2>
+    <section id="studio" class="card">
+      <h2>Recordings</h2>
       <div class="row">
-        <label for="effect">Voice</label>
-        <select id="effect"></select>
-        <button id="playTake">▶ Play</button>
+        <button id="record" class="record">● Record</button>
+        <span id="studioStatus" class="note" aria-live="polite"></span>
       </div>
-      <div id="ai" hidden>
-        <div class="row"><button id="playAi">▶ AI voice</button></div>
-        <p class="note">Sends this take to an AI voice service, which re-voices it in a generic synthetic voice (not a real reciter).</p>
+      <p class="note">Every Recite take is saved here too. Recordings stay on this phone until you delete them.</p>
+      <p id="noRecordings" class="note">No recordings yet.</p>
+      <ul id="recordings"></ul>
+
+      <div id="editor" hidden>
+        <h3>Voice changer <span id="editing" class="note"></span></h3>
+        <div id="presets" class="presets"></div>
+        <div class="sliders">
+          <label for="pitch">Pitch</label>
+          <input id="pitch" type="range" min="-12" max="12" step="1" value="0">
+          <output id="pitchValue"></output>
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0.5" max="1.5" step="0.05" value="1">
+          <output id="speedValue"></output>
+          <label for="echo">Echo</label>
+          <input id="echo" type="range" min="0" max="100" step="5" value="0">
+          <output id="echoValue"></output>
+        </div>
+        <div class="row">
+          <button id="preview" class="primary">▶ Play voice</button>
+          <button id="save">⬇ Save audio</button>
+        </div>
+        <div id="ai" hidden>
+          <div class="row"><button id="playAi">▶ AI voice</button></div>
+          <p class="note">Sends this recording to an AI voice service, which re-voices it in a generic synthetic voice (not a real reciter).</p>
+        </div>
       </div>
     </section>
 

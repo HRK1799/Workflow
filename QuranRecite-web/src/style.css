@@ -20,3 +20,21 @@ button { font: inherit; padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px 
   background: Canvas; color: CanvasText; }
 button.primary { background: var(--accent); color: white; border-color: var(--accent); }
 button:disabled { opacity: 0.5; cursor: default; }
+h3 { margin: 1rem 0 0.5rem; font-size: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+button.record { color: #b3261e; border-color: #b3261e; }
+button.record.recording { background: #b3261e; color: white; }
+#recordings { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+#recordings li { display: flex; gap: 0.4rem; align-items: stretch; }
+#recordings li.selected .rec-info { border-color: var(--accent); border-width: 2px; }
+#recordings li > button:not(.rec-info) { padding: 0.4rem 0.8rem; }
+.rec-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; text-align: left; padding: 0.4rem 0.7rem; }
+.rec-time { font-size: 0.85rem; }
+.rec-heard { font: 1rem/1.6 'Noto Naskh Arabic', 'Geeza Pro', serif; opacity: 0.8; align-self: stretch; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-heard:empty { display: none; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.presets button { padding: 0.35rem 0.8rem; font-size: 0.9rem; border-radius: 999px; }
+.presets button.on { background: var(--accent); color: white; border-color: var(--accent); }
+.sliders { display: grid; grid-template-columns: auto 1fr 3.5rem; gap: 0.6rem 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.sliders input { width: 100%; accent-color: var(--accent); }
+.sliders output { font-variant-numeric: tabular-nums; text-align: right; font-size: 0.9rem; }

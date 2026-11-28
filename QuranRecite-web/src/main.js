@@ -1,12 +1,11 @@
 // Quran Recite: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
-// reports what it heard; this page shows that output and judges nothing. The learner can play their take back
-// with voice effects, hear the same ayah by a published reciter, and (when set up) hear it in a generic AI voice.
+// reports what it heard; this page shows that output and judges nothing. Takes and recordings are kept on the
+// phone, where the voice changer (studio.js) modifies them; the learner can also hear the same ayah by a reciter.
 import { TajweedClient } from '@quran-lab/tajweedformer';
 import { tokensToArabic } from './arabic.js';
-import { audioContext, startMicrophone, playSamples } from './mic.js';
-import { EFFECTS, applyEffect, hallImpulse } from './effects.js';
+import { audioContext, startMicrophone } from './mic.js';
 import { SURAHS, RECITERS, ayahAudioUrl } from './quran.js';
-import { VOICE_URL, convertVoice } from './voice.js';
+import { initStudio, addRecording, stopPlayback, isRecording } from './studio.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -41,8 +40,6 @@ let client;
 let model;
 let session = null;
 let mic = null;
-/** The last take from the microphone, on this device only: { samples, sampleRate, effects: Map, aiUrl }. */
-let lastTake = null;
 
 function setBusy(busy) {
   $('recite').hidden = busy;
@@ -51,9 +48,10 @@ function setBusy(busy) {
 
 /** One take from the microphone, or from a sample clip. The microphone take ends after 1.5 s of silence or on Stop. */
 async function take(clip) {
-  if (!model || session) return;
+  if (!model || session || isRecording()) return;
   if (!clip) audioContext(); // inside the tap: iOS only starts audio from a user gesture
   stopPlayback();
+  stopReciter?.();
   clear();
   setBusy(true);
   let finalText = '';
@@ -85,11 +83,10 @@ async function take(clip) {
   if (mic) {
     mic.stop();
     const samples = mic.recording();
-    if (samples.length > 0) {
-      lastTake = { samples, sampleRate: mic.sampleRate, effects: new Map(), aiUrl: null };
-      $('take').hidden = false;
-    }
+    const heard = $('settled').textContent + $('tentative').textContent;
+    const rate = mic.sampleRate;
     mic = null;
+    if (samples.length > 0) await addRecording({ samples, sampleRate: rate, heard, kind: 'recite' }).catch(() => {});
   }
   session = null;
   setBusy(false);
@@ -103,97 +100,30 @@ async function stopTake() {
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && mic) stopTake(); });
 
-// ---- Playback ----------------------------------------------------------------------------------------------------
-
-let stopCurrent = null;
-let reverb = null;
-
-function stopPlayback() {
-  stopCurrent?.();
-  stopCurrent = null;
-  resetLabels();
-}
-
-function resetLabels() {
-  $('playTake').textContent = '▶ Play';
-  $('playReciter').textContent = '▶ Play reciter';
-  $('playAi').textContent = '▶ AI voice';
-}
-
-function playing(button, stop) {
-  stopCurrent = stop;
-  button.textContent = '■ Stop';
-}
-
-$('playTake').onclick = async () => {
-  if (stopCurrent) return stopPlayback();
-  if (!lastTake) return;
-  const ctx = audioContext();
-  const effect = $('effect').value;
-  store.set('effect', effect);
-  let samples = lastTake.effects.get(effect);
-  if (!samples) {
-    status('Preparing…');
-    await new Promise((r) => setTimeout(r, 30)); // let the status show before the work
-    samples = applyEffect(lastTake.samples, effect, lastTake.sampleRate);
-    lastTake.effects.set(effect, samples);
-    status('Tap Recite for another take.');
-  }
-  if (EFFECTS[effect].echo) reverb ??= hallImpulse(ctx);
-  const stop = playSamples(samples, lastTake.sampleRate, {
-    reverb: EFFECTS[effect].echo ? reverb : null,
-    onEnded: () => { if (stopCurrent === stop) { stopCurrent = null; resetLabels(); } },
-  });
-  playing($('playTake'), stop);
-};
+// ---- Reciters ---------------------------------------------------------------------------------------------------
 
 const reciterAudio = new Audio();
 reciterAudio.preload = 'none';
+let stopReciter = null;
+
+function resetReciter() {
+  stopReciter = null;
+  $('playReciter').textContent = '▶ Play reciter';
+}
 
 $('playReciter').onclick = () => {
-  if (stopCurrent) return stopPlayback();
+  if (stopReciter) { stopReciter(); return resetReciter(); }
+  stopPlayback();
   const surah = Number($('surah').value);
   const ayah = Number($('ayah').value);
   const reciter = $('reciter').value;
   store.set('surah', surah); store.set('ayah', ayah); store.set('reciter', reciter);
   reciterAudio.src = ayahAudioUrl(reciter, surah, ayah);
-  reciterAudio.play().catch((e) => { status(`Could not play the recording: ${e.message}`); resetLabels(); stopCurrent = null; });
-  const stop = () => { reciterAudio.pause(); reciterAudio.currentTime = 0; };
-  reciterAudio.onended = () => { if (stopCurrent === stop) { stopCurrent = null; resetLabels(); } };
-  playing($('playReciter'), stop);
+  reciterAudio.play().catch((e) => { status(`Could not play the recording: ${e.message}`); resetReciter(); });
+  stopReciter = () => { reciterAudio.pause(); reciterAudio.currentTime = 0; };
+  reciterAudio.onended = resetReciter;
+  $('playReciter').textContent = '■ Stop';
 };
-
-// ---- Option C: a generic AI voice --------------------------------------------------------------------------------
-
-const aiAudio = new Audio();
-
-if (VOICE_URL) {
-  $('ai').hidden = false;
-  $('playAi').onclick = async () => {
-    if (stopCurrent) return stopPlayback();
-    if (!lastTake) return;
-    if (!lastTake.aiUrl) {
-      const ok = window.confirm('This sends your take to an AI voice service to re-voice it in a generic synthetic voice. Your recording leaves this phone for that. Continue?');
-      if (!ok) return;
-      $('playAi').disabled = true;
-      status('Making the AI voice…');
-      try {
-        lastTake.aiUrl = URL.createObjectURL(await convertVoice(lastTake.samples, lastTake.sampleRate));
-        status('Tap Recite for another take.');
-      } catch (e) {
-        status(describe(e));
-        $('playAi').disabled = false;
-        return;
-      }
-      $('playAi').disabled = false;
-    }
-    aiAudio.src = lastTake.aiUrl;
-    aiAudio.play();
-    const stop = () => { aiAudio.pause(); aiAudio.currentTime = 0; };
-    aiAudio.onended = () => { if (stopCurrent === stop) { stopCurrent = null; resetLabels(); } };
-    playing($('playAi'), stop);
-  };
-}
 
 // ---- Pickers -----------------------------------------------------------------------------------------------------
 
@@ -211,8 +141,6 @@ function fillAyat() {
   $('ayah').value = keep;
 }
 
-$('effect').replaceChildren(...Object.entries(EFFECTS).map(([k, e]) => option(k, e.label)));
-$('effect').value = store.get('effect', 'normal') in EFFECTS ? store.get('effect', 'normal') : 'normal';
 $('surah').replaceChildren(...SURAHS.map(([name, n], i) => option(i + 1, `${i + 1}. ${name} (${n})`)));
 $('reciter').replaceChildren(...RECITERS.map(([id, name]) => option(id, name)));
 $('surah').value = store.get('surah', '1');
@@ -236,6 +164,7 @@ async function sampleRun() {
 }
 
 $('recite').onclick = () => take(); // the microphone needs a tap
+initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();
 
 try {
