@@ -1,4 +1,0 @@
-// Shared build settings. QURANLAB_KEY comes from the git-ignored Secrets.xcconfig beside this file
-// (copy Secrets.example.xcconfig to Secrets.xcconfig and put the key there). Never put the key in this file.
-QURANLAB_KEY =
-#include? "Secrets.xcconfig"

@@ -1,4 +1,0 @@
-node_modules/
-dist/
-# Quran Lab keys: never commit
-.env*.local
