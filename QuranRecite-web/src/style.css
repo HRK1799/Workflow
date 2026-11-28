@@ -168,3 +168,16 @@ input[type='time'] { font: inherit; padding: 0.4rem; border-radius: 8px; border:
 .profile-head h2 { margin: 0 0 0.3rem; }
 .link-like { border: none; background: none; color: var(--accent); padding: 0.2rem 0; font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem; text-decoration: underline; }
 button.danger { color: #b3261e; border-color: #b3261e; }
+/* Photo crop: a square view with a circular window, as the avatar shows it */
+.crop-card { max-width: 26rem; }
+.crop-view { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 0.75rem auto; border-radius: 12px; overflow: hidden;
+  touch-action: none; cursor: grab; background: #111; }
+.crop-view canvas { width: 100%; height: 100%; display: block; }
+.crop-mask { position: absolute; inset: 0; pointer-events: none; border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); outline: 2px solid rgba(255, 255, 255, 0.9); }
+.crop-zoom { display: flex; align-items: center; gap: 0.5rem; margin: 0 auto; max-width: 300px; }
+.crop-zoom input { flex: 1; accent-color: var(--accent); }
+/* The avatar placeholder keeps the same 1:1 circle as the crop */
+.avatar { aspect-ratio: 1; }
+.avatar.big { border: 2px dashed color-mix(in srgb, var(--accent) 45%, Canvas); }
+.avatar.big:has(img) { border-style: solid; }

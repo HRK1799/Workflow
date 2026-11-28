@@ -8,6 +8,7 @@ import { SURAHS } from './quran.js';
 import { ayahText } from './ayahtext.js';
 import { dailyAyah } from './daily.js';
 import { drawWallpaper, canvasBlob } from './wallpaper.js';
+import { shareWallpaper } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 const SNOOZES = 'reminderSnoozes';
@@ -232,6 +233,12 @@ export function initReminders({ dayFor, reciteAyah }) {
     p.width = Math.round(w / 4); p.height = Math.round(h / 4);
     p.getContext('2d').drawImage(wallCanvas, 0, 0, p.width, p.height);
   }
+  $('shareWallpaper').onclick = async () => {
+    if (!wallCanvas) await renderPreview();
+    const { surah, ayah } = dailyAyah();
+    const r = await shareWallpaper(await canvasBlob(wallCanvas), `${SURAHS[surah - 1][0]} ${surah}:${ayah}`);
+    $('wallMsg').textContent = r === 'copied' ? '✓ Image saved and its message copied: paste it with the image to share.' : '';
+  };
   $('saveWallpaper').onclick = async () => {
     if (!wallCanvas) await renderPreview();
     const file = new File([await canvasBlob(wallCanvas)], 'daily-ayah-wallpaper.png', { type: 'image/png' });
