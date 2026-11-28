@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // worker.js imports 'cloudflare:workers'; test its pure part through a copy-free import trick: cleanSchedule only.
 const src = await import('node:fs').then((fs) => fs.readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8'));
-const cleanSchedule = new Function(`${src.slice(src.indexOf('const MAX_ITEMS'), src.indexOf('export default')).replace('export function', 'function')}; return cleanSchedule;`)();
+const cleanSchedule = new Function(`${src.slice(src.indexOf('const MAX_ITEMS'), src.indexOf('const MAX_PHOTO')).replace('export function', 'function')}; return cleanSchedule;`)();
 
 const sub = { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: 'x', auth: 'y' } };
 const NOW = 1_800_000_000_000;

@@ -17,14 +17,19 @@ export function streak(days, now = Date.now()) {
   return n;
 }
 
+/** Read fresh from storage on every call, so a sync's merged copy is never overwritten by an old one. */
 export function progress(storage = globalThis.localStorage) {
   let p;
-  try { p = JSON.parse(storage.getItem(KEY) ?? 'null'); } catch { p = null; }
-  p ??= { days: [], takes: {}, clear: [] };
+  const fresh = () => {
+    try { p = JSON.parse(storage.getItem(KEY) ?? 'null'); } catch { p = null; }
+    p ??= { days: [], takes: {}, clear: [] };
+    return p;
+  };
   const save = () => { try { storage.setItem(KEY, JSON.stringify(p)); } catch { /* this visit only */ } };
   return {
     /** A take was made; `clear` when the check found no differences for this ayah. */
     addTake({ surah, ayah, clear = false }, now = Date.now()) {
+      fresh();
       const d = dayKey(now);
       if (!p.days.includes(d)) p.days.push(d);
       p.takes[d] = (p.takes[d] ?? 0) + 1;
@@ -33,8 +38,9 @@ export function progress(storage = globalThis.localStorage) {
       save();
     },
     summary(now = Date.now()) {
+      fresh();
       return { streak: streak(p.days, now), today: p.takes[dayKey(now)] ?? 0, clear: p.clear.length };
     },
-    isClear: (surah, ayah) => p.clear.includes(`${surah}:${ayah}`),
+    isClear: (surah, ayah) => fresh().clear.includes(`${surah}:${ayah}`),
   };
 }

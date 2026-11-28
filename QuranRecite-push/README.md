@@ -1,9 +1,14 @@
-# Quran Recite push server (reminder notifications)
+# Quran Recite server: reminder notifications and accounts
 
 A Cloudflare Worker that sends the app's salat and water reminders as Web Push notifications when the app is
 closed. Each phone's app sends its next reminders (time, title, text) and its push subscription; a Durable Object
 per phone wakes at each reminder and sends it, encrypted for that phone (RFC 8291, VAPID RFC 8292). It never
 receives a location. The VAPID key pair is made on first use and kept by the Worker.
+
+It also holds the optional **accounts**: passkey sign-up and sign-in (WebAuthn, checked here: challenge, origin,
+RP ID, user presence, signature, signature counter; attestation "none"), signed 30-day sessions, the profile
+(`/me`) and synced data (`/sync`), and account deletion. One Durable Object per account and per passkey; no
+passwords are ever stored.
 
 ## Set up once (from a phone is fine)
 
