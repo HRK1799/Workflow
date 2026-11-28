@@ -1,0 +1,39 @@
+# Generate the Xcode project with XcodeGen (brew install xcodegen): `xcodegen generate` in this folder.
+name: QuranRecite
+options:
+  bundleIdPrefix: io.github.hrk1799
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  TajweedFormer:
+    url: https://github.com/Quran-Lab/tajweedformer-apple
+    from: "4.0.5"
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+targets:
+  QuranRecite:
+    type: application
+    platform: iOS
+    sources: [QuranRecite]
+    dependencies:
+      - package: TajweedFormer
+        product: TajweedFormer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hrk1799.QuranRecite
+        PRODUCT_NAME: QuranRecite
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_ENTITLEMENTS: QuranRecite/QuranRecite.entitlements
+    entitlements:
+      path: QuranRecite/QuranRecite.entitlements
+      properties:
+        com.apple.developer.devicecheck.appattest-environment: production
+    info:
+      path: QuranRecite/Info.plist
+      properties:
+        CFBundleDisplayName: Quran Recite
+        QuranLabKey: $(QURANLAB_KEY)
+        NSMicrophoneUsageDescription: Quran Recite listens to your recitation so it can show what it heard.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
