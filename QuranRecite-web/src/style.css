@@ -49,3 +49,19 @@ label.check { display: inline-flex; gap: 0.4rem; align-items: center; }
 .log-words [lang='ar'] { font: 600 1.4rem/1.8 'Noto Naskh Arabic', 'Geeza Pro', serif; text-align: right; }
 .log-heard { color: #b3261e; }
 .log-ok { color: #1e7b34; font-weight: 600; }
+header.top { display: flex; flex-direction: column; gap: 0.25rem; }
+.progress { margin: 0; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.progress span { background: color-mix(in srgb, var(--accent) 12%, Canvas); border-radius: 999px; padding: 0.2rem 0.65rem; }
+.ayah-head { display: flex; justify-content: space-between; align-items: center; }
+.ayah-head h2 { margin: 0; }
+button.icon { font-size: 1.5rem; line-height: 1; padding: 0.3rem 0.6rem; border: none; background: none; color: #c58a00; }
+.ayah-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.ayah-nav button { padding: 0.4rem 0.8rem; }
+.ayah-arabic { font: 400 1.9rem/2.2 'Noto Naskh Arabic', 'Geeza Pro', serif; text-align: right; margin: 0.25rem 0; }
+.ayah-arabic.playing { background: color-mix(in srgb, var(--accent) 10%, Canvas); border-radius: 8px; padding: 0 0.4rem; }
+.ayah-translation { margin: 0 0 0.75rem; font-size: 0.95rem; opacity: 0.85; }
+#bookmarksBox summary { cursor: pointer; font-weight: 600; }
+#bookmarkList { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; }
+#bookmarkList li { display: flex; gap: 0.4rem; }
+#bookmarkList .go { flex: 1; text-align: left; }
+#bookmarkList li > button:not(.go) { padding: 0.4rem 0.8rem; }
