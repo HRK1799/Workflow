@@ -97,6 +97,60 @@ export function playSamples(samples, sampleRate, { reverb = null, onEnded } = {}
   return () => { try { src.stop(); } catch { /* already ended */ } };
 }
 
+/**
+ * Renders a voice into an AudioBuffer: the modified samples, then `echo` (0 to 1) of a hall reverb mixed in, off
+ * the real-time clock (OfflineAudioContext). The same buffer is played and saved, so what you hear is what you save.
+ */
+export async function renderVoice(samples, sampleRate, echo, impulse) {
+  if (!echo) {
+    const ctx = new OfflineAudioContext(1, Math.max(1, samples.length), sampleRate);
+    const buf = ctx.createBuffer(1, Math.max(1, samples.length), sampleRate);
+    buf.copyToChannel(samples, 0);
+    return buf;
+  }
+  const tail = Math.floor(sampleRate * 2.5);
+  const ctx = new OfflineAudioContext(2, samples.length + tail, sampleRate);
+  const buf = ctx.createBuffer(1, samples.length, sampleRate);
+  buf.copyToChannel(samples, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const convolver = ctx.createConvolver();
+  convolver.buffer = impulse(ctx);
+  const dry = ctx.createGain();
+  const wet = ctx.createGain();
+  dry.gain.value = 1 - echo * 0.4;
+  wet.gain.value = echo * 0.7;
+  src.connect(dry).connect(ctx.destination);
+  src.connect(convolver).connect(wet).connect(ctx.destination);
+  src.start();
+  return ctx.startRendering();
+}
+
+/** Plays an AudioBuffer. Returns a function that stops it. */
+export function playBuffer(buffer, onEnded) {
+  const ctx = audioContext();
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  src.onended = () => onEnded?.();
+  src.start();
+  return () => { try { src.stop(); } catch { /* already ended */ } };
+}
+
+/** A WAV file of an AudioBuffer (its channels mixed to mono). */
+export function bufferToWav(buffer) {
+  const n = buffer.length;
+  const mono = new Float32Array(n);
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const d = buffer.getChannelData(ch);
+    for (let i = 0; i < n; i++) mono[i] += d[i] / buffer.numberOfChannels;
+  }
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(mono[i]));
+  if (peak > 0.98) for (let i = 0; i < n; i++) mono[i] *= 0.98 / peak; // no clipping after the reverb
+  return encodeWav(mono, buffer.sampleRate);
+}
+
 /** 16-bit PCM WAV of mono samples, for the AI voice service. */
 export function encodeWav(samples, sampleRate) {
   const buf = new ArrayBuffer(44 + samples.length * 2);

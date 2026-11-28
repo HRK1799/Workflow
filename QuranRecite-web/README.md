@@ -18,8 +18,10 @@ and prints what it heard and `client.diagnose()` to the console.
 
 - **Recite:** the app captures the microphone itself, feeds the model (`model.session()` + `push`) and shows what it
   heard as Arabic letters, with the raw tokens below. It judges nothing.
-- **Your take:** the last take stays in memory on the phone; play it back normally, deeper, higher, slower, faster
-  or with a masjid echo (`src/effects.js`, all on the device).
+- **Recordings:** every Recite take, and plain recordings from **● Record**, are kept on the phone (IndexedDB)
+  until deleted (`src/recordings.js`).
+- **Voice changer:** pitch (±12 semitones), speed (0.5–1.5×) and echo sliders plus presets; play the result or
+  save it as a WAV (`src/studio.js`, `src/effects.js`, all on the device).
 - **Listen to a reciter:** the same ayah by published reciters, from everyayah.com (`src/quran.js`).
 - **AI voice (optional):** re-voices your take in a generic synthetic voice through `QuranRecite-voice/` (a
   Cloudflare Worker). Off until the repository variable `VOICE_URL` is set; it asks before sending anything.
