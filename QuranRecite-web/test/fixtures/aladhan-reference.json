@@ -1,0 +1,235 @@
+{
+ "source": "api.aladhan.com/v1/timings, recorded 2026-11-28, latitudeAdjustmentMethod=3 (angle-based)",
+ "cases": [
+  {
+   "city": "Makkah",
+   "lat": 21.4225,
+   "lng": 39.8262,
+   "tz": "Asia/Riyadh",
+   "date": "15-01-2026",
+   "method": 4,
+   "school": 0,
+   "offset": 3,
+   "times": {
+    "Fajr": "05:41",
+    "Sunrise": "07:01",
+    "Dhuhr": "12:30",
+    "Asr": "15:37",
+    "Maghrib": "17:59",
+    "Isha": "19:29",
+    "Midnight": "00:30"
+   },
+   "params": {
+    "Fajr": 18.5,
+    "Isha": "90 min"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "15-01-2026",
+   "method": 1,
+   "school": 1,
+   "offset": 5,
+   "times": {
+    "Fajr": "05:58",
+    "Sunrise": "07:19",
+    "Dhuhr": "12:41",
+    "Asr": "16:28",
+    "Maghrib": "18:04",
+    "Isha": "19:24",
+    "Midnight": "00:41"
+   },
+   "params": {
+    "Fajr": 18,
+    "Isha": 18
+   }
+  },
+  {
+   "city": "London",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "15-01-2026",
+   "method": 3,
+   "school": 0,
+   "offset": 0,
+   "times": {
+    "Fajr": "05:59",
+    "Sunrise": "08:00",
+    "Dhuhr": "12:10",
+    "Asr": "13:59",
+    "Maghrib": "16:21",
+    "Isha": "18:15",
+    "Midnight": "00:10"
+   },
+   "params": {
+    "Fajr": 18,
+    "Isha": 17
+   }
+  },
+  {
+   "city": "New York",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "15-01-2026",
+   "method": 2,
+   "school": 0,
+   "offset": -5,
+   "times": {
+    "Fajr": "05:58",
+    "Sunrise": "07:18",
+    "Dhuhr": "12:06",
+    "Asr": "14:33",
+    "Maghrib": "16:53",
+    "Isha": "18:14",
+    "Midnight": "00:06"
+   },
+   "params": {
+    "Fajr": 15,
+    "Isha": 15
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "15-01-2026",
+   "method": 5,
+   "school": 0,
+   "offset": 2,
+   "times": {
+    "Fajr": "05:21",
+    "Sunrise": "06:52",
+    "Dhuhr": "12:04",
+    "Asr": "14:57",
+    "Maghrib": "17:17",
+    "Isha": "18:39",
+    "Midnight": "00:05"
+   },
+   "params": {
+    "Fajr": 19.5,
+    "Isha": 17.5
+   }
+  },
+  {
+   "city": "Makkah",
+   "lat": 21.4225,
+   "lng": 39.8262,
+   "tz": "Asia/Riyadh",
+   "date": "21-06-2026",
+   "method": 4,
+   "school": 0,
+   "offset": 3,
+   "times": {
+    "Fajr": "04:11",
+    "Sunrise": "05:39",
+    "Dhuhr": "12:22",
+    "Asr": "15:42",
+    "Maghrib": "19:06",
+    "Isha": "20:36",
+    "Midnight": "00:22"
+   },
+   "params": {
+    "Fajr": 18.5,
+    "Isha": "90 min"
+   }
+  },
+  {
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "tz": "Asia/Karachi",
+   "date": "21-06-2026",
+   "method": 1,
+   "school": 1,
+   "offset": 5,
+   "times": {
+    "Fajr": "04:14",
+    "Sunrise": "05:43",
+    "Dhuhr": "12:34",
+    "Asr": "17:16",
+    "Maghrib": "19:24",
+    "Isha": "20:53",
+    "Midnight": "00:34"
+   },
+   "params": {
+    "Fajr": 18,
+    "Isha": 18
+   }
+  },
+  {
+   "city": "London",
+   "lat": 51.5074,
+   "lng": -0.1278,
+   "tz": "Europe/London",
+   "date": "21-06-2026",
+   "method": 3,
+   "school": 0,
+   "offset": 1,
+   "times": {
+    "Fajr": "02:31",
+    "Sunrise": "04:43",
+    "Dhuhr": "13:02",
+    "Asr": "17:25",
+    "Maghrib": "21:22",
+    "Isha": "23:27",
+    "Midnight": "01:02"
+   },
+   "params": {
+    "Fajr": 18,
+    "Isha": 17
+   }
+  },
+  {
+   "city": "New York",
+   "lat": 40.7128,
+   "lng": -74.006,
+   "tz": "America/New_York",
+   "date": "21-06-2026",
+   "method": 2,
+   "school": 0,
+   "offset": -4,
+   "times": {
+    "Fajr": "03:45",
+    "Sunrise": "05:25",
+    "Dhuhr": "12:58",
+    "Asr": "16:58",
+    "Maghrib": "20:31",
+    "Isha": "22:11",
+    "Midnight": "00:58"
+   },
+   "params": {
+    "Fajr": 15,
+    "Isha": 15
+   }
+  },
+  {
+   "city": "Cairo",
+   "lat": 30.0444,
+   "lng": 31.2357,
+   "tz": "Africa/Cairo",
+   "date": "21-06-2026",
+   "method": 5,
+   "school": 0,
+   "offset": 3,
+   "times": {
+    "Fajr": "04:08",
+    "Sunrise": "05:54",
+    "Dhuhr": "12:57",
+    "Asr": "16:32",
+    "Maghrib": "19:59",
+    "Isha": "21:33",
+    "Midnight": "00:57"
+   },
+   "params": {
+    "Fajr": 19.5,
+    "Isha": 17.5
+   }
+  }
+ ]
+}

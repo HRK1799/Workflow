@@ -16,6 +16,19 @@ and prints what it heard and `client.diagnose()` to the console.
 
 ## What it does
 
+Three tabs: **Today**, **Recite** and **Qibla**.
+
+- **Prayer times (Today):** the five prayers with when each starts and ends, the next prayer with a countdown,
+  sunrise and the Islamic midnight; methods MWL, ISNA, Egypt, Umm al-Qura and Karachi, Asr Shafi'i or Hanafi,
+  angle-based high-latitude rule (`src/prayer.js`). Computed on the phone: the location never leaves it. Tested
+  against AlAdhan for 5 cities in winter and at the June solstice (`test/prayer.test.js`).
+- **Daily Ayah (Today):** one ayah a day, the same for everyone, cycling through all 6,236 (`src/daily.js`), with
+  Listen, Practise it and Bookmark.
+- **Review today (Today):** a revision (muraja'a) plan: each ayah recited with a check gets a next date, doubling
+  after a clear take (1, 2, 4 … 60 days), tomorrow after differences (`src/review.js`).
+- **Qibla:** bearing and distance from the saved location, and a live compass where the phone has one
+  (`src/qibla.js`, `src/qiblaview.js`).
+
 - **Choose the ayah:** surah and ayah pickers with ‹ Previous / Next ›, the ayah's Uthmani text and the Saheeh
   International translation from api.alquran.cloud (`src/ayahtext.js`), ★ bookmarks (`src/bookmarks.js`).
 - **Listen from here:** plays each ayah by the chosen reciter, repeated 1–10× for memorising, to the end of the surah,
