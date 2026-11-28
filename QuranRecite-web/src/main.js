@@ -16,6 +16,8 @@ import { reviewSchedule } from './review.js';
 import { initToday } from './todayview.js';
 import { initQibla } from './qiblaview.js';
 import { initMasjids } from './masjidview.js';
+import { initReminders } from './reminderview.js';
+import { onLocation } from './location.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -449,6 +451,13 @@ today = initToday({
 });
 initQibla();
 initMasjids();
+const reminders = initReminders({
+  dayFor: (d) => today.dayFor(d),
+  // Medium salat reminders: a take of the ayah shown, through the same path as Recite (call inside the tap).
+  reciteAyah: (surah, ayah) => { goTo(surah, ayah); return take(); },
+});
+onLocation(() => reminders.sync());
+for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () => reminders.sync());
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();
 

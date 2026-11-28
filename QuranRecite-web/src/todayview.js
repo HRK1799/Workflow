@@ -106,5 +106,11 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
   renderPrayers();
   renderReview();
   setInterval(renderPrayers, 30000);
-  return { renderReview, renderPrayers };
+  /** The prayer day for a date at the saved location and settings, or null without a location. */
+  function dayFor(date) {
+    const loc = savedLocation();
+    return loc ? prayerDay(date, loc.lat, loc.lng, { method: $('method').value, asrFactor: Number($('asrSchool').value) }) : null;
+  }
+
+  return { renderReview, renderPrayers, dayFor };
 }

@@ -31,6 +31,14 @@ Four tabs: **Today**, **Recite**, **Masjids** and **Qibla**.
   computed on the phone (`src/masjids.js`). **Add a missing masjid**: a short form (name, type, Jumu'ah, details,
   geotag), a duplicate check within 150 m, then a public OpenStreetMap note that local mappers verify; your
   submissions and their status are kept on the phone.
+- **Reminders (Today):** salat (at each start, and 30 minutes before each end) and water (every 1–3 hours in a
+  window), each at three levels: **Easy**, snooze or turn off until the next salat; **Medium**, recite the ayah
+  shown (salat) or take a photo while drinking (water) first, the photo never leaving the phone; **Hard**, custom,
+  coming later. Shown in the app when due, and as notifications through `QuranRecite-push/` when it is set up
+  (`src/reminders.js`, `src/reminderview.js`, `src/push.js`, `public/sw.js`).
+- **Daily Ayah wallpaper (Today):** save today's ayah as a phone-sized wallpaper; a new one is published every night
+  at `/Workflow/wallpaper/today.png` for an iPhone Shortcuts automation (`src/wallpaper.js`, `wallpaper.html`,
+  `tools/render-wallpaper.mjs`).
 - **Qibla:** bearing and distance from the saved location, and a live compass where the phone has one
   (`src/qibla.js`, `src/qiblaview.js`).
 

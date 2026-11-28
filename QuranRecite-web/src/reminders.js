@@ -1,0 +1,86 @@
+// Reminder settings and schedule, worked out on the phone. The push server receives only the times and texts of the
+// next reminders, never the location (prayer times are computed here from it).
+export const LEVELS = {
+  easy: { label: 'Easy', salat: 'Snooze or turn off until the next salat', water: 'Snooze or turn off until the next salat' },
+  medium: { label: 'Medium', salat: 'Recite the ayah shown before you can snooze or turn it off', water: 'Take a photo while drinking water before you can dismiss it' },
+  hard: { label: 'Hard', salat: 'Custom: coming in a later update', water: 'Custom: coming in a later update', disabled: true },
+};
+export const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+export const SNOOZE_MIN = { salat: 10, water: 15 };
+
+export const DEFAULTS = {
+  salat: { on: false, level: 'easy', prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, followUp: true },
+  water: { on: false, level: 'easy', everyMin: 120, from: '08:00', to: '22:00' },
+};
+
+export function loadSettings(storage = globalThis.localStorage) {
+  let s = null;
+  try { s = JSON.parse(storage.getItem('reminders') ?? 'null'); } catch { /* defaults */ }
+  return {
+    salat: { ...DEFAULTS.salat, ...(s?.salat ?? {}), prayers: { ...DEFAULTS.salat.prayers, ...(s?.salat?.prayers ?? {}) } },
+    water: { ...DEFAULTS.water, ...(s?.water ?? {}) },
+    pausedUntil: s?.pausedUntil ?? {},
+  };
+}
+export function saveSettings(settings, storage = globalThis.localStorage) {
+  try { storage.setItem('reminders', JSON.stringify(settings)); } catch { /* this visit only */ }
+}
+
+const hm = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const clock = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+/**
+ * The reminders from `now` for `hours` ahead: [{ at (ms), kind: 'salat'|'water', prayer?, title, body, level, tag }].
+ * days(date) gives that date's prayerDay (start and end of each prayer); paused: { salat?: ms, water?: ms }.
+ */
+export function buildSchedule(now, settings, days, hours = 48) {
+  const until = now + hours * 3600000;
+  const out = [];
+  const start = new Date(now);
+  const dates = [-1, 0, 1, 2, 3].map((k) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + k));
+  const prayers = dates.flatMap((d) => days(d).prayers);
+  if (settings.salat.on) {
+    for (const p of prayers) {
+      if (!settings.salat.prayers[p.name]) continue;
+      const s = p.start.getTime(), e = p.end.getTime();
+      if (s > now && s <= until) {
+        out.push({ at: s, kind: 'salat', prayer: p.name, level: settings.salat.level, tag: `salat-${p.name}-${s}`,
+          title: `Time for ${p.name}`, body: `${p.name} has begun. It lasts until ${clock(p.end)}.` });
+      }
+      const f = e - 30 * 60000;
+      if (settings.salat.followUp && f > s && f > now && f <= until) {
+        out.push({ at: f, kind: 'salat', prayer: p.name, level: settings.salat.level, tag: `salat-${p.name}-${s}`,
+          title: `${p.name} ends in 30 minutes`, body: `If you have not prayed ${p.name} yet, there is still time.` });
+      }
+    }
+  }
+  if (settings.water.on) {
+    const from = hm(settings.water.from), to = hm(settings.water.to);
+    for (const d of dates) {
+      for (let m = from; m <= to; m += settings.water.everyMin) {
+        const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m).getTime();
+        if (at > now && at <= until) out.push({ at, kind: 'water', level: settings.water.level, tag: `water-${at}`, title: 'Drink some water 💧', body: 'A glass of water now keeps you going.' });
+      }
+    }
+  }
+  const paused = settings.pausedUntil ?? {};
+  return out.filter((r) => !(paused[r.kind] && r.at < paused[r.kind])).sort((a, b) => a.at - b.at);
+}
+
+/** The start of the next salat after `now` (for "off until the next salat"). */
+export function nextSalatStart(now, days) {
+  const d = new Date(now);
+  for (const k of [0, 1, 2]) {
+    const day = days(new Date(d.getFullYear(), d.getMonth(), d.getDate() + k));
+    const p = day.prayers.find((x) => x.start.getTime() > now);
+    if (p) return p.start.getTime();
+  }
+  return now + 6 * 3600000;
+}
+
+/** What the reminder screen lets the learner do at a level, before and after the task. */
+export function allowedActions(kind, level, taskDone = false) {
+  if (level === 'easy' || taskDone) return ['snooze', 'off', 'done'];
+  if (level === 'medium') return [kind === 'salat' ? 'recite' : 'photo'];
+  return ['done'];
+}

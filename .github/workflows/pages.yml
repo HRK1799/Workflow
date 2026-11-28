@@ -1,11 +1,17 @@
-# Builds QuranRecite-web and publishes it to GitHub Pages (https://hrk1799.github.io/Workflow/).
-# Needs the repository secret QURANLAB_KEY: the Quran Lab production web key for https://hrk1799.github.io.
+# Builds QuranRecite-web and publishes it to GitHub Pages (https://hrk1799.github.io/Workflow/), with today's
+# Daily Ayah wallpaper at /Workflow/wallpaper/today.png (rebuilt every night for the iPhone Shortcuts automation).
+# Secrets: QURANLAB_KEY (the Quran Lab production web key). Optional, for reminder notifications:
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the push server in QuranRecite-push is then deployed too).
+# Optional variables: VOICE_URL (AI voice proxy), PUSH_URL (overrides the push server's address),
+# WALLPAPER_TZ (the time zone whose date picks the Daily Ayah; default Asia/Karachi).
 name: Deploy Quran Recite web to Pages
 
 on:
   push:
     branches: [main]
-    paths: ['QuranRecite-web/**', '.github/workflows/pages.yml']
+    paths: ['QuranRecite-web/**', 'QuranRecite-push/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '5 19 * * *' # 00:05 in Pakistan: a new Daily Ayah wallpaper each night
   workflow_dispatch:
 
 permissions:
@@ -18,7 +24,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  push-server:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    defaults:
+      run:
+        working-directory: QuranRecite-push
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "No Cloudflare secrets: reminders will show only while the app is open."
+            echo "url=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          npm ci
+          npm test
+          npx wrangler deploy | tee deploy.log
+          echo "url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: push-server
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,7 +69,17 @@ jobs:
         env:
           VITE_QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
           VITE_VOICE_URL: ${{ vars.VOICE_URL }}
+          VITE_PUSH_URL: ${{ vars.PUSH_URL || needs.push-server.outputs.url }}
           PAGES_BASE: /Workflow/
+      - name: Render today's Daily Ayah wallpaper
+        env:
+          WALLPAPER_TZ: ${{ vars.WALLPAPER_TZ || 'Asia/Karachi' }}
+        run: |
+          npx playwright install --with-deps chromium
+          mkdir -p dist/wallpaper
+          (npx vite preview --port 4173 --strictPort --base /Workflow/ > preview.log 2>&1 &)
+          curl -s -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://localhost:4173/Workflow/
+          node tools/render-wallpaper.mjs http://localhost:4173/Workflow dist/wallpaper/today.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: QuranRecite-web/dist
