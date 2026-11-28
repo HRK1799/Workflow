@@ -22,6 +22,12 @@ and prints what it heard and `client.diagnose()` to the console.
   until deleted (`src/recordings.js`).
 - **Voice changer:** pitch (±12 semitones), speed (0.5–1.5×) and echo sliders plus presets; play the result or
   save it as a WAV (`src/studio.js`, `src/effects.js`, all on the device).
+- **Correction log:** choose the ayah, recite it, and the log lists where the model heard something other than what
+  the ayah has, with **▶ Hear the correct recitation**. It comes only from Quran Lab's documented feedback engine
+  (`src/feedback/engine.js`, https://sdk.quranlab.ai/docs/engine) with the model's own calibration, strict set,
+  validated checks (letters and vowels, per-word readout). Madd and shadda are not checked yet (they need the
+  quran-tajweed-phonetics table). The engine passes Quran Lab's engine vectors in `test/engine.test.js`; in a dev
+  build, `/?engine-check` runs the live check on every sample clip in every context.
 - **Listen to a reciter:** the same ayah by published reciters, from everyayah.com (`src/quran.js`).
 - **AI voice (optional):** re-voices your take in a generic synthetic voice through `QuranRecite-voice/` (a
   Cloudflare Worker). Off until the repository variable `VOICE_URL` is set; it asks before sending anything.

@@ -42,3 +42,8 @@ test('a foreign sound shows as a dot, blanks are skipped', () => {
 test('empty input', () => {
   assert.equal(tokensToArabic([]), '');
 });
+
+test('a vowel right after another vowel sits on its own alif', () => {
+  assert.equal(tokensToArabic(t('ه u a')), ar('هُاَ'));
+  assert.equal(tokensToArabic(t('ه u ii')), ar('هُاِي'));
+});
