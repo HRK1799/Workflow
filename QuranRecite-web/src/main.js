@@ -9,6 +9,9 @@ import { SURAHS, RECITERS, ayahAudioUrl } from './quran.js';
 import { initStudio, addRecording, stopPlayback, isRecording } from './studio.js';
 import { unlock, playUrl, playBlob, stopPlayer, setAudioSession } from './player.js';
 import { correctionLog, cannotJudge, ENGINE_HEADS } from './feedback/correction.js';
+import { ayahText } from './ayahtext.js';
+import { bookmarks } from './bookmarks.js';
+import { progress } from './progress.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -42,6 +45,7 @@ function clear() {
 let playingButton = null;
 
 function stopAll() {
+  stopListening();
   stopPlayback();
   stopPlayer();
 }
@@ -137,7 +141,9 @@ async function take(clip) {
   }
   session = null;
   setBusy(false);
-  if (check && heads && samples?.length) await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
+  let clear = false;
+  if (check && heads && samples?.length) clear = await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
+  if (samples?.length) { practice.addTake({ surah, ayah, clear }); showProgress(); if (clear) refreshAyah(); }
   return finalText;
 }
 
@@ -156,7 +162,7 @@ async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
   $('logEntries').replaceChildren();
   checked = { surah, ayah, samples, sampleRate };
   const where = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`;
-  if (why) { $('logSummary').textContent = why; return; }
+  if (why) { $('logSummary').textContent = why; return false; }
   $('logSummary').textContent = `Checking your take of ${where}…`;
   await new Promise((r) => setTimeout(r, 30)); // let the status show before the work
   try {
@@ -167,7 +173,7 @@ async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
     if (!entries.length) {
       $('logSummary').innerHTML = '<span class="log-ok">✓ No differences found</span> in the letters and vowels of ';
       $('logSummary').append(`${where}.`);
-      return;
+      return true;
     }
     $('logSummary').textContent = `${entries.length} place${entries.length > 1 ? 's' : ''} in ${where} where the model heard something other than what the ayah has:`;
     for (const e of entries) {
@@ -183,6 +189,7 @@ async function showLog({ heads, context, surah, ayah, samples, sampleRate }) {
   } catch (e) {
     $('logSummary').textContent = `Could not check this take: ${describe(e)}`;
   }
+  return false;
 }
 
 $('logHear').onclick = () => {
@@ -219,11 +226,135 @@ $('surah').value = store.get('surah', '1');
 fillAyat();
 $('ayah').value = Math.min(Number(store.get('ayah', '1')), SURAHS[Number($('surah').value) - 1][1]);
 if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
-$('surah').onchange = () => { $('ayah').value = 1; fillAyat(); store.set('surah', $('surah').value); store.set('ayah', 1); };
-$('ayah').onchange = () => store.set('ayah', $('ayah').value);
+$('surah').onchange = () => { $('ayah').value = 1; fillAyat(); store.set('surah', $('surah').value); store.set('ayah', 1); refreshAyah(); };
+$('ayah').onchange = () => { store.set('ayah', $('ayah').value); refreshAyah(); };
 $('reciter').onchange = () => store.set('reciter', $('reciter').value);
 try { $('checkTake').checked = store.get('checkTake', '1') === '1'; } catch { /* default on */ }
 $('checkTake').onchange = () => store.set('checkTake', $('checkTake').checked ? '1' : '0');
+
+// ---- The ayah: text, navigation, bookmarks, progress ---------------------------------------------------------------
+
+const marks = bookmarks();
+const practice = progress();
+
+/** Moves to an ayah (surah and ayah numbers). */
+function goTo(surah, ayah) {
+  $('surah').value = surah;
+  fillAyat();
+  $('ayah').value = ayah;
+  store.set('surah', surah); store.set('ayah', ayah);
+  refreshAyah();
+}
+
+function step(delta) {
+  let { surah, ayah } = chosen();
+  ayah += delta;
+  if (ayah < 1) { if (surah === 1) return; surah -= 1; ayah = SURAHS[surah - 1][1]; }
+  if (ayah > SURAHS[surah - 1][1]) { if (surah === 114) return; surah += 1; ayah = 1; }
+  goTo(surah, ayah);
+}
+
+let textRequest = 0;
+async function refreshAyah() {
+  const { surah, ayah } = chosen();
+  $('ayahRef').textContent = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`;
+  const on = marks.has(surah, ayah);
+  $('bookmark').textContent = on ? '★' : '☆';
+  $('bookmark').setAttribute('aria-pressed', String(on));
+  $('ayahClear').hidden = !practice.isClear(surah, ayah);
+  $('prevAyah').disabled = surah === 1 && ayah === 1;
+  $('nextAyah').disabled = surah === 114 && ayah === SURAHS[113][1];
+  const req = ++textRequest;
+  $('ayahArabic').textContent = '…';
+  $('ayahTranslation').textContent = '';
+  try {
+    const t = await ayahText(surah, ayah);
+    if (req !== textRequest) return;
+    $('ayahArabic').textContent = t.arabic;
+    $('ayahTranslation').textContent = t.translation;
+  } catch {
+    if (req !== textRequest) return;
+    $('ayahArabic').textContent = '';
+    $('ayahTranslation').textContent = 'The ayah text could not be loaded (no connection?).';
+  }
+}
+
+function showProgress() {
+  const { streak, today, clear } = practice.summary();
+  const chips = [
+    `🔥 ${streak}-day streak`,
+    `🎙 ${today} take${today === 1 ? '' : 's'} today`,
+    `✓ ${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`,
+  ];
+  $('progress').replaceChildren(...chips.map((c) => Object.assign(document.createElement('span'), { textContent: c })));
+}
+
+function renderBookmarks() {
+  const list = marks.all();
+  $('bookmarkCount').textContent = list.length;
+  $('noBookmarks').hidden = list.length > 0;
+  $('bookmarkList').replaceChildren(...list.map(({ surah, ayah }) => {
+    const li = document.createElement('li');
+    const go = Object.assign(document.createElement('button'), { className: 'go', textContent: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` });
+    go.onclick = () => { goTo(surah, ayah); $('compare').scrollIntoView({ behavior: 'smooth' }); };
+    const del = Object.assign(document.createElement('button'), { textContent: '🗑' });
+    del.setAttribute('aria-label', 'Remove bookmark');
+    del.onclick = () => { marks.remove(surah, ayah); renderBookmarks(); refreshAyah(); };
+    li.append(go, del);
+    return li;
+  }));
+}
+
+$('prevAyah').onclick = () => step(-1);
+$('nextAyah').onclick = () => step(1);
+$('bookmark').onclick = () => {
+  const { surah, ayah } = chosen();
+  marks.toggle(surah, ayah);
+  renderBookmarks();
+  refreshAyah();
+};
+
+// Listen from here: each ayah `repeat` times, to the end of the surah, following along in the text.
+let listening = null;
+$('repeat').value = store.get('repeat', '1');
+$('repeat').onchange = () => store.set('repeat', $('repeat').value);
+
+function stopListening() {
+  if (!listening) return;
+  listening.stopped = true;
+  listening = null;
+  $('listen').textContent = '▶▶ Listen from here';
+  $('ayahArabic').classList.remove('playing');
+  stopPlayer();
+}
+
+$('listen').onclick = () => {
+  if (listening) return stopListening();
+  stopAll();
+  unlock(); // inside the tap, for iOS
+  const run = { stopped: false };
+  listening = run;
+  $('listen').textContent = '■ Stop listening';
+  let { surah, ayah } = chosen();
+  const repeat = Number($('repeat').value) || 1;
+  let round = 1;
+  const next = () => {
+    if (run.stopped) return;
+    goTo(surah, ayah);
+    $('ayahArabic').classList.add('playing');
+    status(`Listening: ${SURAHS[surah - 1][0]} ${surah}:${ayah}${repeat > 1 ? ` (${round} of ${repeat})` : ''}`);
+    playUrl(ayahAudioUrl($('reciter').value, surah, ayah), (err) => {
+      if (run.stopped) return;
+      if (err) { status(`Could not play: ${err.message ?? err}`); return stopListening(); }
+      if (round < repeat) { round++; return next(); }
+      round = 1;
+      if (ayah >= SURAHS[surah - 1][1]) { status('Finished the surah.'); return stopListening(); }
+      ayah++;
+      next();
+    });
+  };
+  next();
+};
 
 // ---- Start -------------------------------------------------------------------------------------------------------
 
@@ -240,6 +371,9 @@ async function sampleRun() {
 }
 
 $('recite').onclick = () => take(); // the microphone needs a tap
+showProgress();
+renderBookmarks();
+refreshAyah();
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();
 

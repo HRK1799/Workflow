@@ -16,6 +16,13 @@ and prints what it heard and `client.diagnose()` to the console.
 
 ## What it does
 
+- **Choose the ayah:** surah and ayah pickers with ‹ Previous / Next ›, the ayah's Uthmani text and the Saheeh
+  International translation from api.alquran.cloud (`src/ayahtext.js`), ★ bookmarks (`src/bookmarks.js`).
+- **Listen from here:** plays each ayah by the chosen reciter, repeated 1–10× for memorising, to the end of the surah,
+  following along in the text.
+- **Progress:** a daily streak, takes today and ayat recited with no differences found (`src/progress.js`, on the
+  device).
+
 - **Recite:** the app captures the microphone itself, feeds the model (`model.session()` + `push`) and shows what it
   heard as Arabic letters, with the raw tokens below. It judges nothing.
 - **Recordings:** every Recite take, and plain recordings from **● Record**, are kept on the phone (IndexedDB)
