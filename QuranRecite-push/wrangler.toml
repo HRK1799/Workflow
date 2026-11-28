@@ -10,6 +10,14 @@ ALLOWED_ORIGINS = "https://hrk1799.github.io,http://localhost:5173"
 name = "PHONES"
 class_name = "Phone"
 
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Account"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phone"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Account"]

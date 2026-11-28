@@ -1,0 +1,32 @@
+// Manual end-to-end check against `wrangler dev` (not part of npm test): sign-up, sign-in, profile, sync, delete.
+import { authenticator } from './authenticator.mjs';
+const API = process.argv[2] || 'http://localhost:8799';
+const ORIGIN = 'http://localhost:5173';
+const call = async (path, { method = 'GET', body, session } = {}) => {
+  const res = await fetch(API + path, { method, headers: { origin: ORIGIN, 'content-type': 'application/json', ...(session ? { authorization: `Bearer ${session}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  return { status: res.status, ...(await res.json()) };
+};
+const a = await authenticator(ORIGIN, 'localhost');
+const ro = await call('/auth/register/options', { method: 'POST', body: { name: 'Test User' } });
+console.log('register options: rp', ro.options.rp.id, '| resident key', ro.options.authenticatorSelection.residentKey);
+const rv = await call('/auth/register/verify', { method: 'POST', body: { token: ro.token, credential: await a.create(ro.options.challenge) } });
+console.log('registered:', rv.status, rv.profile?.name, '| session', Boolean(rv.session));
+const lo = await call('/auth/login/options', { method: 'POST', body: {} });
+const lv = await call('/auth/login/verify', { method: 'POST', body: { token: lo.token, credential: await a.get(lo.options.challenge) } });
+console.log('signed in:', lv.status, lv.profile?.name);
+const replay = await call('/auth/login/verify', { method: 'POST', body: { token: lo.token, credential: await a.get('not-the-challenge') } });
+console.log('wrong challenge refused:', replay.status, replay.error);
+const put = await call('/me', { method: 'PUT', session: lv.session, body: { name: 'Haroon', goals: { dailyAyat: 5, memorise: 'Juz Amma', reciter: 'Husary_128kbps' }, location: { lat: 24.86071, lng: 67.00111, method: 'Karachi', asr: 2 } } });
+console.log('profile saved:', put.status, put.profile.name, JSON.stringify(put.profile.goals), JSON.stringify(put.profile.location));
+const bad = await call('/me', { method: 'PUT', session: lv.session, body: { photo: 'javascript:alert(1)' } });
+console.log('bad photo refused:', bad.status, bad.error);
+const s1 = await call('/sync', { method: 'PUT', session: lv.session, body: { data: { bookmarks: [{ surah: 112, ayah: 1, at: 1 }] } } });
+const s2 = await call('/sync', { session: lv.session });
+console.log('sync round trip:', s1.status, JSON.stringify(s2.data));
+const forged = await call('/me', { session: lv.session.slice(0, -2) + 'AA' });
+console.log('forged session refused:', forged.status, forged.error);
+const del = await call('/me', { method: 'DELETE', session: lv.session });
+const after = await call('/me', { session: lv.session });
+const lo2 = await call('/auth/login/options', { method: 'POST', body: {} });
+const relogin = await call('/auth/login/verify', { method: 'POST', body: { token: lo2.token, credential: await a.get(lo2.options.challenge) } });
+console.log('deleted:', del.status, del.deleted, '| profile after:', after.status, '| sign-in after:', relogin.status, relogin.error);

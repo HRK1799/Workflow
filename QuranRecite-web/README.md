@@ -16,7 +16,14 @@ and prints what it heard and `client.diagnose()` to the console.
 
 ## What it does
 
-Four tabs: **Today**, **Recite**, **Masjids** and **Qibla**.
+A landing page (**Home**) for first-time visitors, a top bar with the profile button, and five tabs: **Home**,
+**Today**, **Recite**, **Masjids** and **Qibla**.
+
+- **Accounts (optional):** sign up and sign in with a passkey (Face ID / Touch ID, no password), through
+  `QuranRecite-push/` (WebAuthn checked on the server; one Durable Object per account). The profile holds a name,
+  photo, goals (daily takes, what you are memorising, reciter) and, if you choose, your prayer location (rounded to
+  about 100 m). Bookmarks, progress, revision plan and settings sync between phones; recordings never leave the
+  phone. Delete the account in Profile (`src/account.js`, `src/sync.js`, `src/profileview.js`).
 
 - **Prayer times (Today):** the five prayers with when each starts and ends, the next prayer with a countdown,
   sunrise and the Islamic midnight; methods MWL, ISNA, Egypt, Umm al-Qura and Karachi, Asr Shafi'i or Hanafi,

@@ -137,3 +137,34 @@ input[type='time'] { font: inherit; padding: 0.4rem; border-radius: 8px; border:
 .task-ayah { font: 400 1.8rem/2.2 'Amiri Quran', 'Noto Naskh Arabic', serif; text-align: right; margin: 0.4rem 0; }
 .task-photo { max-width: 100%; border-radius: 10px; margin-top: 0.5rem; }
 .task-heard { font-size: 0.9rem; opacity: 0.8; }
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem; background: color-mix(in srgb, Canvas 92%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid color-mix(in srgb, CanvasText 10%, Canvas); }
+.brand { border: none; background: none; font-weight: 700; font-size: 1.1rem; padding: 0.3rem 0; display: flex; align-items: center; gap: 0.4rem; }
+.brand-mark { color: var(--accent); font-size: 1.3rem; }
+.avatar-btn { border: none; background: none; padding: 0; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 15%, Canvas); color: var(--accent); font-weight: 700; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.small { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
+.avatar.big { width: 4.5rem; height: 4.5rem; font-size: 1.8rem; flex-shrink: 0; }
+/* Landing */
+.hero { text-align: center; padding: 1.5rem 0.5rem 0.5rem; }
+.hero-mark { font-size: 2.6rem; color: var(--accent); margin: 0; }
+.hero h1 { font-size: 2rem; line-height: 1.15; margin: 0.3rem 0 0.6rem; }
+.hero-sub { opacity: 0.8; margin: 0 auto 1rem; max-width: 30rem; line-height: 1.5; }
+.hero-actions { display: flex; flex-direction: column; gap: 0.5rem; max-width: 20rem; margin: 0 auto; }
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.feature { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; text-align: left; padding: 0.8rem;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, CanvasText 12%, Canvas); background: color-mix(in srgb, var(--accent) 5%, Canvas); }
+.feature span { font-size: 1.5rem; }
+.feature small { opacity: 0.75; line-height: 1.35; }
+.privacy-card ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+.small-list { font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.credits { font-size: 0.75rem; opacity: 0.6; text-align: center; padding: 0.5rem 0 1rem; }
+/* Profile */
+.profile-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.75rem; }
+.profile-head h2 { margin: 0 0 0.3rem; }
+.link-like { border: none; background: none; color: var(--accent); padding: 0.2rem 0; font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem; text-decoration: underline; }
+button.danger { color: #b3261e; border-color: #b3261e; }

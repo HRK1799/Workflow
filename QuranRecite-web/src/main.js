@@ -18,6 +18,7 @@ import { initQibla } from './qiblaview.js';
 import { initMasjids } from './masjidview.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
+import { initProfile } from './profileview.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -290,11 +291,14 @@ const marks = bookmarks();
 const practice = progress();
 const revisions = reviewSchedule();
 let today = null;
+let profile = null;
 
 // ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
 
+const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla'];
 function showTab(name) {
-  for (const t of ['today', 'recite', 'masjids', 'qibla']) $(`tab-${t}`).hidden = t !== name;
+  for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
+  $('progress').hidden = name === 'home' || name === 'profile';
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
@@ -302,6 +306,9 @@ function showTab(name) {
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
+for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => showTab(b.dataset.go);
+$('brand').onclick = () => showTab('home');
+$('profileBtn').onclick = () => showTab('profile');
 
 /** Moves to an ayah (surah and ayah numbers). */
 function goTo(surah, ayah) {
@@ -352,6 +359,8 @@ function showProgress() {
     `🎙 ${today} take${today === 1 ? '' : 's'} today`,
     `✓ ${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`,
   ];
+  const goal = profile?.goal() ?? 0;
+  if (goal) chips.unshift(`🎯 ${Math.min(today, goal)}/${goal} today${today >= goal ? ' ✓' : ''}`);
   $('progress').replaceChildren(...chips.map((c) => Object.assign(document.createElement('span'), { textContent: c })));
 }
 
@@ -440,7 +449,10 @@ $('recite').onclick = () => take(); // the microphone needs a tap
 showProgress();
 renderBookmarks();
 refreshAyah();
-showTab(['today', 'recite', 'masjids', 'qibla'].includes(store.get('tab', 'today')) ? store.get('tab', 'today') : 'today');
+// First visit: the landing page; afterwards, the last tab used.
+const firstVisit = store.get('seenLanding', '0') !== '1';
+store.set('seenLanding', '1');
+showTab(firstVisit ? 'home' : (TABS.includes(store.get('tab', 'home')) ? store.get('tab', 'home') : 'home'));
 today = initToday({
   openAyah: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   play: (button, surah, ayah, reciter) => playOn(button, (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done)),
@@ -457,6 +469,14 @@ const reminders = initReminders({
   reciteAyah: (surah, ayah) => { goTo(surah, ayah); return take(); },
 });
 onLocation(() => reminders.sync());
+profile = initProfile({
+  onChange: () => {
+    // Synced data or a new profile: refresh everything that reads it.
+    if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
+    renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
+  },
+});
+showProgress();
 for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () => reminders.sync());
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();

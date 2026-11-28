@@ -14,11 +14,93 @@
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <button id="brand" class="brand" aria-label="Quran Recite home"><span class="brand-mark">۞</span> Quran Recite</button>
+    <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small">👤</span></button>
+  </header>
   <main>
-    <header class="top">
-      <h1>Quran Recite</h1>
-      <p id="progress" class="progress" aria-live="polite"></p>
-    </header>
+    <p id="progress" class="progress" aria-live="polite"></p>
+
+    <div id="tab-home" class="tab" hidden>
+      <section class="hero">
+        <p class="hero-mark">۞</p>
+        <h1>Recite. Reflect. Remember.</h1>
+        <p class="hero-sub">Recite the Quran and see what was heard, with feedback from Quran Lab's calibrated model. Prayer
+          times, reminders, masjids and the Qibla, all in one place. Free, private, no ads.</p>
+        <div class="hero-actions">
+          <button class="primary" data-go="recite">🎙 Start reciting</button>
+          <button id="heroAccount" data-go="profile">Create a free account</button>
+        </div>
+        <p id="heroWelcome" class="note" hidden></p>
+      </section>
+      <section class="features">
+        <button class="feature" data-go="recite"><span>🎙</span><b>Recite with feedback</b><small>Letters, vowels and madd checked by Quran Lab's engine, with book references.</small></button>
+        <button class="feature" data-go="today"><span>🕰</span><b>Prayer times & reminders</b><small>Start and end of each salat, salat and water reminders at your level.</small></button>
+        <button class="feature" data-go="recite"><span>🧠</span><b>Memorise & revise</b><small>Repeat ayat, bookmarks, and a revision plan from your own takes.</small></button>
+        <button class="feature" data-go="masjids"><span>🕌</span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
+        <button class="feature" data-go="qibla"><span>🧭</span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
+        <button class="feature" data-go="today"><span>🖼</span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
+      </section>
+      <section class="card privacy-card">
+        <h2>🔒 Private by design</h2>
+        <ul>
+          <li>Prayer times and the Qibla are worked out on your phone.</li>
+          <li>Your recordings never leave your phone.</li>
+          <li>No ads, no tracking, and an account is optional.</li>
+        </ul>
+        <details>
+          <summary>Exactly what is stored where</summary>
+          <ul class="small-list">
+            <li><b>On your phone:</b> recordings, bookmarks, progress, revision plan, reminder settings, location.</li>
+            <li><b>With an account (optional):</b> your name, photo, goals, prayer location (rounded to about 100 m),
+              bookmarks, progress, revision plan and settings, on this app's server (Cloudflare), so they follow you
+              to another phone. Delete your account any time in Profile: everything is erased.</li>
+            <li><b>Reminders (optional):</b> the server gets only reminder times and texts, not your location.</li>
+            <li><b>Masjid search:</b> an area rounded to about 10 km is sent to OpenStreetMap's map search.</li>
+            <li><b>Recitation model:</b> Quran Lab's SDK runs in your browser; Quran Lab receives anonymous usage counts,
+              and may ask whether you want to share recordings (your choice).</li>
+          </ul>
+        </details>
+      </section>
+      <footer class="credits">Recitation model: Quran Lab (TajweedFormer). Text and translation: alquran.cloud (Saheeh
+        International). Recordings: everyayah.com. Maps © OpenStreetMap contributors.</footer>
+    </div>
+
+    <div id="tab-profile" class="tab" hidden>
+      <section class="card" id="signedOut">
+        <h2>Your profile</h2>
+        <p>An account is optional. It keeps your name, photo and goals, and syncs your bookmarks, progress and revision
+          plan to your other phones. You sign in with a <b>passkey</b>: Face ID or Touch ID, no password.</p>
+        <p id="accountNote" class="note"></p>
+        <label for="newName" class="block-label">Your name</label>
+        <input id="newName" maxlength="60" autocomplete="name" placeholder="e.g. Haroon">
+        <div class="row"><button id="createAccount" class="primary">Create account with a passkey</button></div>
+        <div class="row"><button id="signInBtn">I already have an account: sign in</button></div>
+        <p id="authMsg" aria-live="polite"></p>
+      </section>
+      <section class="card" id="signedIn" hidden>
+        <div class="profile-head">
+          <span id="avatarBig" class="avatar big">👤</span>
+          <div>
+            <h2 id="profileName"></h2>
+            <label class="link-like">Change photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+            <button id="removePhoto" class="link-like">Remove photo</button>
+          </div>
+        </div>
+        <div class="grid">
+          <label for="pName">Name</label><input id="pName" maxlength="60">
+          <label for="pDaily">Daily goal</label><select id="pDaily"><option value="0">No goal</option><option value="1">1 take a day</option><option value="3">3 takes a day</option><option value="5">5 takes a day</option><option value="10">10 takes a day</option></select>
+          <label for="pMemorise">Memorising</label><input id="pMemorise" maxlength="120" placeholder="e.g. Juz 'Amma, Surah Al-Mulk">
+          <label for="pReciter">Reciter</label><select id="pReciter"></select>
+        </div>
+        <label class="check"><input type="checkbox" id="pLocation"> Save my prayer location to my profile <span class="note" id="pLocationNote"></span></label>
+        <div class="row"><button id="saveProfile" class="primary">Save profile</button><span id="profileMsg" class="note" aria-live="polite"></span></div>
+        <div class="row"><button id="syncBtn">↻ Sync now</button><span id="syncMsg" class="note"></span></div>
+        <div class="row"><button id="signOutBtn">Sign out</button><button id="deleteAccountBtn" class="danger">Delete account</button></div>
+        <p class="note">Recordings stay on this phone and are never synced. Deleting your account erases your profile and
+          synced data from the server; this phone keeps its own copy.</p>
+      </section>
+    </div>
 
     <div id="tab-today" class="tab" hidden>
       <section class="card" id="prayerCard">
@@ -290,6 +372,7 @@
     </div>
   </div>
   <nav class="tabbar" aria-label="Sections">
+    <button data-tab="home">🏠<span>Home</span></button>
     <button data-tab="today">☀️<span>Today</span></button>
     <button data-tab="recite">🎙<span>Recite</span></button>
     <button data-tab="masjids">🕌<span>Masjids</span></button>
