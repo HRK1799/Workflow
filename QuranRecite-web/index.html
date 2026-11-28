@@ -16,6 +16,55 @@
       <p id="progress" class="progress" aria-live="polite"></p>
     </header>
 
+    <div id="tab-today" class="tab" hidden>
+      <section class="card" id="prayerCard">
+        <div class="ayah-head"><h2>Prayer times</h2><span id="prayerDate" class="note"></span></div>
+        <p id="nextPrayer" class="next-prayer"></p>
+        <table id="prayerTable" class="prayer-table" hidden>
+          <thead><tr><th>Prayer</th><th>Starts</th><th>Ends</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="midnight" class="note"></p>
+        <div class="row">
+          <button id="useLocation" class="primary">📍 Use my location</button>
+          <span id="locationNote" class="note"></span>
+        </div>
+        <details class="settings">
+          <summary>Calculation settings</summary>
+          <div class="grid">
+            <label for="method">Method</label><select id="method"></select>
+            <label for="asrSchool">Asr</label>
+            <select id="asrSchool"><option value="1">Shafi'i, Maliki, Hanbali</option><option value="2">Hanafi</option></select>
+            <label for="manualLat">Latitude</label><input id="manualLat" type="number" step="0.0001" inputmode="decimal" placeholder="e.g. 24.8607">
+            <label for="manualLng">Longitude</label><input id="manualLng" type="number" step="0.0001" inputmode="decimal" placeholder="e.g. 67.0011">
+          </div>
+          <div class="row"><button id="saveManual">Use these coordinates</button></div>
+        </details>
+        <p class="note">Computed on this phone from your location, which never leaves it: no account, no server, no ads.
+          Times can differ by a minute or two from your mosque's timetable; follow your local mosque.</p>
+      </section>
+
+      <section class="card" id="dailyCard">
+        <div class="ayah-head"><h2>Daily Ayah</h2><span id="dailyRef" class="note"></span></div>
+        <p id="dailyArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
+        <p id="dailyTranslation" class="ayah-translation"></p>
+        <div class="row">
+          <button id="dailyListen">▶ Listen</button>
+          <button id="dailyPractise" class="primary">🎙 Practise it</button>
+          <button id="dailyBookmark">☆ Bookmark</button>
+        </div>
+      </section>
+
+      <section class="card" id="reviewCard">
+        <h2>Review today</h2>
+        <p id="reviewNote" class="note"></p>
+        <ul id="reviewList" class="link-list"></ul>
+        <p class="note">Every ayah you recite with a check gets a revision date: no differences found and the gap
+          doubles (1, 2, 4 … days); differences found and it comes back tomorrow.</p>
+      </section>
+    </div>
+
+    <div id="tab-recite" class="tab">
     <section id="compare" class="card">
       <div class="ayah-head">
         <h2>1. Choose the ayah</h2>
@@ -116,7 +165,33 @@
       </div>
     </section>
 
+    </div>
+
+    <div id="tab-qibla" class="tab" hidden>
+      <section class="card qibla-card">
+        <h2>Qibla</h2>
+        <p id="qiblaInfo" class="next-prayer"></p>
+        <div class="dial" id="dial">
+          <div class="dial-rose" id="rose">
+            <span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span>
+            <div class="qibla-needle" id="needle"><span>🕋</span></div>
+          </div>
+        </div>
+        <p id="compassNote" class="note"></p>
+        <div class="row">
+          <button id="startCompass" class="primary">🧭 Start compass</button>
+          <button id="qiblaLocation">📍 Use my location</button>
+        </div>
+        <p class="note">Lay the phone flat, away from metal and magnets. The direction is computed on this phone; your
+          location never leaves it. A phone compass can be off by several degrees: check against a known direction.</p>
+      </section>
+    </div>
   </main>
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="today">🕌<span>Today</span></button>
+    <button data-tab="recite">🎙<span>Recite</span></button>
+    <button data-tab="qibla">🧭<span>Qibla</span></button>
+  </nav>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

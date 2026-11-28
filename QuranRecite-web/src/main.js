@@ -12,6 +12,9 @@ import { correctionLog, cannotJudge, ENGINE_HEADS } from './feedback/correction.
 import { ayahText } from './ayahtext.js';
 import { bookmarks } from './bookmarks.js';
 import { progress } from './progress.js';
+import { reviewSchedule } from './review.js';
+import { initToday } from './todayview.js';
+import { initQibla } from './qiblaview.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -144,6 +147,7 @@ async function take(clip) {
   let noDifferences = false;
   if (check && heads && samples?.length) noDifferences = await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
   if (samples?.length) { practice.addTake({ surah, ayah, clear: noDifferences }); showProgress(); if (noDifferences) refreshAyah(); }
+  if (check && heads && samples?.length) { revisions.record(surah, ayah, noDifferences); today?.renderReview(); }
   return finalText;
 }
 
@@ -281,6 +285,20 @@ $('checkQalqalah').onchange = () => store.set('checkQalqalah', $('checkQalqalah'
 
 const marks = bookmarks();
 const practice = progress();
+const revisions = reviewSchedule();
+let today = null;
+
+// ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
+
+function showTab(name) {
+  for (const t of ['today', 'recite', 'qibla']) $(`tab-${t}`).hidden = t !== name;
+  for (const b of document.querySelectorAll('.tabbar button')) {
+    if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  store.set('tab', name);
+  window.scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
 
 /** Moves to an ayah (surah and ayah numbers). */
 function goTo(surah, ayah) {
@@ -419,6 +437,16 @@ $('recite').onclick = () => take(); // the microphone needs a tap
 showProgress();
 renderBookmarks();
 refreshAyah();
+showTab(['today', 'recite', 'qibla'].includes(store.get('tab', 'today')) ? store.get('tab', 'today') : 'today');
+today = initToday({
+  openAyah: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
+  play: (button, surah, ayah, reciter) => playOn(button, (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done)),
+  marks,
+  review: revisions,
+  reciter: () => $('reciter').value,
+  onBookmarksChanged: () => { renderBookmarks(); refreshAyah(); },
+});
+initQibla();
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();
 
