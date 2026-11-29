@@ -21,3 +21,12 @@ test('the schedule is checked and trimmed', () => {
   assert.equal(r.items[1].prayer, 'Asr');
   assert.throws(() => cleanSchedule({ subscription: { endpoint: 'http://x' }, reminders: [] }, NOW), /subscription/);
 });
+
+test('adhkar alarms keep their kind and set; anything else falls back', () => {
+  const r = cleanSchedule({ subscription: sub, reminders: [
+    { at: NOW + 60000, title: 'Morning adhkar', kind: 'adhkar', set: 'morning' },
+    { at: NOW + 120000, title: 'Evening adhkar', kind: 'adhkar', set: 'night' },
+    { at: NOW + 180000, title: 'x', kind: 'other', set: 'evening' },
+  ] }, NOW);
+  assert.deepEqual(r.items.map((i) => [i.kind, i.set]), [['adhkar', 'morning'], ['adhkar', undefined], ['salat', 'evening']]);
+});

@@ -28,7 +28,7 @@ export function cleanSchedule(body, now = Date.now()) {
   const items = (Array.isArray(body.reminders) ? body.reminders : [])
     .filter((r) => Number.isFinite(r.at) && r.at > now - 60000 && r.at < now + MAX_AHEAD_MS)
     .slice(0, MAX_ITEMS)
-    .map((r) => ({ at: r.at, title: String(r.title ?? '').slice(0, 80), body: String(r.body ?? '').slice(0, 200), tag: String(r.tag ?? '').slice(0, 80), kind: r.kind === 'water' ? 'water' : 'salat', level: ['easy', 'medium', 'hard'].includes(r.level) ? r.level : 'easy', prayer: r.prayer ? String(r.prayer).slice(0, 12) : undefined }))
+    .map((r) => ({ at: r.at, title: String(r.title ?? '').slice(0, 80), body: String(r.body ?? '').slice(0, 200), tag: String(r.tag ?? '').slice(0, 80), kind: ['water', 'adhkar'].includes(r.kind) ? r.kind : 'salat', set: ['morning', 'evening'].includes(r.set) ? r.set : undefined, level: ['easy', 'medium', 'hard'].includes(r.level) ? r.level : 'easy', prayer: r.prayer ? String(r.prayer).slice(0, 12) : undefined }))
     .sort((a, b) => a.at - b.at);
   return { subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, items };
 }

@@ -20,6 +20,7 @@ import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
 import { installIcons, setIcon } from './icons.js';
+import { initAdhkar } from './adhkarview.js';
 
 installIcons();
 
@@ -468,8 +469,15 @@ today = initToday({
 });
 initQibla();
 initMasjids();
+const adhkar = initAdhkar({
+  dayFor: (d) => today.dayFor(d),
+  beforePlay: () => stopAll(),
+  onAlarmSettings: () => { showTab('today'); $('adhkarRem').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+});
+$('featureAdhkar').onclick = () => { showTab('today'); adhkar.open(); };
 const reminders = initReminders({
   dayFor: (d) => today.dayFor(d),
+  onAdhkar: (set) => adhkar.open(set),
   // Medium salat reminders: a take of the ayah shown, through the same path as Recite (call inside the tap).
   reciteAyah: (surah, ayah) => { goTo(surah, ayah); return take(); },
 });

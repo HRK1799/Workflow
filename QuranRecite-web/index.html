@@ -60,6 +60,7 @@
           <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
           <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
           <button class="feature" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
+          <button class="feature feature-wide" id="featureAdhkar" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Morning & Evening Adhkar <em class="badge">New</em></b><small>Listen to the adhkar of Hisn al-Muslim recited, follow the Arabic and meaning, and set an alarm for after Fajr and Asr.</small></button>
         </div>
       </section>
 
@@ -89,6 +90,7 @@
               to another phone. Delete your account any time in Profile: everything is erased.</li>
             <li><b>Reminders (optional):</b> the server gets only reminder times and texts, not your location.</li>
             <li><b>Masjid search:</b> an area rounded to about 10 km is sent to OpenStreetMap's map search.</li>
+            <li><b>Adhkar:</b> the recitations play from hisnmuslim.com, which sees only that a recording was requested.</li>
             <li><b>Recitation model:</b> Quran Lab's SDK runs in your browser; Quran Lab receives anonymous usage counts,
               and may ask whether you want to share recordings (your choice).</li>
           </ul>
@@ -108,7 +110,7 @@
       </section>
 
       <footer class="credits">Recitation model: Quran Lab (TajweedFormer). Text and translation: alquran.cloud (Saheeh
-        International). Recordings: everyayah.com. Maps © OpenStreetMap contributors.</footer>
+        International). Recordings: everyayah.com. Adhkar: Hisn al-Muslim, hisnmuslim.com. Maps © OpenStreetMap contributors.</footer>
     </div>
 
     <div id="tab-profile" class="tab" hidden>
@@ -176,6 +178,16 @@
           Times can differ by a minute or two from your mosque's timetable; follow your local mosque.</p>
       </section>
 
+      <section class="card" id="adhkarCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Morning & Evening Adhkar</h2>
+        <p class="adhkar-intro">Recited aloud, one by one, with the Arabic, transliteration and meaning. From <b>Hisn al-Muslim</b>.</p>
+        <div class="adhkar-pick">
+          <button id="adhkarMorning" class="adhkar-btn morning"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg></span><b>Morning adhkar</b><small>After Fajr, before sunrise</small><small class="adhkar-done" data-set="morning"></small></button>
+          <button id="adhkarEvening" class="adhkar-btn evening"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><b>Evening adhkar</b><small>After Asr, before Maghrib</small><small class="adhkar-done" data-set="evening"></small></button>
+        </div>
+        <button id="adhkarAlarmLink" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Set an adhkar alarm</button>
+      </section>
+
       <section class="card" id="dailyCard">
         <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Daily Ayah</h2><span id="dailyRef" class="note"></span></div>
         <p id="dailyArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
@@ -206,6 +218,16 @@
             <label for="waterFrom">From</label><input id="waterFrom" type="time">
             <label for="waterTo">Until</label><input id="waterTo" type="time">
           </div>
+        </fieldset>
+        <fieldset class="rem" id="adhkarRem">
+          <legend><label class="check"><input type="checkbox" id="adhkarOn"> Adhkar alarm</label></legend>
+          <div class="grid">
+            <label for="adhkarMorningAt">Morning</label>
+            <div class="row"><select id="adhkarMorningAt"><option value="prayer">15 min after Fajr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarMorningTime" type="time" class="time-small"></div>
+            <label for="adhkarEveningAt">Evening</label>
+            <div class="row"><select id="adhkarEveningAt"><option value="prayer">15 min after Asr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarEveningTime" type="time" class="time-small"></div>
+          </div>
+          <p class="note">When it rings, tap the notification: the adhkar open, ready to play. “After Fajr/Asr” needs your location for prayer times.</p>
         </fieldset>
         <div class="row"><button id="testReminder"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Try a reminder now</span></button><span id="syncNote" class="note"></span></div>
         <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
@@ -412,6 +434,33 @@
       </section>
     </div>
   </main>
+  <div id="adhkarSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="adhkarSession">
+    <div class="overlay-card adhkar-card">
+      <div class="adhkar-top">
+        <div><p class="kicker" id="adhkarSession">Morning adhkar</p><p id="adhkarPos" class="adhkar-pos">1 of 24</p></div>
+        <button id="adhkarClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="adhkar-bar"><i id="adhkarBar"></i></div>
+      <p id="adhkarEveningNote" class="adhkar-note" hidden>In the evening, say the evening wording the source gives in [brackets].</p>
+      <p id="adhkarAr" class="adhkar-ar" lang="ar" dir="rtl"></p>
+      <details class="adhkar-tr"><summary>Transliteration</summary><p id="adhkarTr"></p></details>
+      <p id="adhkarEn" class="adhkar-en"></p>
+      <div class="adhkar-dock">
+      <button id="adhkarCount" class="adhkar-count" aria-live="polite"><b id="adhkarLeft">1</b><span id="adhkarCountLabel">time · tap to count</span></button>
+      <div class="adhkar-controls">
+        <button id="adhkarPrev" class="icon-only" aria-label="Previous dhikr"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button id="adhkarPlay" class="primary adhkar-play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button id="adhkarNext" class="icon-only" aria-label="Next dhikr"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      </div>
+      <div class="adhkar-options">
+        <label class="check"><input type="checkbox" id="adhkarAuto" checked> Play all, one after another</label>
+        <label class="check">Recording <select id="adhkarMode"><option value="once">once each</option><option value="count">as many times as it is said</option></select></label>
+      </div>
+      <p id="adhkarStatus" class="note" aria-live="polite"></p>
+      <p class="note adhkar-source">Text, translation and recitation: <a id="adhkarSourceLink" target="_blank" rel="noopener">Hisn al-Muslim, hisnmuslim.com</a> · <span id="adhkarNo"></span></p>
+    </div>
+  </div>
   <div id="cropper" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cropTitle">
     <div class="overlay-card crop-card">
       <h2 id="cropTitle">Position your photo</h2>

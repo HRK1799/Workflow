@@ -360,3 +360,61 @@ fieldset.rem legend { padding: 0 0.3rem; font-weight: 700; }
   .features { grid-template-columns: 1fr 1fr 1fr; }
   .hero { padding-top: 3.5rem; }
 }
+
+/* ---------- Morning & Evening Adhkar ---------- */
+.adhkar-intro { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.92rem; }
+.adhkar-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.adhkar-btn { flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 0.15rem; padding: 0.95rem;
+  border-radius: var(--radius); font-weight: 400; border: none; }
+.adhkar-btn b { font-size: 0.98rem; font-weight: 700; }
+.adhkar-btn small { font-size: 0.78rem; opacity: 0.85; }
+.adhkar-btn .adhkar-done { font-weight: 700; opacity: 1; }
+.adhkar-btn.morning { background: linear-gradient(150deg, var(--peach), var(--peach-soft)); color: #5A2E12; }
+.adhkar-btn.evening { background: linear-gradient(150deg, #2E8B57, #123D27); color: #fff; }
+.adhkar-btn-icon { display: inline-flex; width: 2.4rem; height: 2.4rem; border-radius: 12px; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.45); margin-bottom: 0.35rem; }
+.adhkar-btn.evening .adhkar-btn-icon { background: rgba(255, 255, 255, 0.14); color: var(--peach); }
+.adhkar-btn-icon .i { width: 1.35rem; height: 1.35rem; }
+#adhkarAlarmLink { margin-top: 0.7rem; }
+.time-small { width: auto !important; flex: 0 0 auto; }
+#adhkarRem .grid .row { flex-wrap: nowrap; }
+#adhkarRem select { flex: 1; }
+.feature-wide { grid-column: 1 / -1; background: linear-gradient(135deg, var(--sea-soft), var(--surface)); }
+.badge { font-style: normal; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; background: var(--peach);
+  color: var(--sea-ink); padding: 0.12rem 0.45rem; border-radius: 999px; margin-left: 0.35rem; vertical-align: 0.1em; }
+
+.adhkar-card { display: flex; flex-direction: column; gap: 0.6rem; max-height: 94vh; }
+.adhkar-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.adhkar-pos { margin: 0.1rem 0 0; font-family: var(--display); font-size: 1.3rem; font-weight: 700; }
+.adhkar-bar { height: 6px; border-radius: 3px; background: var(--peach-soft); overflow: hidden; }
+.adhkar-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sea), var(--peach-deep)); border-radius: 3px; transition: width 0.3s; }
+.adhkar-note { margin: 0; font-size: 0.82rem; color: var(--peach-ink); background: var(--peach-soft); padding: 0.45rem 0.7rem; border-radius: 10px; }
+.adhkar-ar { font: 400 1.65rem/2.25 var(--quran); text-align: right; margin: 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm);
+  background: var(--peach-soft); max-height: 38vh; overflow-y: auto; }
+.adhkar-tr summary { font-size: 0.88rem; color: var(--sea); }
+.adhkar-tr p { margin: 0.4rem 0 0; font-style: italic; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+.adhkar-en { margin: 0; font-size: 0.92rem; line-height: 1.6; max-height: 18vh; overflow-y: auto; }
+.adhkar-count { align-self: center; flex-direction: column; gap: 0; width: 6.5rem; height: 6.5rem; border-radius: 50%; padding: 0.5rem;
+  border: 3px solid var(--sea); background: var(--sea-soft); color: var(--sea-deep); }
+@media (prefers-color-scheme: dark) { .adhkar-count { color: var(--sea); } }
+.adhkar-count b { font-family: var(--display); font-size: 2rem; line-height: 1; }
+.adhkar-count span { font-size: 0.62rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.adhkar-count.done { border-color: var(--peach-deep); background: var(--peach-soft); color: var(--peach-deep); }
+.adhkar-controls { display: flex; justify-content: center; align-items: center; gap: 1.4rem; }
+.adhkar-play { width: 4.2rem; height: 4.2rem; padding: 0; }
+.adhkar-play .i { width: 1.7rem; height: 1.7rem; }
+.adhkar-options { display: flex; flex-direction: column; gap: 0.1rem; }
+.adhkar-options select { padding: 0.35rem 0.5rem; font-size: 0.88rem; }
+.adhkar-source { text-align: center; }
+/* The sheet scrolls; its parts keep their size. */
+.adhkar-card > * { flex-shrink: 0; }
+.adhkar-ar { max-height: none; }
+.adhkar-en { max-height: none; }
+.adhkar-count { aspect-ratio: 1; }
+.adhkar-dock { position: sticky; bottom: calc(-1.4rem - env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; padding: 0.7rem 0 calc(0.7rem + env(safe-area-inset-bottom)); margin-bottom: calc(-1.4rem - env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line); z-index: 1; order: 10; }
+.adhkar-dock .adhkar-count { width: 4.6rem; height: 4.6rem; border-width: 2.5px; }
+.adhkar-dock .adhkar-count b { font-size: 1.5rem; }
+.adhkar-dock .adhkar-count span { font-size: 0.58rem; }
+.adhkar-dock .adhkar-controls { gap: 0.8rem; flex: 1; justify-content: flex-end; }

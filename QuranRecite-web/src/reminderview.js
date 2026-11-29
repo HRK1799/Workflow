@@ -27,7 +27,7 @@ export function shortAyahFor(date, prayer) {
   return ayahAt(first + k);
 }
 
-export function initReminders({ dayFor, reciteAyah }) {
+export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   let settings = loadSettings();
 
   // ---- Settings form ----
@@ -64,6 +64,17 @@ export function initReminders({ dayFor, reciteAyah }) {
   $('waterEvery').onchange = () => { settings.water.everyMin = Number($('waterEvery').value); changed(); };
   $('waterFrom').onchange = () => { settings.water.from = $('waterFrom').value || '08:00'; changed(); };
   $('waterTo').onchange = () => { settings.water.to = $('waterTo').value || '22:00'; changed(); };
+  // Adhkar alarm: after Fajr/Asr, at a set time, or off, for each of morning and evening.
+  const a = settings.adhkar;
+  $('adhkarOn').checked = a.on;
+  $('adhkarOn').onchange = () => { a.on = $('adhkarOn').checked; changed(); };
+  for (const set of ['morning', 'evening']) {
+    const cap = set === 'morning' ? 'Morning' : 'Evening';
+    const at = $(`adhkar${cap}At`), time = $(`adhkar${cap}Time`);
+    at.value = a[set]; time.value = a[`${set}Time`]; time.hidden = a[set] !== 'time';
+    at.onchange = () => { a[set] = at.value; time.hidden = at.value !== 'time'; if (at.value !== 'off' && !a.on) { a.on = true; $('adhkarOn').checked = true; } changed(); };
+    time.onchange = () => { a[`${set}Time`] = time.value || (set === 'morning' ? '06:00' : '17:00'); changed(); };
+  }
 
   function changed() {
     saveSettings(settings);
@@ -80,8 +91,8 @@ export function initReminders({ dayFor, reciteAyah }) {
   }
 
   async function sync() {
-    const needsLocation = settings.salat.on && !dayFor(new Date());
-    $('syncNote').textContent = needsLocation ? 'Salat reminders need your location: tap “Use my location” above.' : '';
+    const needsLocation = (settings.salat.on || (settings.adhkar.on && [settings.adhkar.morning, settings.adhkar.evening].includes('prayer'))) && !dayFor(new Date());
+    $('syncNote').textContent = needsLocation ? 'Salat reminders and after-prayer adhkar alarms need your location: tap “Use my location” above.' : '';
     const r = await syncSchedule(schedule()).catch(() => ({ ok: false }));
     if (r.ok) $('syncNote').textContent = r.next ? `Next reminder at ${new Date(r.next).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : 'No reminders ahead.';
     renderPushState();
@@ -201,13 +212,13 @@ export function initReminders({ dayFor, reciteAyah }) {
 
   // While the app is open: show a reminder when it comes due (each once).
   function tick() {
-    if (document.hidden || !$('reminder').hidden) return;
+    if (document.hidden || !$('reminder').hidden || !$('adhkarSheet').hidden) return;
     const now = Date.now();
     const shown = read(SHOWN, []);
     const due = schedule(now - 60000).find((r) => r.at <= now && r.at > now - 60000 && !shown.includes(`${r.tag}@${r.at}`));
     if (!due) return;
     write(SHOWN, [...shown.slice(-50), `${due.tag}@${due.at}`]);
-    open(due);
+    if (due.kind === 'adhkar') onAdhkar?.(due.set); else open(due);
   }
   setInterval(tick, 15000);
 

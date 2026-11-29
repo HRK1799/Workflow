@@ -1,5 +1,6 @@
 // Reminder settings and schedule, worked out on the phone. The push server receives only the times and texts of the
 // next reminders, never the location (prayer times are computed here from it).
+import { ADHKAR_DEFAULTS, adhkarAlarms, SETS } from './adhkar.js';
 export const LEVELS = {
   easy: { label: 'Easy', salat: 'Snooze or turn off until the next salat', water: 'Snooze or turn off until the next salat' },
   medium: { label: 'Medium', salat: 'Recite the ayah shown before you can snooze or turn it off', water: 'Take a photo while drinking water before you can dismiss it' },
@@ -11,6 +12,7 @@ export const SNOOZE_MIN = { salat: 10, water: 15 };
 export const DEFAULTS = {
   salat: { on: false, level: 'easy', prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, followUp: true },
   water: { on: false, level: 'easy', everyMin: 120, from: '08:00', to: '22:00' },
+  adhkar: ADHKAR_DEFAULTS,
 };
 
 export function loadSettings(storage = globalThis.localStorage) {
@@ -19,6 +21,7 @@ export function loadSettings(storage = globalThis.localStorage) {
   return {
     salat: { ...DEFAULTS.salat, ...(s?.salat ?? {}), prayers: { ...DEFAULTS.salat.prayers, ...(s?.salat?.prayers ?? {}) } },
     water: { ...DEFAULTS.water, ...(s?.water ?? {}) },
+    adhkar: { ...DEFAULTS.adhkar, ...(s?.adhkar ?? {}) },
     pausedUntil: s?.pausedUntil ?? {},
   };
 }
@@ -60,6 +63,16 @@ export function buildSchedule(now, settings, days, hours = 48) {
       for (let m = from; m <= to; m += settings.water.everyMin) {
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m).getTime();
         if (at > now && at <= until) out.push({ at, kind: 'water', level: settings.water.level, tag: `water-${at}`, title: 'Drink some water 💧', body: 'A glass of water now keeps you going.' });
+      }
+    }
+  }
+  if (settings.adhkar?.on) {
+    for (const d of dates) {
+      for (const { set, at } of adhkarAlarms(d, settings.adhkar, days(d))) {
+        if (at > now && at <= until) {
+          out.push({ at, kind: 'adhkar', set, level: 'easy', tag: `adhkar-${set}-${at}`, title: SETS[set].title,
+            body: `Time for your ${set} adhkar. Tap to listen and recite along.` });
+        }
       }
     }
   }
