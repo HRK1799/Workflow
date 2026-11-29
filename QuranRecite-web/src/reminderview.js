@@ -9,6 +9,7 @@ import { ayahText } from './ayahtext.js';
 import { dailyAyah } from './daily.js';
 import { drawWallpaper, canvasBlob } from './wallpaper.js';
 import { shareWallpaper } from './share.js';
+import { setIcon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const SNOOZES = 'reminderSnoozes';
@@ -107,8 +108,9 @@ export function initReminders({ dayFor, reciteAyah }) {
   };
 
   // ---- The reminder screen ----
-  function actionButton(label, onClick, primary = false) {
+  function actionButton(label, onClick, primary = false, iconName = '') {
     const b = Object.assign(document.createElement('button'), { textContent: label });
+    if (iconName) setIcon(b, iconName, label);
     if (primary) b.className = 'primary';
     b.onclick = onClick;
     return b;
@@ -141,7 +143,7 @@ export function initReminders({ dayFor, reciteAyah }) {
     const out = [];
     if (actions.includes('snooze')) out.push(actionButton(`Snooze ${SNOOZE_MIN[r.kind]} minutes`, () => snooze(r)));
     if (actions.includes('off')) out.push(actionButton('Turn off until the next salat', () => offUntilNextSalat(r)));
-    if (actions.includes('done')) out.push(actionButton(r.kind === 'water' ? 'I drank water ✓' : 'I have prayed ✓', () => (r.kind === 'salat' ? offUntilNextSalat(r) : close()), true));
+    if (actions.includes('done')) out.push(actionButton(r.kind === 'water' ? 'I drank water' : 'I have prayed', () => (r.kind === 'salat' ? offUntilNextSalat(r) : close()), true, 'check'));
     $('remActions').replaceChildren(...out);
   }
 
@@ -159,7 +161,7 @@ export function initReminders({ dayFor, reciteAyah }) {
       const intro = Object.assign(document.createElement('p'), { textContent: `Recite this ayah (${SURAHS[surah - 1][0]} ${surah}:${ayah}) to snooze or turn off the reminder:` });
       const text = Object.assign(document.createElement('p'), { className: 'task-ayah', lang: 'ar', dir: 'rtl', textContent: '…' });
       const heard = Object.assign(document.createElement('p'), { className: 'task-heard' });
-      const btn = actionButton('🎙 Recite it', async () => {
+      const btn = actionButton('Recite it', async () => {
         btn.disabled = true;
         heard.textContent = 'Listening… recite, then pause.';
         const said = (await reciteAyah(surah, ayah)) ?? '';
@@ -167,7 +169,7 @@ export function initReminders({ dayFor, reciteAyah }) {
         heard.textContent = recited ? '✓ Recited. You can snooze or turn off the reminder now.' : 'Nothing clear was heard. Tap Recite it and try again.';
         btn.disabled = false;
         if (recited) renderActions(r, true);
-      }, true);
+      }, true, 'mic');
       $('remTask').append(intro, text, btn, heard);
       ayahText(surah, ayah).then((t) => { text.textContent = t.arabic; }).catch(() => { text.textContent = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`; });
     } else if (r.level === 'medium' && r.kind === 'water') {
@@ -175,14 +177,14 @@ export function initReminders({ dayFor, reciteAyah }) {
       const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
       input.setAttribute('capture', 'user');
       const img = Object.assign(document.createElement('img'), { className: 'task-photo', alt: 'Your photo', hidden: true });
-      const btn = actionButton('📷 Take a photo', () => input.click(), true);
+      const btn = actionButton('Take a photo', () => input.click(), true, 'camera');
       input.onchange = () => {
         const f = input.files?.[0];
         if (!f || !f.type.startsWith('image/')) return;
         img.src = URL.createObjectURL(f);
         img.hidden = false;
         img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
-        btn.textContent = '✓ Photo taken';
+        setIcon(btn, 'check', 'Photo taken');
         renderActions(r, true);
       };
       $('remTask').append(intro, btn, input, img);

@@ -4,6 +4,7 @@ import { RECITERS } from './quran.js';
 import { savedLocation, setLocation } from './location.js';
 import { cropRect, clampOffset } from './cropper.js';
 import { shareApp, shareMessage } from './share.js';
+import { setIcon } from './icons.js';
 
 /**
  * The crop screen: shows the photo in a square with the avatar's circle, lets the learner drag and zoom, and
@@ -48,7 +49,8 @@ const $ = (id) => document.getElementById(id);
 function paintAvatar(el, profile) {
   el.replaceChildren();
   if (profile?.photo) el.append(Object.assign(document.createElement('img'), { src: profile.photo, alt: '' }));
-  else el.textContent = profile?.name ? profile.name.trim()[0].toUpperCase() : '👤';
+  else if (profile?.name) el.textContent = profile.name.trim()[0].toUpperCase();
+  else setIcon(el, 'user');
 }
 
 /** onChange: after sign-in, sync or a profile save (to refresh lists and settings). */

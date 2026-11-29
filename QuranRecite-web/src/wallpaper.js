@@ -40,13 +40,13 @@ export async function drawWallpaper(canvas, ayah, width, height) {
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, width * 0.4, height);
-  g.addColorStop(0, '#0f1b3d');
-  g.addColorStop(0.55, '#1d2f6b');
-  g.addColorStop(1, '#0d3b2e');
+  g.addColorStop(0, '#2E8B57');
+  g.addColorStop(0.55, '#1F6B42');
+  g.addColorStop(1, '#0F2E1F');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, width, height);
   // A soft arch, as on a mihrab.
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeStyle = 'rgba(255,218,185,0.16)';
   ctx.lineWidth = width * 0.004;
   ctx.beginPath();
   ctx.moveTo(width * 0.12, height * 0.9);
@@ -80,7 +80,7 @@ export async function drawWallpaper(canvas, ayah, width, height) {
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.font = `400 ${enSize}px ${FONT_EN}`;
   for (const l of enLines.slice(0, 6)) { y += enSize * 1.45; ctx.fillText(l, width / 2, y); }
-  ctx.fillStyle = '#e9c46a';
+  ctx.fillStyle = '#FFDAB9';
   ctx.font = `600 ${enSize * 0.85}px ${FONT_EN}`;
   ctx.fillText(ayah.ref, width / 2, height * 0.93);
   return canvas;

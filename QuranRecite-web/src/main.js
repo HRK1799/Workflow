@@ -19,6 +19,9 @@ import { initMasjids } from './masjidview.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
+import { installIcons, setIcon } from './icons.js';
+
+installIcons();
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -62,12 +65,12 @@ function playOn(button, start) {
   if (playingButton === button) { stopAll(); return; }
   stopAll();
   unlock(); // inside the tap, for iOS
-  const idle = button.textContent;
+  const idle = button.innerHTML;
   playingButton = button;
-  button.textContent = '■ Stop';
+  setIcon(button, 'stop', 'Stop');
   const done = (err) => {
     if (playingButton === button) playingButton = null;
-    button.textContent = idle;
+    button.innerHTML = idle;
     if (err) status(`Could not play: ${err.message ?? err}`);
   };
   Promise.resolve(start(done)).catch(done);
@@ -332,7 +335,8 @@ async function refreshAyah() {
   const { surah, ayah } = chosen();
   $('ayahRef').textContent = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`;
   const on = marks.has(surah, ayah);
-  $('bookmark').textContent = on ? '★' : '☆';
+  setIcon($('bookmark'), on ? 'star-fill' : 'star');
+  $('bookmark').classList.toggle('on', on);
   $('bookmark').setAttribute('aria-pressed', String(on));
   $('ayahClear').hidden = !practice.isClear(surah, ayah);
   $('prevAyah').disabled = surah === 1 && ayah === 1;
@@ -355,13 +359,13 @@ async function refreshAyah() {
 function showProgress() {
   const { streak, today, clear } = practice.summary();
   const chips = [
-    `🔥 ${streak}-day streak`,
-    `🎙 ${today} take${today === 1 ? '' : 's'} today`,
-    `✓ ${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`,
+    ['flame', `${streak}-day streak`],
+    ['mic', `${today} take${today === 1 ? '' : 's'} today`],
+    ['check', `${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`],
   ];
   const goal = profile?.goal() ?? 0;
-  if (goal) chips.unshift(`🎯 ${Math.min(today, goal)}/${goal} today${today >= goal ? ' ✓' : ''}`);
-  $('progress').replaceChildren(...chips.map((c) => Object.assign(document.createElement('span'), { textContent: c })));
+  if (goal) chips.unshift(['target', `${Math.min(today, goal)}/${goal} today${today >= goal ? ' ✓' : ''}`]);
+  $('progress').replaceChildren(...chips.map(([name, text]) => { const s = document.createElement('span'); setIcon(s, name, text); return s; }));
 }
 
 function renderBookmarks() {
@@ -372,7 +376,8 @@ function renderBookmarks() {
     const li = document.createElement('li');
     const go = Object.assign(document.createElement('button'), { className: 'go', textContent: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` });
     go.onclick = () => { goTo(surah, ayah); $('compare').scrollIntoView({ behavior: 'smooth' }); };
-    const del = Object.assign(document.createElement('button'), { textContent: '🗑' });
+    const del = Object.assign(document.createElement('button'), { className: 'icon-only' });
+    setIcon(del, 'trash');
     del.setAttribute('aria-label', 'Remove bookmark');
     del.onclick = () => { marks.remove(surah, ayah); renderBookmarks(); refreshAyah(); };
     li.append(go, del);
@@ -398,7 +403,7 @@ function stopListening() {
   if (!listening) return;
   listening.stopped = true;
   listening = null;
-  $('listen').textContent = '▶▶ Listen from here';
+  setIcon($('listen'), 'headphones', 'Listen from here');
   $('ayahArabic').classList.remove('playing');
   stopPlayer();
 }
@@ -409,7 +414,7 @@ $('listen').onclick = () => {
   unlock(); // inside the tap, for iOS
   const run = { stopped: false };
   listening = run;
-  $('listen').textContent = '■ Stop listening';
+  setIcon($('listen'), 'stop', 'Stop listening');
   let { surah, ayah } = chosen();
   const repeat = Number($('repeat').value) || 1;
   let round = 1;
