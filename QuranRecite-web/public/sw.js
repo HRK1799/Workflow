@@ -14,7 +14,9 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const r = e.notification.data || {};
-  const q = new URLSearchParams({ reminder: r.kind || 'salat', level: r.level || 'easy', prayer: r.prayer || '', tag: r.tag || '' });
+  const q = r.kind === 'adhkar'
+    ? new URLSearchParams({ adhkar: r.set === 'evening' ? 'evening' : 'morning' })
+    : new URLSearchParams({ reminder: r.kind || 'salat', level: r.level || 'easy', prayer: r.prayer || '', tag: r.tag || '' });
   const url = new URL(`./?${q}`, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) if ('focus' in c) return c.navigate(url).then((w) => (w || c).focus());
