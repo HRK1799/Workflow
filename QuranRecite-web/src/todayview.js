@@ -4,6 +4,7 @@ import { dailyAyah } from './daily.js';
 import { SURAHS } from './quran.js';
 import { ayahText } from './ayahtext.js';
 import { savedLocation, setLocation, requestLocation, onLocation } from './location.js';
+import { setIcon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const time = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -56,12 +57,12 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
   }
 
   async function useLocation(button) {
-    const label = button.textContent;
+    const label = button.innerHTML;
     button.disabled = true;
-    button.textContent = 'Finding you…';
+    setIcon(button, 'pin', 'Finding you…');
     try { await requestLocation(); } catch (e) { $('nextPrayer').textContent = e.message; }
     button.disabled = false;
-    button.textContent = label;
+    button.innerHTML = label;
   }
   $('useLocation').onclick = () => useLocation($('useLocation'));
   $('saveManual').onclick = () => {
@@ -82,7 +83,7 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
     $('dailyArabic').textContent = t.arabic;
     $('dailyTranslation').textContent = t.translation;
   }).catch(() => { $('dailyTranslation').textContent = 'The ayah text could not be loaded (no connection?).'; });
-  const markLabel = () => { $('dailyBookmark').textContent = marks.has(daily.surah, daily.ayah) ? '★ Bookmarked' : '☆ Bookmark'; };
+  const markLabel = () => { const on = marks.has(daily.surah, daily.ayah); setIcon($('dailyBookmark'), on ? 'star-fill' : 'star', on ? 'Bookmarked' : 'Bookmark'); };
   markLabel();
   $('dailyBookmark').onclick = () => { marks.toggle(daily.surah, daily.ayah); markLabel(); onBookmarksChanged(); };
   $('dailyListen').onclick = () => play($('dailyListen'), daily.surah, daily.ayah, reciter());

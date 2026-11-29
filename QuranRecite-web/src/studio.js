@@ -5,6 +5,7 @@ import { unlock, playBlob, playUrl, stopPlayer, setAudioSession } from './player
 import { modifyVoice, PRESETS, hallImpulse } from './effects.js';
 import { saveRecording, listRecordings, deleteRecording } from './recordings.js';
 import { VOICE_URL, convertVoice } from './voice.js';
+import { setIcon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_RECORD_SECONDS = 300;
@@ -35,16 +36,16 @@ export function stopPlayback() {
   stopCurrent = null;
   stop?.();
   for (const b of document.querySelectorAll('[data-playing]')) {
-    b.textContent = b.dataset.idle;
+    b.innerHTML = b.dataset.idle;
     delete b.dataset.playing;
   }
 }
 
 function markPlaying(button, stop) {
   stopCurrent = stop;
-  button.dataset.idle ??= button.textContent;
+  button.dataset.idle ??= button.innerHTML;
   button.dataset.playing = '1';
-  button.textContent = '■ Stop';
+  setIcon(button, 'stop', button.classList.contains('icon-only') ? '' : 'Stop');
 }
 
 function renderList() {
@@ -61,8 +62,9 @@ function renderList() {
     info.querySelector('.rec-heard').textContent = rec.heard;
     info.onclick = () => select(rec);
     const play = document.createElement('button');
-    play.textContent = '▶';
-    play.dataset.idle = '▶';
+    play.className = 'icon-only';
+    setIcon(play, 'play');
+    play.dataset.idle = play.innerHTML;
     play.setAttribute('aria-label', 'Play original');
     play.onclick = () => {
       if (stopCurrent) return stopPlayback();
@@ -73,7 +75,8 @@ function renderList() {
       });
     };
     const del = document.createElement('button');
-    del.textContent = '🗑';
+    del.className = 'icon-only';
+    setIcon(del, 'trash');
     del.setAttribute('aria-label', 'Delete');
     del.onclick = async () => {
       if (!window.confirm('Delete this recording from your phone?')) return;
@@ -185,7 +188,7 @@ export async function initStudio({ onBeforeRecord }) {
     try {
       recorder = await startMicrophone(() => {});
       recorder.started = Date.now();
-      $('record').textContent = '■ Stop recording';
+      setIcon($('record'), 'stop', 'Stop recording');
       $('record').classList.add('recording');
       recorder.timer = setInterval(() => {
         const s = Math.floor((Date.now() - recorder.started) / 1000);
@@ -205,7 +208,7 @@ export async function initStudio({ onBeforeRecord }) {
     clearInterval(r.timer);
     r.stop();
     setAudioSession('playback');
-    $('record').textContent = '● Record';
+    setIcon($('record'), 'record', 'Record');
     $('record').classList.remove('recording');
     $('studioStatus').textContent = '';
     await addRecording({ samples: r.recording(), sampleRate: r.sampleRate, heard: '', kind: 'record' });

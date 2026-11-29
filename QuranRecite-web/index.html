@@ -3,52 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2a3b8f">
+  <meta name="theme-color" content="#2E8B57" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1A15" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Recite the Quran with feedback, prayer times, reminders, masjids and the Qibla. Free, private, no ads.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Quran Recite">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Quran Recite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <header class="topbar">
-    <button id="brand" class="brand" aria-label="Quran Recite home"><span class="brand-mark">۞</span> Quran Recite</button>
-    <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small">👤</span></button>
+    <button id="brand" class="brand" aria-label="Quran Recite home"><img class="brand-logo" src="/icon.svg" alt=""><span>Quran Recite</span></button>
+    <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span></button>
   </header>
   <main>
     <p id="progress" class="progress" aria-live="polite"></p>
 
     <div id="tab-home" class="tab" hidden>
       <section class="hero">
-        <p class="hero-mark">۞</p>
-        <h1>Recite. Reflect. Remember.</h1>
-        <p class="hero-sub">Recite the Quran and see what was heard, with feedback from Quran Lab's calibrated model. Prayer
-          times, reminders, masjids and the Qibla, all in one place. Free, private, no ads.</p>
-        <div class="hero-actions">
-          <button class="primary" data-go="recite">🎙 Start reciting</button>
-          <button id="heroAccount" data-go="profile">Create a free account</button>
-          <button id="shareAppHero">📤 Share the app</button>
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <img class="hero-logo" src="/icon.svg" alt="">
+          <p class="eyebrow">Free · Private · No ads</p>
+          <h1>Recite. Reflect.<br><em>Remember.</em></h1>
+          <p class="hero-sub">Recite the Quran and see what was heard, with feedback from Quran Lab's calibrated model.
+            Prayer times, reminders, masjids and the Qibla, all in one calm place.</p>
+          <div class="hero-actions">
+            <button class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
+            <button id="heroAccount" class="ghost" data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Create a free account</span></button>
+            <button id="shareAppHero" class="link-light"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share the app</span></button>
+          </div>
+          <p id="heroWelcome" class="hero-note" hidden></p>
+          <p id="shareAppMsg" class="hero-note" aria-live="polite"></p>
+          <div class="hero-preview" aria-hidden="true">
+            <div class="preview-head"><span class="preview-dot"></span>Al-Fatihah 1:1</div>
+            <p class="preview-ar" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+            <div class="preview-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="preview-foot"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Listening as you recite</p>
+          </div>
         </div>
-        <p id="heroWelcome" class="note" hidden></p>
-        <p id="shareAppMsg" class="note" aria-live="polite"></p>
       </section>
-      <section class="features">
-        <button class="feature" data-go="recite"><span>🎙</span><b>Recite with feedback</b><small>Letters, vowels and madd checked by Quran Lab's engine, with book references.</small></button>
-        <button class="feature" data-go="today"><span>🕰</span><b>Prayer times & reminders</b><small>Start and end of each salat, salat and water reminders at your level.</small></button>
-        <button class="feature" data-go="recite"><span>🧠</span><b>Memorise & revise</b><small>Repeat ayat, bookmarks, and a revision plan from your own takes.</small></button>
-        <button class="feature" data-go="masjids"><span>🕌</span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
-        <button class="feature" data-go="qibla"><span>🧭</span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
-        <button class="feature" data-go="today"><span>🖼</span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
+
+      <section class="section">
+        <p class="kicker">Everything in one app</p>
+        <h2 class="section-title">For your whole day with the Quran</h2>
+        <div class="features">
+          <button class="feature" data-go="recite"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><b>Recite with feedback</b><small>Letters, vowels and madd checked by Quran Lab's engine, with book references.</small></button>
+          <button class="feature" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b>Prayer times & reminders</b><small>Start and end of each salat, salat and water reminders at your level.</small></button>
+          <button class="feature" data-go="recite"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span><b>Memorise & revise</b><small>Repeat ayat, bookmarks, and a revision plan from your own takes.</small></button>
+          <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
+          <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
+          <button class="feature" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
+        </div>
       </section>
+
+      <section class="section">
+        <p class="kicker">How it works</p>
+        <h2 class="section-title">Three steps, every day</h2>
+        <ol class="how">
+          <li><span class="how-n">1</span><div><b>Choose an ayah</b><small>Pick a surah and ayah, or start from today's Daily Ayah. Hear it from a reciter first.</small></div></li>
+          <li><span class="how-n">2</span><div><b>Recite</b><small>Tap Recite and read aloud. The model runs in your browser and writes what it heard.</small></div></li>
+          <li><span class="how-n">3</span><div><b>See what was heard</b><small>The correction log shows each difference, with a book reference and the correct recitation to hear.</small></div></li>
+        </ol>
+      </section>
+
       <section class="card privacy-card">
-        <h2>🔒 Private by design</h2>
-        <ul>
-          <li>Prayer times and the Qibla are worked out on your phone.</li>
-          <li>Your recordings never leave your phone.</li>
-          <li>No ads, no tracking, and an account is optional.</li>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>Private by design</h2>
+        <ul class="ticks">
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Prayer times and the Qibla are worked out on your phone.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Your recordings never leave your phone.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>No ads, no tracking, and an account is optional.</span></li>
         </ul>
         <details>
           <summary>Exactly what is stored where</summary>
@@ -64,29 +94,42 @@
           </ul>
         </details>
       </section>
+
+      <section class="card install-card">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></span>Install it like an app</h2>
+        <p>On iPhone, open this page in <b>Safari</b>, tap <b>Share</b> <svg class="i" aria-hidden="true"><use href="#i-share"/></svg> and choose <b>Add to Home Screen</b>.
+          Quran Recite then opens full screen from its own icon, and reminders can reach you when it is closed.</p>
+      </section>
+
+      <section class="cta">
+        <h2>Begin with Bismillah</h2>
+        <p>Your first recitation takes less than a minute.</p>
+        <button class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
+      </section>
+
       <footer class="credits">Recitation model: Quran Lab (TajweedFormer). Text and translation: alquran.cloud (Saheeh
         International). Recordings: everyayah.com. Maps © OpenStreetMap contributors.</footer>
     </div>
 
     <div id="tab-profile" class="tab" hidden>
       <section class="card" id="signedOut">
-        <h2>Your profile</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>Your profile</h2>
         <p>An account is optional. It keeps your name, photo and goals, and syncs your bookmarks, progress and revision
           plan to your other phones. You sign in with a <b>passkey</b>: Face ID or Touch ID, no password.</p>
         <p id="accountNote" class="note"></p>
         <label for="newName" class="block-label">Your name</label>
         <input id="newName" maxlength="60" autocomplete="name" placeholder="e.g. Haroon">
-        <div class="row"><button id="createAccount" class="primary">Create account with a passkey</button></div>
+        <div class="row"><button id="createAccount" class="primary"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Create account with a passkey</span></button></div>
         <div class="row"><button id="signInBtn">I already have an account: sign in</button></div>
         <p id="authMsg" aria-live="polite"></p>
       </section>
       <section class="card" id="signedIn" hidden>
         <div class="profile-head">
-          <span id="avatarBig" class="avatar big">👤</span>
+          <span id="avatarBig" class="avatar big"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
           <div>
             <h2 id="profileName"></h2>
-            <label class="link-like">Change photo<input id="photoInput" type="file" accept="image/*" hidden></label>
-            <button id="removePhoto" class="link-like">Remove photo</button>
+            <label class="link-like"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Change photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+            <button id="removePhoto" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button>
           </div>
         </div>
         <div class="grid">
@@ -96,10 +139,10 @@
           <label for="pReciter">Reciter</label><select id="pReciter"></select>
         </div>
         <label class="check"><input type="checkbox" id="pLocation"> Save my prayer location to my profile <span class="note" id="pLocationNote"></span></label>
-        <div class="row"><button id="saveProfile" class="primary">Save profile</button><span id="profileMsg" class="note" aria-live="polite"></span></div>
-        <div class="row"><button id="syncBtn">↻ Sync now</button><span id="syncMsg" class="note"></span></div>
-        <div class="row"><button id="shareAppProfile">📤 Invite friends: share the app</button><span id="shareAppMsg2" class="note"></span></div>
-        <div class="row"><button id="signOutBtn">Sign out</button><button id="deleteAccountBtn" class="danger">Delete account</button></div>
+        <div class="row"><button id="saveProfile" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save profile</span></button><span id="profileMsg" class="note" aria-live="polite"></span></div>
+        <div class="row"><button id="syncBtn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Sync now</span></button><span id="syncMsg" class="note"></span></div>
+        <div class="row"><button id="shareAppProfile"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Invite friends: share the app</span></button><span id="shareAppMsg2" class="note"></span></div>
+        <div class="row"><button id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sign out</span></button><button id="deleteAccountBtn" class="danger"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete account</span></button></div>
         <p class="note">Recordings stay on this phone and are never synced. Deleting your account erases your profile and
           synced data from the server; this phone keeps its own copy.</p>
       </section>
@@ -107,7 +150,7 @@
 
     <div id="tab-today" class="tab" hidden>
       <section class="card" id="prayerCard">
-        <div class="ayah-head"><h2>Prayer times</h2><span id="prayerDate" class="note"></span></div>
+        <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>Prayer times</h2><span id="prayerDate" class="note"></span></div>
         <p id="nextPrayer" class="next-prayer"></p>
         <table id="prayerTable" class="prayer-table" hidden>
           <thead><tr><th>Prayer</th><th>Starts</th><th>Ends</th></tr></thead>
@@ -115,11 +158,11 @@
         </table>
         <p id="midnight" class="note"></p>
         <div class="row">
-          <button id="useLocation" class="primary">📍 Use my location</button>
+          <button id="useLocation" class="primary"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Use my location</span></button>
           <span id="locationNote" class="note"></span>
         </div>
         <details class="settings">
-          <summary>Calculation settings</summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Calculation settings</summary>
           <div class="grid">
             <label for="method">Method</label><select id="method"></select>
             <label for="asrSchool">Asr</label>
@@ -134,20 +177,20 @@
       </section>
 
       <section class="card" id="dailyCard">
-        <div class="ayah-head"><h2>Daily Ayah</h2><span id="dailyRef" class="note"></span></div>
+        <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Daily Ayah</h2><span id="dailyRef" class="note"></span></div>
         <p id="dailyArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
         <p id="dailyTranslation" class="ayah-translation"></p>
         <div class="row">
-          <button id="dailyListen">▶ Listen</button>
-          <button id="dailyPractise" class="primary">🎙 Practise it</button>
-          <button id="dailyBookmark">☆ Bookmark</button>
+          <button id="dailyListen"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Listen</span></button>
+          <button id="dailyPractise" class="primary"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Practise it</span></button>
+          <button id="dailyBookmark"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Bookmark</span></button>
         </div>
       </section>
 
       <section class="card" id="remindersCard">
-        <h2>🔔 Reminders</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>Reminders</h2>
         <p id="pushState" class="note"></p>
-        <div class="row"><button id="enablePush" class="primary">Turn on notifications</button></div>
+        <div class="row"><button id="enablePush" class="primary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on notifications</span></button></div>
         <fieldset class="rem">
           <legend><label class="check"><input type="checkbox" id="salatOn"> Salat reminders</label></legend>
           <div class="levels" data-kind="salat"></div>
@@ -155,7 +198,7 @@
           <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
         </fieldset>
         <fieldset class="rem">
-          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders 💧</label></legend>
+          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders</label></legend>
           <div class="levels" data-kind="water"></div>
           <div class="grid">
             <label for="waterEvery">Every</label>
@@ -164,21 +207,21 @@
             <label for="waterTo">Until</label><input id="waterTo" type="time">
           </div>
         </fieldset>
-        <div class="row"><button id="testReminder">Try a reminder now</button><span id="syncNote" class="note"></span></div>
+        <div class="row"><button id="testReminder"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Try a reminder now</span></button><span id="syncNote" class="note"></span></div>
         <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
           never your location. While the app is open, reminders also show here.</p>
       </section>
 
       <section class="card" id="wallpaperCard">
-        <h2>🖼 Daily Ayah wallpaper</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span>Daily Ayah wallpaper</h2>
         <canvas id="wallPreview" class="wall-preview"></canvas>
         <div class="row">
-          <button id="saveWallpaper" class="primary">⬇ Save today's wallpaper</button>
-          <button id="shareWallpaper">📤 Share it</button>
+          <button id="saveWallpaper" class="primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Save today's wallpaper</span></button>
+          <button id="shareWallpaper"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share it</span></button>
         </div>
         <p id="wallMsg" class="note" aria-live="polite"></p>
         <details class="settings">
-          <summary>Set it automatically every morning (iPhone Shortcuts)</summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Set it automatically every morning (iPhone Shortcuts)</summary>
           <ol class="steps">
             <li>Open the <b>Shortcuts</b> app → <b>Automation</b> → <b>+</b> → <b>Time of Day</b>: 6:00, Daily → <b>Run Immediately</b> → Next.</li>
             <li>Add <b>Get Contents of URL</b> with: <code id="wallUrl"></code></li>
@@ -189,7 +232,7 @@
       </section>
 
       <section class="card" id="reviewCard">
-        <h2>Review today</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span>Review today</h2>
         <p id="reviewNote" class="note"></p>
         <ul id="reviewList" class="link-list"></ul>
         <p class="note">Every ayah you recite with a check gets a revision date: no differences found and the gap
@@ -200,8 +243,8 @@
     <div id="tab-recite" class="tab">
     <section id="compare" class="card">
       <div class="ayah-head">
-        <h2>1. Choose the ayah</h2>
-        <button id="bookmark" class="icon" aria-pressed="false" aria-label="Bookmark this ayah">☆</button>
+        <h2 class="card-title"><span class="step-n">1</span>Choose the ayah</h2>
+        <button id="bookmark" class="icon" aria-pressed="false" aria-label="Bookmark this ayah"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
       </div>
       <div class="grid">
         <label for="surah">Surah</label><select id="surah"></select>
@@ -209,16 +252,16 @@
         <label for="reciter">Reciter</label><select id="reciter"></select>
       </div>
       <div class="ayah-nav">
-        <button id="prevAyah">‹ Previous</button>
+        <button id="prevAyah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span>Previous</span></button>
         <span id="ayahRef" class="note"></span>
-        <button id="nextAyah">Next ›</button>
+        <button id="nextAyah"><span>Next</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
       <p id="ayahArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
       <p id="ayahTranslation" class="ayah-translation"></p>
-      <p id="ayahClear" class="log-ok" hidden>✓ You have recited this ayah with no differences found</p>
+      <p id="ayahClear" class="log-ok" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> You have recited this ayah with no differences found</p>
       <div class="row">
-        <button id="playReciter">▶ Hear it recited</button>
-        <button id="listen">▶▶ Listen from here</button>
+        <button id="playReciter"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear it recited</span></button>
+        <button id="listen"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span>Listen from here</span></button>
         <label class="check">Repeat
           <select id="repeat"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="7">7×</option><option value="10">10×</option></select>
         </label>
@@ -230,12 +273,12 @@
     </section>
 
     <details id="bookmarksBox" class="card">
-      <summary>⭐ Bookmarks (<span id="bookmarkCount">0</span>)</summary>
-      <p id="noBookmarks" class="note">Tap ☆ on an ayah to bookmark it.</p>
+      <summary><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Bookmarks (<span id="bookmarkCount">0</span>)</summary>
+      <p id="noBookmarks" class="note">Tap the star on an ayah to bookmark it.</p>
       <ul id="bookmarkList"></ul>
     </details>
 
-    <h2 class="step">2. Recite</h2>
+    <h2 class="step"><span class="step-n">2</span>Recite</h2>
     <!-- What the model heard, written as Arabic letters: the settled part as it is, the tail that can still change in grey. -->
     <section id="heard" aria-live="polite">
       <p id="arabic" dir="rtl" lang="ar"><span id="settled"></span><span id="tentative"></span></p>
@@ -244,19 +287,19 @@
     <p class="note">Written from the sounds the model heard, so the spelling follows pronunciation, not the mushaf.</p>
     <p id="status">Getting the model ready…</p>
     <div class="buttons">
-      <button id="recite" class="primary" disabled>Recite</button>
-      <button id="stop" hidden>Stop</button>
-      <button id="sample" hidden>Play a sample clip</button>
+      <button id="recite" class="primary big" disabled><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
+      <button id="stop" hidden><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+      <button id="sample" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play a sample clip</span></button>
     </div>
 
     <section id="log" class="card" hidden aria-live="polite">
-      <h2>Correction log</h2>
+      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>Correction log</h2>
       <p id="logSummary"></p>
       <p id="logScope" class="note"></p>
       <ol id="logEntries"></ol>
       <div class="row">
-        <button id="logHear" class="primary">▶ Hear the correct recitation</button>
-        <button id="logMine">▶ My take</button>
+        <button id="logHear" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear the correct recitation</span></button>
+        <button id="logMine"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>My take</span></button>
       </div>
       <p class="note">What the model heard against what the ayah has, from Quran Lab's calibrated checks (strict). Shadda
         is not checked: this model's check for it is switched off. Book references are from Quran Lab's tajweed dataset.
@@ -264,9 +307,9 @@
     </section>
 
     <section id="studio" class="card">
-      <h2>Recordings</h2>
+      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg></span>Recordings</h2>
       <div class="row">
-        <button id="record" class="record">● Record</button>
+        <button id="record" class="record"><svg class="i" aria-hidden="true"><use href="#i-record"/></svg><span>Record</span></button>
         <span id="studioStatus" class="note" aria-live="polite"></span>
       </div>
       <p class="note">Every Recite take is saved here too. Recordings stay on this phone until you delete them.</p>
@@ -288,11 +331,11 @@
           <output id="echoValue"></output>
         </div>
         <div class="row">
-          <button id="preview" class="primary">▶ Play voice</button>
-          <button id="save">⬇ Save audio</button>
+          <button id="preview" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play voice</span></button>
+          <button id="save"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Save audio</span></button>
         </div>
         <div id="ai" hidden>
-          <div class="row"><button id="playAi">▶ AI voice</button></div>
+          <div class="row"><button id="playAi"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>AI voice</span></button></div>
           <p class="note">Sends this recording to an AI voice service, which re-voices it in a generic synthetic voice (not a real reciter).</p>
         </div>
       </div>
@@ -302,9 +345,9 @@
 
     <div id="tab-masjids" class="tab" hidden>
       <section class="card">
-        <h2>Masjids near you</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span>Masjids near you</h2>
         <div class="row">
-          <button id="findMasjids" class="primary">🔎 Find masjids near me</button>
+          <button id="findMasjids" class="primary"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Find masjids near me</span></button>
         </div>
         <p id="masjidStatus" class="note" aria-live="polite"></p>
         <ul id="masjidList" class="masjid-list"></ul>
@@ -313,7 +356,7 @@
       </section>
 
       <section class="card">
-        <h2>Add a missing masjid</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>Add a missing masjid</h2>
         <form id="addMasjid" novalidate>
           <div class="grid">
             <label for="mName">Name</label><input id="mName" maxlength="120" autocomplete="off" placeholder="e.g. Masjid Al-Noor">
@@ -322,12 +365,12 @@
             <label for="mLat">Latitude</label><input id="mLat" type="number" step="0.00001" inputmode="decimal">
             <label for="mLng">Longitude</label><input id="mLng" type="number" step="0.00001" inputmode="decimal">
           </div>
-          <div class="row"><button type="button" id="mHere">📍 I'm at the masjid: use my position</button></div>
+          <div class="row"><button type="button" id="mHere"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>I'm at the masjid: use my position</span></button></div>
           <label for="mDetails" class="block-label">Details (optional, public): street, landmark, women's area…</label>
           <textarea id="mDetails" maxlength="500" rows="3"></textarea>
           <label class="check"><input type="checkbox" id="mConfirm"> I confirm this masjid exists at this place</label>
           <ul id="mProblems" class="problems"></ul>
-          <div class="row"><button type="submit" class="primary">Check and send</button></div>
+          <div class="row"><button type="submit" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Check and send</span></button></div>
         </form>
         <div id="mPreview" hidden>
           <p><strong>This will be posted as a public OpenStreetMap note</strong> at the location above. Local volunteer
@@ -336,33 +379,33 @@
           <div class="row">
             <button id="mSend" class="primary">Send to OpenStreetMap</button>
             <button id="mCancel">Edit</button>
-            <a id="mEditor" target="_blank" rel="noopener">Or map it yourself ↗</a>
+            <a id="mEditor" target="_blank" rel="noopener">Or map it yourself <svg class="i" aria-hidden="true"><use href="#i-external"/></svg></a>
           </div>
         </div>
         <p id="mResult" aria-live="polite"></p>
       </section>
 
       <section class="card" id="mySubmissions" hidden>
-        <h2>Your submissions</h2>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg></span>Your submissions</h2>
         <ul id="mineList" class="link-list"></ul>
-        <button id="refreshMine">↻ Check status</button>
+        <button id="refreshMine"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Check status</span></button>
       </section>
     </div>
 
     <div id="tab-qibla" class="tab" hidden>
       <section class="card qibla-card">
-        <h2>Qibla</h2>
+        <h2 class="card-title center"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-kaaba"/></svg></span>Qibla</h2>
         <p id="qiblaInfo" class="next-prayer"></p>
         <div class="dial" id="dial">
           <div class="dial-rose" id="rose">
             <span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span>
-            <div class="qibla-needle" id="needle"><span>🕋</span></div>
+            <div class="qibla-needle" id="needle"><span><svg class="i" aria-hidden="true"><use href="#i-kaaba"/></svg></span></div>
           </div>
         </div>
         <p id="compassNote" class="note"></p>
         <div class="row">
-          <button id="startCompass" class="primary">🧭 Start compass</button>
-          <button id="qiblaLocation">📍 Use my location</button>
+          <button id="startCompass" class="primary"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Start compass</span></button>
+          <button id="qiblaLocation"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Use my location</span></button>
         </div>
         <p class="note">Lay the phone flat, away from metal and magnets. The direction is computed on this phone; your
           location never leaves it. A phone compass can be off by several degrees: check against a known direction.</p>
@@ -374,9 +417,9 @@
       <h2 id="cropTitle">Position your photo</h2>
       <p class="note">Drag to move, use the slider to zoom. The circle is how your profile photo will look.</p>
       <div id="cropView" class="crop-view"><canvas id="cropCanvas"></canvas><div class="crop-mask"></div></div>
-      <label class="crop-zoom">🔍 <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+      <label class="crop-zoom"><svg class="i" aria-hidden="true"><use href="#i-zoom"/></svg><input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label>
       <div class="rem-actions">
-        <button id="cropUse" class="primary">Use this photo</button>
+        <button id="cropUse" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Use this photo</span></button>
         <button id="cropCancel">Cancel</button>
       </div>
     </div>
@@ -391,11 +434,11 @@
     </div>
   </div>
   <nav class="tabbar" aria-label="Sections">
-    <button data-tab="home">🏠<span>Home</span></button>
-    <button data-tab="today">☀️<span>Today</span></button>
-    <button data-tab="recite">🎙<span>Recite</span></button>
-    <button data-tab="masjids">🕌<span>Masjids</span></button>
-    <button data-tab="qibla">🧭<span>Qibla</span></button>
+    <button data-tab="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button data-tab="today"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Today</span></button>
+    <button data-tab="recite" class="tab-main"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
+    <button data-tab="masjids"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg><span>Masjids</span></button>
+    <button data-tab="qibla"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Qibla</span></button>
   </nav>
   <script type="module" src="/src/main.js"></script>
 </body>
