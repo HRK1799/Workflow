@@ -19,9 +19,33 @@
 </head>
 <body>
   <header class="topbar">
+    <button id="menuBtn" class="menu-btn icon-only" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
     <button id="brand" class="brand" aria-label="Quran Recite home"><img class="brand-logo" src="/icon.svg" alt=""><span>Quran Recite</span></button>
     <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span></button>
   </header>
+  <div id="drawerScrim" class="drawer-scrim"></div>
+  <aside id="drawer" class="drawer" aria-label="Menu" aria-hidden="true">
+    <div class="drawer-head">
+      <img class="brand-logo" src="/icon.svg" alt=""><b>Quran Recite</b>
+      <button id="drawerClose" class="icon-only" aria-label="Close menu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <nav class="drawer-nav">
+      <button data-go="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+      <button data-go="today"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Today</span></button>
+      <button data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
+      <button data-go="masjids"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg><span>Masjids</span></button>
+      <button data-go="qibla"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Qibla</span></button>
+      <p class="drawer-label">Reminders</p>
+      <button data-go="reminders" data-to="remindersCard"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Salat reminders</span></button>
+      <button data-go="reminders" data-to="waterCard"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><span>Water tracker</span><em id="drawerWater" class="drawer-badge"></em></button>
+      <button data-go="reminders" data-to="adhkarRem"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span>Adhkar alarm</span></button>
+      <button data-go="reminders" data-to="clockCard"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>iPhone Clock alarms</span></button>
+      <p class="drawer-label">More</p>
+      <button data-go="today" data-to="wallpaperCard"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Daily Ayah wallpaper</span></button>
+      <button data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></button>
+      <button id="drawerShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share the app</span></button>
+    </nav>
+  </aside>
   <main>
     <p id="progress" class="progress" aria-live="polite"></p>
 
@@ -185,7 +209,7 @@
           <button id="adhkarMorning" class="adhkar-btn morning"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg></span><b>Morning adhkar</b><small>After Fajr, before sunrise</small><small class="adhkar-done" data-set="morning"></small></button>
           <button id="adhkarEvening" class="adhkar-btn evening"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><b>Evening adhkar</b><small>After Asr, before Maghrib</small><small class="adhkar-done" data-set="evening"></small></button>
         </div>
-        <button id="adhkarAlarmLink" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Set an adhkar alarm</button>
+        <button id="adhkarAlarmLink" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Adhkar alarm settings</button>
       </section>
 
       <section class="card" id="dailyCard">
@@ -199,40 +223,6 @@
         </div>
       </section>
 
-      <section class="card" id="remindersCard">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>Reminders</h2>
-        <p id="pushState" class="note"></p>
-        <div class="row"><button id="enablePush" class="primary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on notifications</span></button></div>
-        <fieldset class="rem">
-          <legend><label class="check"><input type="checkbox" id="salatOn"> Salat reminders</label></legend>
-          <div class="levels" data-kind="salat"></div>
-          <div class="prayer-checks" id="salatPrayers"></div>
-          <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
-        </fieldset>
-        <fieldset class="rem">
-          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders</label></legend>
-          <div class="levels" data-kind="water"></div>
-          <div class="grid">
-            <label for="waterEvery">Every</label>
-            <select id="waterEvery"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
-            <label for="waterFrom">From</label><input id="waterFrom" type="time">
-            <label for="waterTo">Until</label><input id="waterTo" type="time">
-          </div>
-        </fieldset>
-        <fieldset class="rem" id="adhkarRem">
-          <legend><label class="check"><input type="checkbox" id="adhkarOn"> Adhkar alarm</label></legend>
-          <div class="grid">
-            <label for="adhkarMorningAt">Morning</label>
-            <div class="row"><select id="adhkarMorningAt"><option value="prayer">15 min after Fajr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarMorningTime" type="time" class="time-small"></div>
-            <label for="adhkarEveningAt">Evening</label>
-            <div class="row"><select id="adhkarEveningAt"><option value="prayer">15 min after Asr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarEveningTime" type="time" class="time-small"></div>
-          </div>
-          <p class="note">When it rings, tap the notification: the adhkar open, ready to play. “After Fajr/Asr” needs your location for prayer times.</p>
-        </fieldset>
-        <div class="row"><button id="testReminder"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Try a reminder now</span></button><span id="syncNote" class="note"></span></div>
-        <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
-          never your location. While the app is open, reminders also show here.</p>
-      </section>
 
       <section class="card" id="wallpaperCard">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span>Daily Ayah wallpaper</h2>
@@ -363,6 +353,93 @@
       </div>
     </section>
 
+    </div>
+
+    <div id="tab-reminders" class="tab" hidden>
+      <header class="page-head">
+        <p class="kicker">Reminders</p>
+        <h1>Salat, water & adhkar</h1>
+        <p class="note">Everything that reminds you, in one place. Open it any time from the menu <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>.</p>
+      </header>
+
+      <section class="card water-card" id="waterCard">
+        <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>Water today</h2><span id="waterDate" class="note"></span></div>
+        <div class="water-meter">
+          <div class="water-ring" id="waterRing"><div><b id="waterMl">0</b><span>ml</span></div></div>
+          <div class="water-facts">
+            <p><b id="waterGlasses">0</b> of <b id="waterGlassesGoal">10</b> glasses</p>
+            <p class="note">Daily target <b id="waterGoalText">2,000 ml</b></p>
+            <p class="note">Each reminder ≈ <b>200 ml</b>, an average glass</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="waterAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>I drank a glass (200 ml)</span></button>
+          <button id="waterUndo"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span>Undo</span></button>
+        </div>
+        <div id="waterPhotos" class="water-photos"></div>
+        <p class="note">Most adults are advised about 2 litres (8–10 glasses) a day from drinks; you may need more in heat or
+          when active. If a doctor has limited your fluids (for example for a heart or kidney condition), follow their limit.</p>
+      </section>
+
+      <section class="card" id="remindersCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>Reminder settings</h2>
+        <p id="pushState" class="note"></p>
+        <div class="row"><button id="enablePush" class="primary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on notifications</span></button></div>
+        <fieldset class="rem">
+          <legend><label class="check"><input type="checkbox" id="salatOn"> Salat reminders</label></legend>
+          <div class="levels" data-kind="salat"></div>
+          <div class="prayer-checks" id="salatPrayers"></div>
+          <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
+        </fieldset>
+        <fieldset class="rem">
+          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders</label></legend>
+          <div class="levels" data-kind="water"></div>
+          <div class="grid">
+            <label for="waterEvery">Every</label>
+            <select id="waterEvery"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
+            <label for="waterFrom">From</label><input id="waterFrom" type="time">
+            <label for="waterTo">Until</label><input id="waterTo" type="time">
+            <label for="waterGoal">Daily target</label><select id="waterGoal"></select>
+          </div>
+          <p id="waterPlan" class="note"></p>
+        </fieldset>
+        <fieldset class="rem" id="adhkarRem">
+          <legend><label class="check"><input type="checkbox" id="adhkarOn"> Adhkar alarm</label></legend>
+          <div class="grid">
+            <label for="adhkarMorningAt">Morning</label>
+            <div class="row"><select id="adhkarMorningAt"><option value="prayer">15 min after Fajr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarMorningTime" type="time" class="time-small"></div>
+            <label for="adhkarEveningAt">Evening</label>
+            <div class="row"><select id="adhkarEveningAt"><option value="prayer">15 min after Asr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarEveningTime" type="time" class="time-small"></div>
+          </div>
+          <p class="note">When it rings, tap the notification: the adhkar open, ready to play. “After Fajr/Asr” needs your location for prayer times.</p>
+        </fieldset>
+        <div class="row"><button id="testReminder"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Try a reminder now</span></button><span id="syncNote" class="note"></span></div>
+        <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
+          never your location. While the app is open, reminders also show here.</p>
+      </section>
+
+      <section class="card" id="clockCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>iPhone Clock alarms (Easy)</h2>
+        <p>Put today's <b>Easy</b> reminders into your iPhone's <b>Clock</b> app as real alarms: they ring even when the app
+          is closed and on silent, and you stop or snooze them like any alarm. Medium reminders stay in the app, because they
+          need an ayah recited or a photo.</p>
+        <ul id="clockList" class="clock-list"></ul>
+        <div class="row"><button id="clockSet" class="primary"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>Set today's alarms in Clock</span></button></div>
+        <p id="clockMsg" class="note" aria-live="polite"></p>
+        <details class="settings">
+          <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>One-time setup: the “Quran Recite Alarms” shortcut</summary>
+          <ol class="steps">
+            <li>Open <b>Shortcuts</b> → <b>+</b> (new shortcut) and name it exactly <b>Quran Recite Alarms</b>.</li>
+            <li>Add <b>Split Text</b>: split the <b>Shortcut Input</b> by <b>New Lines</b>.</li>
+            <li>Add <b>Repeat with Each</b> item in <b>Split Text</b>.</li>
+            <li>Inside the repeat, add the Clock action <b>Create Alarm</b> (search “alarm”): time = <b>Repeat Item</b>, label
+              “Quran Recite”, repeat = never.</li>
+            <li>Done. Back here, tap <b>Set today's alarms in Clock</b> each day (or after changing reminders).</li>
+          </ol>
+          <p class="note">Each alarm is a one-time alarm for today. iPhone keeps rung alarms in the Clock list, switched off:
+            remove old ones there with Edit. Websites cannot set alarms themselves; this shortcut is the iPhone's own way.</p>
+        </details>
+      </section>
     </div>
 
     <div id="tab-masjids" class="tab" hidden>

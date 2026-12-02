@@ -2,8 +2,8 @@
 // next reminders, never the location (prayer times are computed here from it).
 import { ADHKAR_DEFAULTS, adhkarAlarms, SETS } from './adhkar.js';
 export const LEVELS = {
-  easy: { label: 'Easy', salat: 'Snooze or turn off until the next salat', water: 'Snooze or turn off until the next salat' },
-  medium: { label: 'Medium', salat: 'Recite the ayah shown before you can snooze or turn it off', water: 'Take a photo while drinking water before you can dismiss it' },
+  easy: { label: 'Easy', salat: 'Snooze or turn off until the next salat', water: 'Snooze, or tap “I drank water”; can also ring in the iPhone Clock app' },
+  medium: { label: 'Medium', salat: 'Recite the ayah shown before you can snooze or turn it off', water: 'Take a photo while drinking and upload it to stop the alarm' },
   hard: { label: 'Hard', salat: 'Custom: coming in a later update', water: 'Custom: coming in a later update', disabled: true },
 };
 export const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -11,7 +11,7 @@ export const SNOOZE_MIN = { salat: 10, water: 15 };
 
 export const DEFAULTS = {
   salat: { on: false, level: 'easy', prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, followUp: true },
-  water: { on: false, level: 'easy', everyMin: 120, from: '08:00', to: '22:00' },
+  water: { on: false, level: 'easy', everyMin: 120, from: '08:00', to: '22:00', goalMl: 2000 },
   adhkar: ADHKAR_DEFAULTS,
 };
 
@@ -93,7 +93,31 @@ export function nextSalatStart(now, days) {
 
 /** What the reminder screen lets the learner do at a level, before and after the task. */
 export function allowedActions(kind, level, taskDone = false) {
+  // Medium water: the photo taken while drinking is submitted, and that stops the alarm (no snooze).
+  if (level === 'medium' && kind === 'water') return taskDone ? ['upload'] : ['photo'];
   if (level === 'easy' || taskDone) return ['snooze', 'off', 'done'];
   if (level === 'medium') return [kind === 'salat' ? 'recite' : 'photo'];
   return ['done'];
 }
+
+const pad = (n) => String(n).padStart(2, '0');
+
+/**
+ * The Easy reminders still ahead today, for the iPhone Clock app: [{ time: 'HH:MM', label }]. Only Easy ones,
+ * since a Clock alarm can always be stopped; Medium ones need the app (an ayah to recite, a photo to take).
+ */
+export function clockAlarms(now, settings, days) {
+  const end = new Date(now); end.setHours(23, 59, 59, 999);
+  const hours = (end.getTime() - now) / 3600000;
+  const easy = (r) => r.kind === 'adhkar' || r.level === 'easy';
+  const seen = new Set();
+  return buildSchedule(now, settings, days, hours)
+    .filter((r) => easy(r) && !/ends in/.test(r.title))
+    .map((r) => { const d = new Date(r.at); return { time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, label: r.title.replace(/ 💧/u, '') }; })
+    .filter((a) => !seen.has(a.time) && seen.add(a.time));
+}
+
+/** Runs the user's "Quran Recite Alarms" shortcut with one alarm time per line (Apple's run-shortcut URL scheme). */
+export const SHORTCUT_NAME = 'Quran Recite Alarms';
+export const shortcutUrl = (alarms, name = SHORTCUT_NAME) =>
+  `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(alarms.map((a) => a.time).join('\n'))}`;
