@@ -1,7 +1,9 @@
 // Reminders (salat and water, at three levels) and the Daily Ayah wallpaper card.
 // Easy: snooze or turn off until the next salat. Medium: salat, recite the ayah shown first; water, take a photo
-// while drinking first (the photo stays on the phone and is never uploaded). Hard: custom, coming later.
-import { LEVELS, PRAYERS, SNOOZE_MIN, loadSettings, saveSettings, buildSchedule, nextSalatStart, allowedActions } from './reminders.js';
+// while drinking and upload it to the water log on this phone, which stops the alarm (it is never sent to a server).
+// Hard: custom, coming later. Each glass counts as about 200 ml toward the daily water target.
+import { LEVELS, PRAYERS, SNOOZE_MIN, loadSettings, saveSettings, buildSchedule, nextSalatStart, allowedActions, clockAlarms, shortcutUrl } from './reminders.js';
+import { GLASS_ML, GOALS_ML, waterPlan, logGlass, undoGlass, today as waterToday } from './water.js';
 import { pushState, enablePush, syncSchedule, registerWorker, isIOS } from './push.js';
 import { ayahAt } from './daily.js';
 import { SURAHS } from './quran.js';
@@ -64,6 +66,10 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   $('waterEvery').onchange = () => { settings.water.everyMin = Number($('waterEvery').value); changed(); };
   $('waterFrom').onchange = () => { settings.water.from = $('waterFrom').value || '08:00'; changed(); };
   $('waterTo').onchange = () => { settings.water.to = $('waterTo').value || '22:00'; changed(); };
+  $('waterGoal').replaceChildren(...GOALS_ML.map((ml) => Object.assign(document.createElement('option'), { value: String(ml), textContent: `${(ml / 1000).toLocaleString()} litres (${ml / GLASS_ML} glasses)` })));
+  $('waterGoal').value = String(settings.water.goalMl);
+  $('waterGoal').onchange = () => { settings.water.goalMl = Number($('waterGoal').value); changed(); };
+
   // Adhkar alarm: after Fajr/Asr, at a set time, or off, for each of morning and evening.
   const a = settings.adhkar;
   $('adhkarOn').checked = a.on;
@@ -79,9 +85,57 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   function changed() {
     saveSettings(settings);
     sync();
+    renderWater();
+    renderClock();
   }
 
+  // ---- Water today: glasses of about 200 ml against the daily target ----
+  const ml = (n) => `${n.toLocaleString()} ml`;
+  function renderWater() {
+    const goal = settings.water.goalMl;
+    const t = waterToday();
+    const plan = waterPlan(settings.water, goal);
+    $('waterMl').textContent = t.ml.toLocaleString();
+    $('waterGlasses').textContent = t.glasses;
+    $('waterGlassesGoal').textContent = plan.glassesForGoal;
+    $('waterGoalText').textContent = ml(goal);
+    $('waterDate').textContent = new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    $('waterRing').style.setProperty('--p', Math.min(1, t.ml / goal));
+    $('waterRing').classList.toggle('full', t.ml >= goal);
+    $('waterUndo').disabled = t.glasses === 0;
+    $('waterPhotos').replaceChildren(...t.entries.filter((e) => e.photo).map((e) => Object.assign(document.createElement('img'), {
+      src: e.photo, alt: `Water at ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` })));
+    $('waterPlan').textContent = `These times give ${plan.count} reminders a day ≈ ${ml(plan.ml)} (${GLASS_ML} ml each)` +
+      (plan.short ? `, ${ml(plan.short)} short of your ${ml(goal)} target: remind more often or for longer.` : `, enough for your ${ml(goal)} target.`);
+    const badge = document.getElementById('drawerWater');
+    if (badge) badge.textContent = `${(t.ml / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} / ${(goal / 1000).toLocaleString()} L`;
+  }
+  $('waterAdd').onclick = () => { logGlass({ via: 'manual' }); renderWater(); };
+  $('waterUndo').onclick = () => { undoGlass(); renderWater(); };
+
+  // ---- iPhone Clock alarms for today's Easy reminders (through the user's shortcut) ----
+  function renderClock() {
+    const alarms = clockAlarms(Date.now(), settings, (d) => dayFor(d) ?? { prayers: [] });
+    $('clockList').replaceChildren(...alarms.map((a) => {
+      const li = document.createElement('li');
+      li.append(Object.assign(document.createElement('b'), { textContent: a.time }), ` ${a.label}`);
+      return li;
+    }));
+    $('clockSet').disabled = alarms.length === 0;
+    $('clockMsg').textContent = alarms.length ? '' : 'No Easy reminders are left today. Turn on salat, water or adhkar reminders at Easy above.';
+    return alarms;
+  }
+  $('clockSet').onclick = () => {
+    const alarms = renderClock();
+    if (!alarms.length) return;
+    $('clockMsg').textContent = `Opening Shortcuts to set ${alarms.length} alarm${alarms.length === 1 ? '' : 's'}… If nothing happens, do the one-time setup below first.`;
+    location.href = shortcutUrl(alarms);
+  };
+  setInterval(() => { if (!document.hidden) { renderWater(); renderClock(); } }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderWater(); renderClock(); } });
+
   // ---- Schedule and push ----
+  queueMicrotask(() => { renderWater(); renderClock(); });
   function schedule(now = Date.now()) {
     const days = (d) => dayFor(d) ?? { prayers: [] };
     const base = buildSchedule(now, settings, days);
@@ -127,7 +181,43 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     return b;
   }
 
+  // While a reminder is on screen it rings, like an alarm, until it is answered (snooze, off, done, or the photo).
+  let ringing = null;
+  function startRinging() {
+    stopRinging();
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume?.().catch(() => {});
+      const beep = () => {
+        for (const [k, f] of [[0, 880], [0.18, 660], [0.36, 880]]) {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f; o.type = 'sine';
+          g.gain.setValueAtTime(0.0001, ctx.currentTime + k);
+          g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + k + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + k + 0.16);
+          o.connect(g).connect(ctx.destination);
+          o.start(ctx.currentTime + k); o.stop(ctx.currentTime + k + 0.17);
+        }
+        navigator.vibrate?.([200, 100, 200]);
+      };
+      beep();
+      ringing = { ctx, timer: setInterval(beep, 1600) };
+    } catch { /* no sound: the screen still shows */ }
+  }
+  function stopRinging() {
+    if (!ringing) return;
+    clearInterval(ringing.timer);
+    ringing.ctx.close?.().catch(() => {});
+    ringing = null;
+    navigator.vibrate?.(0);
+  }
+  // Ringing needs a tap first on iPhone: the first tap on the reminder screen starts it if it could not start alone.
+  $('reminder').addEventListener('pointerdown', () => { if (ringing?.ctx.state === 'suspended') ringing.ctx.resume().catch(() => {}); });
+
+  let photoThumb = null;
   function close() {
+    stopRinging();
+    photoThumb = null;
     $('reminder').hidden = true;
     $('remTask').replaceChildren();
   }
@@ -154,7 +244,13 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     const out = [];
     if (actions.includes('snooze')) out.push(actionButton(`Snooze ${SNOOZE_MIN[r.kind]} minutes`, () => snooze(r)));
     if (actions.includes('off')) out.push(actionButton('Turn off until the next salat', () => offUntilNextSalat(r)));
-    if (actions.includes('done')) out.push(actionButton(r.kind === 'water' ? 'I drank water' : 'I have prayed', () => (r.kind === 'salat' ? offUntilNextSalat(r) : close()), true, 'check'));
+    if (actions.includes('done')) out.push(actionButton(r.kind === 'water' ? `I drank water (+${GLASS_ML} ml)` : 'I have prayed', () => {
+      if (r.kind === 'salat') return offUntilNextSalat(r);
+      logGlass({ via: 'reminder' }); renderWater(); close();
+    }, true, 'check'));
+    if (actions.includes('upload')) out.push(actionButton(`Upload and stop alarm (+${GLASS_ML} ml)`, () => {
+      logGlass({ via: 'photo', photo: photoThumb }); renderWater(); close();
+    }, true, 'check'));
     $('remActions').replaceChildren(...out);
   }
 
@@ -164,6 +260,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     $('remBody').textContent = r.body ?? '';
     $('remTask').replaceChildren();
     $('reminder').hidden = false;
+    photoThumb = null;
+    startRinging();
     renderActions(r, false);
     if (r.level === 'hard') {
       $('remTask').append(Object.assign(document.createElement('p'), { className: 'note', textContent: 'Hard (custom) reminders are coming in a later update.' }));
@@ -184,7 +282,7 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
       $('remTask').append(intro, text, btn, heard);
       ayahText(surah, ayah).then((t) => { text.textContent = t.arabic; }).catch(() => { text.textContent = `${SURAHS[surah - 1][0]} ${surah}:${ayah}`; });
     } else if (r.level === 'medium' && r.kind === 'water') {
-      const intro = Object.assign(document.createElement('p'), { textContent: 'Take a photo while drinking water to dismiss the reminder. The photo stays on this phone and is not saved or uploaded.' });
+      const intro = Object.assign(document.createElement('p'), { textContent: `Take a photo of yourself drinking water, then upload it: that stops the alarm and adds ${GLASS_ML} ml to today. The photo goes to your water log on this phone only, never to a server.` });
       const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
       input.setAttribute('capture', 'user');
       const img = Object.assign(document.createElement('img'), { className: 'task-photo', alt: 'Your photo', hidden: true });
@@ -194,9 +292,18 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
         if (!f || !f.type.startsWith('image/')) return;
         img.src = URL.createObjectURL(f);
         img.hidden = false;
-        img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
-        setIcon(btn, 'check', 'Photo taken');
-        renderActions(r, true);
+        img.onload = () => {
+          // A small copy for the water log; the full photo is not kept.
+          const c = document.createElement('canvas');
+          const k = 160 / Math.max(img.naturalWidth, img.naturalHeight);
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          photoThumb = c.toDataURL('image/jpeg', 0.7);
+          setTimeout(() => URL.revokeObjectURL(img.src), 1000);
+          renderActions(r, true);
+        };
+        setIcon(btn, 'camera', 'Retake photo');
+        btn.className = '';
       };
       $('remTask').append(intro, btn, input, img);
     }

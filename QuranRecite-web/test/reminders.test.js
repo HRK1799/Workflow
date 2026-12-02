@@ -36,5 +36,6 @@ test('next salat start, and what each level allows', () => {
   assert.deepEqual(allowedActions('salat', 'easy'), ['snooze', 'off', 'done']);
   assert.deepEqual(allowedActions('salat', 'medium'), ['recite']);
   assert.deepEqual(allowedActions('water', 'medium'), ['photo']);
-  assert.deepEqual(allowedActions('water', 'medium', true), ['snooze', 'off', 'done']);
+  assert.deepEqual(allowedActions('water', 'medium', true), ['upload'], 'Medium water: the photo is submitted, no snooze');
+  assert.deepEqual(allowedActions('salat', 'medium', true), ['snooze', 'off', 'done']);
 });

@@ -21,6 +21,7 @@ import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
+import { shareApp } from './share.js';
 
 installIcons();
 
@@ -299,10 +300,10 @@ let profile = null;
 
 // ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
 
-const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla'];
+const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla', 'reminders'];
 function showTab(name) {
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
-  $('progress').hidden = name === 'home' || name === 'profile';
+  $('progress').hidden = ['home', 'profile', 'reminders'].includes(name);
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
@@ -310,7 +311,24 @@ function showTab(name) {
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
-for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => showTab(b.dataset.go);
+// The side menu: every section, and the reminders, which live on their own page.
+function setDrawer(open) {
+  document.body.classList.toggle('drawer-open', open);
+  $('drawer').setAttribute('aria-hidden', String(!open));
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('drawerClose').focus();
+}
+$('menuBtn').onclick = () => setDrawer(true);
+$('drawerClose').onclick = () => setDrawer(false);
+$('drawerScrim').onclick = () => setDrawer(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+function goTo_(tab, anchor) {
+  showTab(tab);
+  setDrawer(false);
+  if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(b.dataset.go, b.dataset.to);
+$('drawerShare').onclick = async () => { setDrawer(false); await shareApp(); };
 $('brand').onclick = () => showTab('home');
 $('profileBtn').onclick = () => showTab('profile');
 
@@ -472,7 +490,7 @@ initMasjids();
 const adhkar = initAdhkar({
   dayFor: (d) => today.dayFor(d),
   beforePlay: () => stopAll(),
-  onAlarmSettings: () => { showTab('today'); $('adhkarRem').scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  onAlarmSettings: () => goTo_('reminders', 'adhkarRem'),
 });
 $('featureAdhkar').onclick = () => { showTab('today'); adhkar.open(); };
 const reminders = initReminders({
