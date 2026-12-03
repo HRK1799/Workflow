@@ -692,3 +692,33 @@ button.rem-open > .i:last-child { color: var(--muted); width: 1rem; height: 1rem
 @media (prefers-reduced-motion: reduce) { .water-ring.full { animation: none; } }
 .levels label > span b { display: block; }
 .water-facts .note b { white-space: nowrap; }
+
+/* ---------- Reading comfort ---------- */
+.ayah-arabic { font-size: calc(2rem * var(--quran-scale, 1)); }
+.adhkar-ar { font-size: calc(1.65rem * var(--quran-scale, 1)); }
+body.no-translation .ayah-translation { display: none; }
+button.text-icon { font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--peach-deep); }
+#reciteSettings .overlay-card { max-height: 88vh; overflow-y: auto; }
+#reciteSettings h3 { margin: 0.9rem 0 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.size-row { display: flex; align-items: center; gap: 0.6rem; }
+button.size-btn { font-family: var(--display); font-size: 1.15rem; flex-shrink: 0; }
+#sizeDown { font-size: 0.95rem; }
+button.size-btn small { font-size: 0.8em; margin-left: 1px; }
+.size-preview { flex: 1; min-width: 0; margin: 0; text-align: center; font: 400 calc(1.6rem * var(--quran-scale, 1))/2 var(--quran);
+  background: var(--peach-soft); border-radius: var(--radius-sm); padding: 0.3rem 0.5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.size-note { margin: 0.3rem 0 0.6rem; text-align: center; }
+.switch-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-weight: 500; }
+
+/* Follow along while listening */
+#compare.following #ayahArabic, #compare.following #ayahTranslation, #compare.following #ayahClear { display: none; }
+.follow { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.follow-ayah { position: relative; border-radius: var(--radius-sm); padding: 0.2rem 0 0.4rem; cursor: pointer; opacity: 0.55;
+  transition: opacity 0.3s, background 0.3s; scroll-margin: 6rem 0 12rem; }
+.follow-ayah.now { opacity: 1; background: var(--sea-soft); box-shadow: inset 4px 0 0 var(--sea); }
+.follow-ayah .ayah-arabic { margin: 0; background: none; }
+.follow-ayah .ayah-translation { margin: 0 0.9rem; }
+.follow-ref { position: absolute; top: 0.4rem; left: 0.6rem; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.follow-ayah.now .follow-ref { color: var(--sea); }
+@media (prefers-reduced-motion: reduce) { .follow-ayah { transition: none; } }
+.ayah-card .ayah-nav button { white-space: nowrap; }
+.size-preview { line-height: 2.4; padding: 0 0.5rem; }

@@ -26,9 +26,12 @@ import { applyLook, initSupport } from './supportview.js';
 import { initHome } from './homeview.js';
 import { celebrate, streakMessage } from './celebrate.js';
 import { searchSurahs, pushRecent } from './picker.js';
+import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } from './reading.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
+let reading = loadReading();
+applyReading(reading); // the Quran text size and translations, before anything is drawn
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -412,6 +415,20 @@ $('pickBack').onclick = () => { $('pickSurahStep').hidden = false; $('pickAyahSt
 $('ayahSheetClose').onclick = () => closeSheet('ayahSheet');
 $('ayahSheet').onclick = (e) => { if (e.target === $('ayahSheet')) closeSheet('ayahSheet'); };
 $('reciteSettingsBtn').onclick = () => openSheet('reciteSettings');
+// Reading: text size (A− / A+) and translations on or off, for every Quran text in the app.
+function renderReading() {
+  applyReading(reading);
+  $('sizeLabel').textContent = sizeLabel(reading);
+  $('sizeDown').disabled = reading.size === 0;
+  $('sizeUp').disabled = reading.size === SIZES.length - 1;
+  $('showTranslation').checked = reading.translation;
+}
+const setReading = (r) => { reading = r; saveReading(r); renderReading(); };
+$('sizeDown').onclick = () => setReading(stepSize(reading, -1));
+$('sizeUp').onclick = () => setReading(stepSize(reading, 1));
+$('showTranslation').onchange = () => setReading({ ...reading, translation: $('showTranslation').checked });
+$('readingBtn').onclick = () => { openSheet('reciteSettings'); $('readingHead').scrollIntoView({ block: 'start' }); };
+renderReading();
 for (const id of ['reciteSettingsClose', 'reciteSettingsDone']) $(id).onclick = () => closeSheet('reciteSettings');
 $('reciteSettings').onclick = (e) => { if (e.target === $('reciteSettings')) closeSheet('reciteSettings'); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet('ayahSheet'); closeSheet('reciteSettings'); } });
@@ -500,7 +517,42 @@ function stopListening() {
   listening = null;
   setIcon($('listen'), 'headphones', 'Listen from here');
   $('ayahArabic').classList.remove('playing');
+  endFollow();
   stopPlayer();
+}
+
+// Follow along: while "Listen from here" plays, the card shows the ayat as a reading view, the one being recited
+// highlighted and kept in view. Tapping an ayah plays from there.
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+function startFollow() {
+  $('follow').replaceChildren();
+  $('follow').hidden = false;
+  $('compare').classList.add('following');
+}
+function endFollow() {
+  $('follow').hidden = true;
+  $('follow').replaceChildren();
+  $('compare').classList.remove('following');
+}
+function followAyah(surah, ayah) {
+  const list = $('follow');
+  const id = `f-${surah}-${ayah}`;
+  let li = document.getElementById(id);
+  if (!li) {
+    li = Object.assign(document.createElement('li'), { id, className: 'follow-ayah' });
+    li.innerHTML = '<p class="follow-ar ayah-arabic" dir="rtl" lang="ar">…</p><p class="follow-tr ayah-translation"></p><span class="follow-ref"></span>';
+    li.querySelector('.follow-ref').textContent = `${surah}:${ayah}`;
+    li.onclick = () => { stopListening(); goTo(surah, ayah); $('listen').click(); };
+    list.append(li);
+    ayahText(surah, ayah).then((t) => {
+      li.querySelector('.follow-ar').textContent = `${t.arabic} ﴿${ayah.toLocaleString('ar-EG')}﴾`;
+      li.querySelector('.follow-tr').textContent = t.translation;
+    }).catch(() => { li.querySelector('.follow-ar').textContent = ''; li.querySelector('.follow-tr').textContent = 'The text could not be loaded.'; });
+  }
+  for (const x of list.children) x.classList.toggle('now', x === li);
+  li.scrollIntoView({ behavior: smooth(), block: 'center' });
+  // The next ayah's text, ready before it is reached.
+  if (ayah < SURAHS[surah - 1][1]) ayahText(surah, ayah + 1).catch(() => {});
 }
 
 $('listen').onclick = () => {
@@ -509,7 +561,8 @@ $('listen').onclick = () => {
   unlock(); // inside the tap, for iOS
   const run = { stopped: false };
   listening = run;
-  setIcon($('listen'), 'stop', 'Stop listening');
+  setIcon($('listen'), 'stop', 'Stop');
+  startFollow();
   let { surah, ayah } = chosen();
   const repeat = Number($('repeat').value) || 1;
   let round = 1;
@@ -517,6 +570,7 @@ $('listen').onclick = () => {
     if (run.stopped) return;
     goTo(surah, ayah);
     $('ayahArabic').classList.add('playing');
+    followAyah(surah, ayah);
     status(`Listening: ${SURAHS[surah - 1][0]} ${surah}:${ayah}${repeat > 1 ? ` (${round} of ${repeat})` : ''}`);
     playUrl(ayahAudioUrl($('reciter').value, surah, ayah), (err) => {
       if (run.stopped) return;
