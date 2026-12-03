@@ -1,6 +1,7 @@
 # Builds Quran Recite for Android (QuranRecite-android): a Trusted Web Activity that opens the live site, so web
 # updates reach Android without a new app. Rebuild only when the Android project itself changes.
-# Output: a signed .aab for Google Play and a signed .apk for testing, as run artifacts.
+# Output: a signed .aab for Google Play and a signed .apk for testing, as run artifacts (without the upload key:
+# a debug .apk for testing only).
 # Secrets (the Play upload key; never in the repository): ANDROID_KEYSTORE_BASE64 (the .jks file, base64),
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them the build is unsigned.
 name: Build Quran Recite Android
@@ -45,7 +46,13 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon bundleRelease assembleRelease
+        run: |
+          if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
+            gradle --no-daemon bundleRelease assembleRelease
+          else
+            # No upload key yet: a debug-signed .apk that installs on a phone for testing (not for Google Play).
+            gradle --no-daemon bundleRelease assembleRelease assembleDebug
+          fi
       - name: Summary
         run: |
           {
@@ -53,7 +60,7 @@ jobs:
             if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
               echo "Signed with the upload key. Upload the .aab to Google Play (Release > Production or Testing)."
             else
-              echo "Unsigned build (no upload key secrets)."
+              echo "No upload key secrets: app-debug.apk is for testing on a phone only; the .aab is unsigned."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/upload.jks"
@@ -63,4 +70,5 @@ jobs:
           path: |
             QuranRecite-android/app/build/outputs/bundle/release/*.aab
             QuranRecite-android/app/build/outputs/apk/release/*.apk
+            QuranRecite-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
