@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { generateVapidKeys, sendPush, b64u, fromB64u } from './webpush.js';
 import { verifyRegistration, verifyAuthentication } from './webauthn.js';
 import { signToken, readToken, newSecret } from './tokens.js';
+import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -60,6 +61,25 @@ export function cleanProfile(b) {
   return out;
 }
 
+/** What the app is told about Premium: on or off, and the dates and link to show. */
+const premiumView = (p, now) => (p ? { active: isPremium(p, now), status: p.status, plan: p.plan, renewsAt: p.renewsAt, endsAt: p.endsAt, portal: p.portal, test: p.test } : { active: false });
+
+/** Lemon Squeezy's webhook: a signed server-to-server call (no browser origin), so it comes before the CORS check. */
+async function billingWebhook(request, env) {
+  const raw = await request.text();
+  if (!(await verifySignature(env.LEMONSQUEEZY_WEBHOOK_SECRET, raw, request.headers.get('x-signature')))) return new Response('bad signature', { status: 401 });
+  let event;
+  try { event = JSON.parse(raw); } catch { return new Response('bad body', { status: 400 }); }
+  const change = premiumFromEvent(event, env.LEMONSQUEEZY_STORE_ID);
+  if (!change) return new Response('ok'); // a donation, another store, or a purchase without an account
+  const user = env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`user:${change.uid}`));
+  const account = await user.get('account');
+  if (!account) return new Response('ok'); // the account was deleted
+  account.premium = newer(account.premium, change.premium);
+  await user.put('account', account);
+  return new Response('ok');
+}
+
 async function accountRoutes(request, env, path, headers) {
   const origin = request.headers.get('origin');
   const rpId = new URL(origin).hostname;
@@ -93,7 +113,7 @@ async function accountRoutes(request, env, path, headers) {
     const reg = await verifyRegistration(body.credential, { challenge: p.challenge, origin, rpId });
     await store(`cred:${reg.credentialId}`).put('uid', p.uid);
     await store(`user:${p.uid}`).put('account', { profile: { name: p.name, photo: null, goals: { dailyAyat: 0, memorise: '', reciter: '' }, location: null }, created: now, rpId, creds: { [reg.credentialId]: { publicKey: reg.publicKey, signCount: reg.signCount } } });
-    return json({ session: await sessionFor(p.uid), profile: { name: p.name } }, 200, headers);
+    return json({ session: await sessionFor(p.uid), id: p.uid, profile: { name: p.name }, premium: { active: false } }, 200, headers);
   }
   if (path === '/auth/login/options' && request.method === 'POST') {
     const challenge = b64u(crypto.getRandomValues(new Uint8Array(32)));
@@ -113,14 +133,14 @@ async function accountRoutes(request, env, path, headers) {
     const signCount = await verifyAuthentication(body.credential, { challenge: p.challenge, origin, rpId, publicKey: cred.publicKey, signCount: cred.signCount });
     account.creds[credId].signCount = signCount;
     await user.put('account', account);
-    return json({ session: await sessionFor(uid), profile: account.profile }, 200, headers);
+    return json({ session: await sessionFor(uid), id: uid, profile: account.profile, premium: premiumView(account.premium, now) }, 200, headers);
   }
   if (path === '/me') {
     const uid = await session();
     const user = store(`user:${uid}`);
     const account = await user.get('account');
     if (!account) throw Object.assign(new Error('this account no longer exists'), { status: 401 });
-    if (request.method === 'GET') return json({ profile: account.profile }, 200, headers);
+    if (request.method === 'GET') return json({ id: uid, profile: account.profile, premium: premiumView(account.premium, now) }, 200, headers);
     if (request.method === 'PUT') {
       account.profile = { ...account.profile, ...cleanProfile(body) };
       await user.put('account', account);
@@ -149,6 +169,7 @@ async function accountRoutes(request, env, path, headers) {
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/billing/webhook' && request.method === 'POST') return billingWebhook(request, env);
     const headers = cors(request.headers.get('origin') || '', env);
     if (!headers) return new Response('origin not allowed', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });

@@ -13,6 +13,10 @@ const set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else lo
 export const accountsAvailable = () => Boolean(PUSH_URL) && 'credentials' in navigator && typeof PublicKeyCredential !== 'undefined';
 export const signedIn = () => Boolean(get(SESSION));
 export const cachedProfile = () => get(PROFILE);
+/** The account's id (for linking a Premium purchase to it) and its Premium status, as the server last said. */
+export const accountId = () => (signedIn() ? get('accountId') : null);
+export const cachedPremium = () => (signedIn() ? get('premium') : null);
+const keep = (r) => { set(PROFILE, r.profile); if (r.id) set('accountId', r.id); if (r.premium) set('premium', r.premium); };
 
 async function api(path, { method = 'GET', body } = {}) {
   const session = get(SESSION);
@@ -22,7 +26,7 @@ async function api(path, { method = 'GET', body } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && session) { set(SESSION, null); set(PROFILE, null); }
+  if (res.status === 401 && session) signOut();
   if (!res.ok) throw new Error(data.error || `the server answered ${res.status}`);
   return data;
 }
@@ -41,7 +45,7 @@ export async function register(name) {
     response: { clientDataJSON: b64u(cred.response.clientDataJSON), attestationObject: b64u(cred.response.attestationObject) },
   } } });
   set(SESSION, r.session);
-  set(PROFILE, r.profile);
+  keep(r);
   return r.profile;
 }
 
@@ -60,13 +64,13 @@ export async function signIn() {
     },
   } } });
   set(SESSION, r.session);
-  set(PROFILE, r.profile);
+  keep(r);
   return r.profile;
 }
 
-export function signOut() { set(SESSION, null); set(PROFILE, null); }
+export function signOut() { for (const k of [SESSION, PROFILE, 'accountId', 'premium']) set(k, null); }
 
-export async function loadProfile() { const r = await api('/me'); set(PROFILE, r.profile); return r.profile; }
+export async function loadProfile() { const r = await api('/me'); keep(r); return r.profile; }
 export async function saveProfile(changes) { const r = await api('/me', { method: 'PUT', body: changes }); set(PROFILE, r.profile); return r.profile; }
 export async function deleteAccount() { await api('/me', { method: 'DELETE' }); signOut(); }
 

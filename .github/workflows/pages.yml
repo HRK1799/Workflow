@@ -4,6 +4,9 @@
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the push server in QuranRecite-push is then deployed too).
 # Optional variables: VOICE_URL (AI voice proxy), PUSH_URL (overrides the push server's address),
 # WALLPAPER_TZ (the time zone whose date picks the Daily Ayah; default Asia/Karachi).
+# Optional, for Premium and donations (Lemon Squeezy checkout links, variables): LS_PREMIUM_MONTHLY_URL,
+# LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
+# LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
 name: Deploy Quran Recite web to Pages
 
 on:
@@ -40,6 +43,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          LEMONSQUEEZY_WEBHOOK_SECRET: ${{ secrets.LEMONSQUEEZY_WEBHOOK_SECRET }}
+          LEMONSQUEEZY_STORE_ID: ${{ vars.LEMONSQUEEZY_STORE_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "No Cloudflare secrets: reminders will show only while the app is open."
@@ -48,7 +53,10 @@ jobs:
           fi
           npm ci
           npm test
-          npx wrangler deploy | tee deploy.log
+          npx wrangler deploy ${LEMONSQUEEZY_STORE_ID:+--var LEMONSQUEEZY_STORE_ID:$LEMONSQUEEZY_STORE_ID} | tee deploy.log
+          if [ -n "$LEMONSQUEEZY_WEBHOOK_SECRET" ]; then
+            printf '%s' "$LEMONSQUEEZY_WEBHOOK_SECRET" | npx wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
+          fi
           echo "url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)" >> "$GITHUB_OUTPUT"
 
   build:
@@ -70,6 +78,10 @@ jobs:
           VITE_QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
           VITE_VOICE_URL: ${{ vars.VOICE_URL }}
           VITE_PUSH_URL: ${{ vars.PUSH_URL || needs.push-server.outputs.url }}
+          VITE_LS_PREMIUM_MONTHLY_URL: ${{ vars.LS_PREMIUM_MONTHLY_URL }}
+          VITE_LS_PREMIUM_YEARLY_URL: ${{ vars.LS_PREMIUM_YEARLY_URL }}
+          VITE_LS_DONATE_URL: ${{ vars.LS_DONATE_URL }}
+          VITE_LS_DONATE_MONTHLY_URL: ${{ vars.LS_DONATE_MONTHLY_URL }}
           PAGES_BASE: /Workflow/
       - name: Render today's Daily Ayah wallpaper
         env:
