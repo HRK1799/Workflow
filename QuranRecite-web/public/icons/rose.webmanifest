@@ -1,0 +1,27 @@
+{
+  "name": "Quran Recite",
+  "short_name": "Quran Recite",
+  "description": "Recite with feedback, prayer times, reminders, masjids and the Qibla. Private: no account, no ads.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#FFF9F4",
+  "theme_color": "#B4436C",
+  "icons": [
+    {
+      "src": "rose-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "rose-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "rose.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -22,8 +22,10 @@ import { initProfile } from './profileview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
+import { applyLook, initSupport } from './supportview.js';
 
 installIcons();
+applyLook(); // a supporter's theme and icon, before anything is drawn
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
@@ -300,10 +302,10 @@ let profile = null;
 
 // ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
 
-const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla', 'reminders'];
+const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla', 'reminders', 'support'];
 function showTab(name) {
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
-  $('progress').hidden = ['home', 'profile', 'reminders'].includes(name);
+  $('progress').hidden = ['home', 'profile', 'reminders', 'support'].includes(name);
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
@@ -500,13 +502,17 @@ const reminders = initReminders({
   reciteAyah: (surah, ayah) => { goTo(surah, ayah); return take(); },
 });
 onLocation(() => reminders.sync());
+let support = null;
 profile = initProfile({
   onChange: () => {
     // Synced data or a new profile: refresh everything that reads it.
     if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
+    support?.render();
   },
 });
+support = initSupport({ onChange: () => profile.render() });
+if (support.fromCheckout) showTab('support');
 showProgress();
 for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () => reminders.sync());
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));

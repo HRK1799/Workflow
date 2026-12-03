@@ -43,6 +43,7 @@
       <p class="drawer-label">More</p>
       <button data-go="today" data-to="wallpaperCard"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Daily Ayah wallpaper</span></button>
       <button data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></button>
+      <button data-go="support" class="drawer-support"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span>Support &amp; Premium</span><em id="drawerPremium" class="drawer-badge"></em></button>
       <button id="drawerShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share the app</span></button>
     </nav>
   </aside>
@@ -127,6 +128,13 @@
           Quran Recite then opens full screen from its own icon, and reminders can reach you when it is closed.</p>
       </section>
 
+      <section class="card support-teaser">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span>Free for everyone, kept free by you</h2>
+        <p>Everything in Quran Recite is free, with no ads. If it helps you, you can keep it running and growing: give
+          once or monthly, or become a <b>Premium supporter</b> for a supporter badge, extra themes and app icons.</p>
+        <div class="row"><button class="peach" data-go="support" data-to="donateCard"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg><span>Donate</span></button><button data-go="support" data-to="premiumCard"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium from $2.99</span></button></div>
+      </section>
+
       <section class="cta">
         <h2>Begin with Bismillah</h2>
         <p>Your first recitation takes less than a minute.</p>
@@ -153,7 +161,7 @@
         <div class="profile-head">
           <span id="avatarBig" class="avatar big"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
           <div>
-            <h2 id="profileName"></h2>
+            <h2><span id="profileName"></span> <em id="supporterBadge" class="supporter-badge" hidden><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Supporter</em></h2>
             <label class="link-like"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Change photo<input id="photoInput" type="file" accept="image/*" hidden></label>
             <button id="removePhoto" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button>
           </div>
@@ -167,10 +175,66 @@
         <label class="check"><input type="checkbox" id="pLocation"> Save my prayer location to my profile <span class="note" id="pLocationNote"></span></label>
         <div class="row"><button id="saveProfile" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save profile</span></button><span id="profileMsg" class="note" aria-live="polite"></span></div>
         <div class="row"><button id="syncBtn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Sync now</span></button><span id="syncMsg" class="note"></span></div>
+        <div class="row"><button id="profilePremium" data-go="support"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium &amp; donations</span></button><span id="profilePremiumNote" class="note"></span></div>
         <div class="row"><button id="shareAppProfile"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Invite friends: share the app</span></button><span id="shareAppMsg2" class="note"></span></div>
         <div class="row"><button id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sign out</span></button><button id="deleteAccountBtn" class="danger"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete account</span></button></div>
         <p class="note">Recordings stay on this phone and are never synced. Deleting your account erases your profile and
           synced data from the server; this phone keeps its own copy.</p>
+      </section>
+    </div>
+
+    <div id="tab-support" class="tab" hidden>
+      <header class="page-head">
+        <h1>Support Quran Recite</h1>
+        <p class="note">Everything in the app is free and stays free, with no ads. Your support pays for the servers and
+          new features, and keeps it that way for everyone.</p>
+      </header>
+
+      <section class="card premium-card" id="premiumCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg></span>Premium supporter <em id="premiumState" class="supporter-badge" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Active</em></h2>
+        <ul class="perks">
+          <li><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>A <b>Supporter</b> badge on your profile</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg><span><b>4 extra themes</b>: Midnight &amp; Gold, Rose Garden, Desert Oasis, Dusk</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span><b>4 extra app icons</b> for your Home Screen</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span>Nothing else changes: every feature stays free for everyone</span></li>
+        </ul>
+        <p id="premiumSummary" class="premium-summary" aria-live="polite"></p>
+        <div id="premiumBuy">
+          <div class="plans">
+            <button id="buyMonthly" class="plan"><b>$2.99</b><small>a month</small></button>
+            <button id="buyYearly" class="plan best"><em class="badge">Save 30%</em><b>$24.99</b><small>a year</small></button>
+          </div>
+          <p id="premiumSoon" class="note" hidden>Premium is coming soon: payments are not set up on this site yet.</p>
+          <p id="premiumNeedsAccount" class="note" hidden>Premium belongs to your account, so it works on all your phones.
+            <button class="link-like" data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Create a free account or sign in</button> first.</p>
+        </div>
+        <div class="row" id="premiumManageRow" hidden><a id="premiumManage" class="button-like" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg><span>Manage or cancel subscription</span></a></div>
+        <div class="row"><button id="premiumRefresh" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Already paid? Check again</button></div>
+        <p class="note">Payments are handled by Lemon Squeezy (cards, PayPal, Apple Pay). Cancel any time; Premium
+          stays on to the end of the period you paid for.</p>
+      </section>
+
+      <section class="card" id="lookCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg></span>Themes &amp; app icon</h2>
+        <p id="lookNote" class="note"></p>
+        <h3>Theme</h3>
+        <div id="themeList" class="swatches" role="radiogroup" aria-label="Theme"></div>
+        <h3>App icon</h3>
+        <div id="iconList" class="swatches icons" role="radiogroup" aria-label="App icon"></div>
+        <p class="note">On iPhone the Home Screen icon is set when you add the app: choose an icon, then remove the app
+          from your Home Screen and add it again from Safari (Share → Add to Home Screen).</p>
+      </section>
+
+      <section class="card donate-card" id="donateCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg></span>Donate</h2>
+        <p>Help keep Quran Recite free, ad-free and growing. Choose any amount.</p>
+        <div class="row">
+          <button id="donateOnce" class="peach"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg><span>Give once</span></button>
+          <button id="donateMonthly"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span>Give monthly</span></button>
+        </div>
+        <p id="donateMsg" class="note" aria-live="polite"></p>
+        <p class="note">Donations go to the app's developer for its running costs. Quran Recite is not a registered
+          charity, so donations are not tax-deductible. Payments are handled by Lemon Squeezy.</p>
       </section>
     </div>
 

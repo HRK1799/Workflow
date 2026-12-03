@@ -25,3 +25,26 @@ On iPhone, notifications work for the app opened from the Home Screen (Safari �
 iOS 16.4 or later: then **Today → Reminders → Turn on notifications**.
 
 `npm test` checks the encryption (a simulated browser decrypts it) and the VAPID signature.
+
+## Premium and donations (Lemon Squeezy)
+
+Premium is a supporter subscription (badge, themes, app icons; nothing else is locked). The app opens Lemon
+Squeezy's checkout with the account's id (`checkout[custom][user_id]`); Lemon Squeezy then calls
+`POST /billing/webhook`, which checks the `X-Signature` (HMAC-SHA-256 of the body with the webhook's signing secret)
+and keeps on the account only the status, plan name, renewal/end dates and the "manage subscription" link. Card
+details and email addresses stay with Lemon Squeezy. Donations need nothing here.
+
+1. In Lemon Squeezy, create a store, then products:
+   - **Premium**: a subscription with two variants, *Monthly* $2.99 and *Yearly* $24.99.
+   - **Donation**: a one-time product with "pay what you want", and a **Monthly donation** subscription
+     (pay what you want, or a few fixed amounts).
+2. For each product, set the confirmation button link to return to the app:
+   `https://hrk1799.github.io/Workflow/?support=premium` for Premium, `…/?support=thanks` for donations.
+3. **Settings → Webhooks → +**: URL `https://quran-recite-push.<your-subdomain>.workers.dev/billing/webhook`,
+   a signing secret of your choice, events `subscription_created`, `subscription_updated`, `subscription_cancelled`,
+   `subscription_resumed`, `subscription_expired`, `subscription_paused`, `subscription_unpaused`.
+4. In GitHub, **Settings → Secrets and variables → Actions**:
+   - Secret `LEMONSQUEEZY_WEBHOOK_SECRET`: the signing secret.
+   - Variables `LS_PREMIUM_MONTHLY_URL`, `LS_PREMIUM_YEARLY_URL`, `LS_DONATE_URL`, `LS_DONATE_MONTHLY_URL`: each
+     variant's checkout link (Share → checkout URL), and `LEMONSQUEEZY_STORE_ID` (your store's number).
+5. Run the Pages workflow. Test with Lemon Squeezy's test mode first: test purchases show "(test purchase)" in the app.
