@@ -28,6 +28,7 @@ import { celebrate, streakMessage } from './celebrate.js';
 import { searchSurahs, pushRecent } from './picker.js';
 import { initSetup } from './setupview.js';
 import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } from './reading.js';
+import { scrollBehavior } from './motion.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
@@ -345,7 +346,7 @@ for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => s
 $('backBtn').onclick = () => showTab('more');
 function goTo_(tab, anchor) {
   showTab(tab);
-  if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
 }
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(b.dataset.go, b.dataset.to);
 $('moreShare').onclick = () => shareApp();
@@ -457,15 +458,19 @@ async function refreshAyah() {
   $('prevAyah').disabled = surah === 1 && ayah === 1;
   $('nextAyah').disabled = surah === 114 && ayah === SURAHS[113][1];
   const req = ++textRequest;
-  $('ayahArabic').textContent = '…';
+  const loading = (on) => { for (const id of ['ayahArabic', 'ayahTranslation']) { $(id).classList.toggle('skeleton', on); $(id).setAttribute('aria-busy', String(on)); } };
+  $('ayahArabic').textContent = '';
   $('ayahTranslation').textContent = '';
+  loading(true);
   try {
     const t = await ayahText(surah, ayah);
     if (req !== textRequest) return;
+    loading(false);
     $('ayahArabic').textContent = t.arabic;
     $('ayahTranslation').textContent = t.translation;
   } catch {
     if (req !== textRequest) return;
+    loading(false);
     $('ayahArabic').textContent = '';
     $('ayahTranslation').textContent = 'The ayah text could not be loaded (no connection?).';
   }
@@ -491,7 +496,7 @@ function renderBookmarks() {
   $('bookmarkList').replaceChildren(...list.map(({ surah, ayah }) => {
     const li = document.createElement('li');
     const go = Object.assign(document.createElement('button'), { className: 'go', textContent: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` });
-    go.onclick = () => { goTo(surah, ayah); $('compare').scrollIntoView({ behavior: 'smooth' }); };
+    go.onclick = () => { goTo(surah, ayah); $('compare').scrollIntoView({ behavior: scrollBehavior() }); };
     const del = Object.assign(document.createElement('button'), { className: 'icon-only' });
     setIcon(del, 'trash');
     del.setAttribute('aria-label', 'Remove bookmark');
@@ -527,7 +532,6 @@ function stopListening() {
 
 // Follow along: while "Listen from here" plays, the card shows the ayat as a reading view, the one being recited
 // highlighted and kept in view. Tapping an ayah plays from there.
-const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 function startFollow() {
   $('follow').replaceChildren();
   $('follow').hidden = false;
@@ -554,7 +558,7 @@ function followAyah(surah, ayah) {
     }).catch(() => { li.querySelector('.follow-ar').textContent = ''; li.querySelector('.follow-tr').textContent = 'The text could not be loaded.'; });
   }
   for (const x of list.children) x.classList.toggle('now', x === li);
-  li.scrollIntoView({ behavior: smooth(), block: 'center' });
+  li.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
   // The next ayah's text, ready before it is reached.
   if (ayah < SURAHS[surah - 1][1]) ayahText(surah, ayah + 1).catch(() => {});
 }

@@ -7,6 +7,7 @@ import { today as waterToday, logGlass, DEFAULT_GOAL_ML } from './water.js';
 import { SURAHS } from './quran.js';
 import { cachedProfile, signedIn } from './account.js';
 import { icon, setIcon } from './icons.js';
+import { scrollBehavior } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const time = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -87,7 +88,7 @@ export function initHome({ dayFor, practice, review, goal, open, recite, onWater
     }));
   }
 
-  $('dashPrayer').onclick = () => { if ($('dashPrayer').classList.contains('no-location')) onLocation(); else $('prayerCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('dashPrayer').onclick = () => { if ($('dashPrayer').classList.contains('no-location')) onLocation(); else $('prayerCard').scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); };
   setInterval(renderPrayer, 20000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
   render();
