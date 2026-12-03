@@ -36,7 +36,8 @@
           <p class="hero-sub">Recite the Quran and see what was heard, with feedback from Quran Lab's calibrated model.
             Prayer times, reminders, masjids and the Qibla, all in one calm place.</p>
           <div class="hero-actions">
-            <button class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
+            <button id="heroSetup" class="peach" data-setup hidden><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Get started</span></button>
+            <button id="heroStart" class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
             <button id="heroAccount" class="ghost" data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Create a free account</span></button>
             <button id="shareAppHero" class="link-light"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share the app</span></button>
           </div>
@@ -112,7 +113,8 @@
       <section class="cta">
         <h2>Begin with Bismillah</h2>
         <p>Your first recitation takes less than a minute.</p>
-        <button class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
+        <button id="heroSetup" class="peach" data-setup hidden><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Get started</span></button>
+            <button id="heroStart" class="peach" data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Start reciting</span></button>
       </section>
 
       <footer class="credits">Recitation model: Quran Lab (TajweedFormer). Text and translation: alquran.cloud (Saheeh
@@ -211,6 +213,11 @@
         <p class="dash-date"><span id="dashDate"></span><span id="dashHijri"></span></p>
         <h1 id="dashHello">Assalamu alaikum</h1>
       </section>
+
+      <div class="setup-card" id="setupCard" hidden>
+        <button class="setup-card-main" data-setup><span class="sc-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="sc-text"><b>Make it yours</b><small>3 quick steps: your goal, prayer times, reminders</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button id="setupCardDismiss" class="icon-only" aria-label="Hide this"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
 
       <button class="prayer-hero" id="dashPrayer" data-go="home" data-to="prayerCard">
         <span class="ph-label" id="dashPrayerLabel">Next prayer</span>
@@ -410,6 +417,7 @@
       <nav class="card more-list" aria-label="Account">
         <button class="more-row" data-go="profile"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="mr-text"><b>Profile</b><small>Name, photo, goals and sync</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="support"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="mr-text"><b>Support &amp; Premium</b><small>Donate or become a supporter</small></span><em id="morePremium" class="drawer-badge"></em><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-setup><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="mr-text"><b>Personalise</b><small>Your goal, prayer times and reminders</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" id="moreShare"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span class="mr-text"><b>Share the app</b><small>Send it to family and friends</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Quran Recite</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
@@ -599,6 +607,63 @@
         <div id="ayahGrid" class="ayah-grid"></div>
       </div>
       <div hidden><select id="surah" aria-label="Surah"></select><select id="ayah" aria-label="Ayah"></select></div>
+    </div>
+  </div>
+
+  <div id="setup" class="overlay setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupStep">
+    <div class="overlay-card">
+      <div class="setup-top">
+        <button id="setupBack" class="icon-only" aria-label="Back"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <div class="setup-progress"><span id="setupStep">Step 1 of 3</span><ol id="setupDots" class="setup-dots" aria-hidden="true"><li></li><li></li><li></li></ol></div>
+        <button id="setupSkip" class="link">Skip</button>
+      </div>
+
+      <section data-step="goal">
+        <h2 tabindex="-1">What would you like help with?</h2>
+        <p class="note">Choose any. Everything stays available; this only shapes your suggestions.</p>
+        <div id="setupFocus" class="focus-grid" role="group" aria-label="What you would like help with"></div>
+        <h3>A daily goal <span id="setupGoalLabel" class="note"></span></h3>
+        <div id="setupGoal" class="seg" role="radiogroup" aria-label="Daily goal"></div>
+        <p class="note">A take is one recitation checked in Recite. You can change it any time.</p>
+        <button class="primary wide" data-next><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><span>Continue</span></button>
+      </section>
+
+      <section data-step="location" hidden>
+        <span class="setup-art"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg></span>
+        <h2 tabindex="-1">Prayer times for where you are</h2>
+        <ul class="setup-why">
+          <li><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>The start and end of each salat, worked out on your phone</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg>The Qibla direction from where you are</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg>Masjids near you</li>
+        </ul>
+        <p class="note">Your location is kept on this phone, rounded to about 100 m. Your phone will ask you to allow it.</p>
+        <p id="setupLocMsg" class="setup-msg" aria-live="polite"></p>
+        <button id="setupLocate" class="primary wide"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Use my location</span></button>
+        <button id="setupLocLater" class="wide" data-next>Not now</button>
+      </section>
+
+      <section data-step="reminders" hidden>
+        <span class="setup-art"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>
+        <h2 tabindex="-1">Gentle reminders</h2>
+        <p class="note">Choose what you would like. Every reminder can be snoozed, and you can change them any time in Reminders.</p>
+        <div class="setup-switches">
+          <div class="switch-line"><span><b>Salat</b><small>At the start of each prayer</small></span><label class="switch"><input type="checkbox" id="setupSalat" aria-label="Salat reminders"><span></span></label></div>
+          <div class="switch-line"><span><b>Morning &amp; evening adhkar</b><small>After Fajr and after Asr</small></span><label class="switch"><input type="checkbox" id="setupAdhkar" aria-label="Adhkar reminders"><span></span></label></div>
+          <div class="switch-line"><span><b>Water</b><small>Every 2 hours, 8:00 to 22:00</small></span><label class="switch"><input type="checkbox" id="setupWater" aria-label="Water reminders"><span></span></label></div>
+        </div>
+        <p class="note">Next, your phone will ask to allow notifications, so reminders reach you when the app is closed.</p>
+        <p id="setupRemMsg" class="setup-msg" aria-live="polite"></p>
+        <button id="setupRemOn" class="primary wide"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on reminders</span></button>
+        <button id="setupRemLater" class="wide" data-next>Not now</button>
+      </section>
+
+      <section data-step="done" hidden>
+        <span class="setup-art done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h2 tabindex="-1">You're all set</h2>
+        <ul id="setupSummary" class="setup-why"></ul>
+        <p class="note">Change any of this later in More › Personalise.</p>
+        <button id="setupFinish" class="primary wide"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Go to Home</span></button>
+      </section>
     </div>
   </div>
 
