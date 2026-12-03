@@ -19,38 +19,14 @@
 </head>
 <body>
   <header class="topbar">
-    <button id="menuBtn" class="menu-btn icon-only" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button id="backBtn" class="menu-btn icon-only" aria-label="Back" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
     <button id="brand" class="brand" aria-label="Quran Recite home"><img class="brand-logo" src="/icon.svg" alt=""><span>Quran Recite</span></button>
     <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span></button>
   </header>
-  <div id="drawerScrim" class="drawer-scrim"></div>
-  <aside id="drawer" class="drawer" aria-label="Menu" aria-hidden="true">
-    <div class="drawer-head">
-      <img class="brand-logo" src="/icon.svg" alt=""><b>Quran Recite</b>
-      <button id="drawerClose" class="icon-only" aria-label="Close menu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-    <nav class="drawer-nav">
-      <button data-go="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
-      <button data-go="today"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Today</span></button>
-      <button data-go="recite"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
-      <button data-go="masjids"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg><span>Masjids</span></button>
-      <button data-go="qibla"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Qibla</span></button>
-      <p class="drawer-label">Reminders</p>
-      <button data-go="reminders" data-to="remindersCard"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Salat reminders</span></button>
-      <button data-go="reminders" data-to="waterCard"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><span>Water tracker</span><em id="drawerWater" class="drawer-badge"></em></button>
-      <button data-go="reminders" data-to="adhkarRem"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span>Adhkar alarm</span></button>
-      <button data-go="reminders" data-to="clockCard"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>iPhone Clock alarms</span></button>
-      <p class="drawer-label">More</p>
-      <button data-go="today" data-to="wallpaperCard"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Daily Ayah wallpaper</span></button>
-      <button data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></button>
-      <button data-go="support" class="drawer-support"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span>Support &amp; Premium</span><em id="drawerPremium" class="drawer-badge"></em></button>
-      <button id="drawerShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share the app</span></button>
-    </nav>
-  </aside>
   <main>
     <p id="progress" class="progress" aria-live="polite"></p>
 
-    <div id="tab-home" class="tab" hidden>
+    <div id="tab-welcome" class="tab" hidden>
       <section class="hero">
         <div class="hero-pattern" aria-hidden="true"></div>
         <div class="hero-inner">
@@ -80,12 +56,12 @@
         <h2 class="section-title">For your whole day with the Quran</h2>
         <div class="features">
           <button class="feature" data-go="recite"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><b>Recite with feedback</b><small>Letters, vowels and madd checked by Quran Lab's engine, with book references.</small></button>
-          <button class="feature" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b>Prayer times & reminders</b><small>Start and end of each salat, salat and water reminders at your level.</small></button>
+          <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b>Prayer times & reminders</b><small>Start and end of each salat, salat and water reminders at your level.</small></button>
           <button class="feature" data-go="recite"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span><b>Memorise & revise</b><small>Repeat ayat, bookmarks, and a revision plan from your own takes.</small></button>
           <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
           <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
-          <button class="feature" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
-          <button class="feature feature-wide" id="featureAdhkar" data-go="today"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Morning & Evening Adhkar <em class="badge">New</em></b><small>Listen to the adhkar of Hisn al-Muslim recited, follow the Arabic and meaning, and set an alarm for after Fajr and Asr.</small></button>
+          <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
+          <button class="feature feature-wide" id="featureAdhkar" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Morning & Evening Adhkar <em class="badge">New</em></b><small>Listen to the adhkar of Hisn al-Muslim recited, follow the Arabic and meaning, and set an alarm for after Fajr and Asr.</small></button>
         </div>
       </section>
 
@@ -238,7 +214,31 @@
       </section>
     </div>
 
-    <div id="tab-today" class="tab" hidden>
+    <div id="tab-home" class="tab" hidden>
+      <section class="dash-head">
+        <p class="dash-date"><span id="dashDate"></span><span id="dashHijri"></span></p>
+        <h1 id="dashHello">Assalamu alaikum</h1>
+      </section>
+
+      <button class="prayer-hero" id="dashPrayer" data-go="home" data-to="prayerCard">
+        <span class="ph-label" id="dashPrayerLabel">Next prayer</span>
+        <span class="ph-main"><b id="dashPrayerName">Prayer times</b><span id="dashPrayerTime"></span></span>
+        <span class="ph-count" id="dashPrayerCount"></span>
+        <span class="ph-now" id="dashPrayerNow"></span>
+        <span class="ph-pattern" aria-hidden="true"></span>
+      </button>
+
+      <button class="continue-card" id="dashContinue">
+        <span class="cc-icon"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span>
+        <span class="cc-text"><small id="dashContinueLabel">Continue reciting</small><b id="dashContinueRef"></b></span>
+        <span class="cc-go"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span>
+      </button>
+
+      <section class="card due-card">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Today</h2>
+        <ul id="dashDue" class="due-list"></ul>
+      </section>
+
       <section class="card" id="prayerCard">
         <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>Prayer times</h2><span id="prayerDate" class="note"></span></div>
         <p id="nextPrayer" class="next-prayer"></p>
@@ -317,36 +317,30 @@
     </div>
 
     <div id="tab-recite" class="tab">
-    <section id="compare" class="card">
-      <div class="ayah-head">
-        <h2 class="card-title"><span class="step-n">1</span>Choose the ayah</h2>
+    <section id="compare" class="card ayah-card">
+      <div class="ayah-top">
+        <button id="ayahPicker" class="ayah-picker" aria-haspopup="dialog" aria-controls="ayahSheet"><span class="ap-text"><b id="ayahRef"></b><small>Tap to change</small></span><svg class="i ap-chev" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button id="bookmark" class="icon" aria-pressed="false" aria-label="Bookmark this ayah"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
-      </div>
-      <div class="grid">
-        <label for="surah">Surah</label><select id="surah"></select>
-        <label for="ayah">Ayah</label><select id="ayah"></select>
-        <label for="reciter">Reciter</label><select id="reciter"></select>
-      </div>
-      <div class="ayah-nav">
-        <button id="prevAyah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span>Previous</span></button>
-        <span id="ayahRef" class="note"></span>
-        <button id="nextAyah"><span>Next</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button id="reciteSettingsBtn" class="icon" aria-label="Recitation settings" aria-haspopup="dialog" aria-controls="reciteSettings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button>
       </div>
       <p id="ayahArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
       <p id="ayahTranslation" class="ayah-translation"></p>
       <p id="ayahClear" class="log-ok" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> You have recited this ayah with no differences found</p>
-      <div class="row">
-        <button id="playReciter"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear it recited</span></button>
+      <div class="ayah-nav">
+        <button id="prevAyah" class="icon-only" aria-label="Previous ayah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button id="playReciter"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear it</span></button>
         <button id="listen"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span>Listen from here</span></button>
-        <label class="check">Repeat
-          <select id="repeat"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="7">7×</option><option value="10">10×</option></select>
-        </label>
+        <button id="nextAyah" class="icon-only" aria-label="Next ayah"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
-      <label class="check"><input type="checkbox" id="checkTake" checked> Check my recitation</label>
-      <label class="check"><input type="checkbox" id="checkQalqalah"> Also check qalqalah (experimental, not validated yet)</label>
-      <p class="note">Listen plays each ayah (repeated, for memorising) to the end of the surah. Text and translation
-        (Saheeh International) from alquran.cloud; recordings from everyayah.com.</p>
     </section>
+
+    <!-- What the model heard, written as Arabic letters: the settled part as it is, the tail that can still change in grey. -->
+    <section id="heard" aria-live="polite">
+      <p class="heard-label">What was heard</p>
+      <p id="arabic" dir="rtl" lang="ar"><span id="settled"></span><span id="tentative"></span></p>
+      <p id="tokens" dir="ltr"></p>
+    </section>
+    <p class="note heard-note">Written from the sounds the model heard, so the spelling follows pronunciation, not the mushaf.</p>
 
     <details id="bookmarksBox" class="card">
       <summary><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Bookmarks (<span id="bookmarkCount">0</span>)</summary>
@@ -354,18 +348,13 @@
       <ul id="bookmarkList"></ul>
     </details>
 
-    <h2 class="step"><span class="step-n">2</span>Recite</h2>
-    <!-- What the model heard, written as Arabic letters: the settled part as it is, the tail that can still change in grey. -->
-    <section id="heard" aria-live="polite">
-      <p id="arabic" dir="rtl" lang="ar"><span id="settled"></span><span id="tentative"></span></p>
-      <p id="tokens" dir="ltr"></p>
-    </section>
-    <p class="note">Written from the sounds the model heard, so the spelling follows pronunciation, not the mushaf.</p>
-    <p id="status">Getting the model ready…</p>
-    <div class="buttons">
-      <button id="recite" class="primary big" disabled><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
-      <button id="stop" hidden><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
-      <button id="sample" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play a sample clip</span></button>
+    <div class="recite-dock">
+      <p id="status">Getting the model ready…</p>
+      <div class="buttons">
+        <button id="recite" class="mic-btn loading" disabled><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
+        <button id="stop" class="mic-btn stop" hidden><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+        <button id="sample" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play a sample clip</span></button>
+      </div>
     </div>
 
     <section id="log" class="card" hidden aria-live="polite">
@@ -383,9 +372,9 @@
     </section>
 
     <section id="studio" class="card">
-      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg></span>Recordings</h2>
+      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg></span>Your recordings</h2>
       <div class="row">
-        <button id="record" class="record"><svg class="i" aria-hidden="true"><use href="#i-record"/></svg><span>Record</span></button>
+        <button id="record" class="record"><svg class="i" aria-hidden="true"><use href="#i-record"/></svg><span>Record only (no check)</span></button>
         <span id="studioStatus" class="note" aria-live="polite"></span>
       </div>
       <p class="note">Every Recite take is saved here too. Recordings stay on this phone until you delete them.</p>
@@ -419,11 +408,26 @@
 
     </div>
 
+    <div id="tab-more" class="tab" hidden>
+      <header class="page-head"><h1>More</h1></header>
+      <nav class="card more-list" aria-label="More">
+        <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="home" data-to="wallpaperCard"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="mr-text"><b>Daily Ayah wallpaper</b><small>For your lock screen</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </nav>
+      <nav class="card more-list" aria-label="Account">
+        <button class="more-row" data-go="profile"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="mr-text"><b>Profile</b><small>Name, photo, goals and sync</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="support"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><span class="mr-text"><b>Support &amp; Premium</b><small>Donate or become a supporter</small></span><em id="morePremium" class="drawer-badge"></em><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" id="moreShare"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span class="mr-text"><b>Share the app</b><small>Send it to family and friends</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Quran Recite</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </nav>
+    </div>
+
     <div id="tab-reminders" class="tab" hidden>
       <header class="page-head">
         <p class="kicker">Reminders</p>
         <h1>Salat, water & adhkar</h1>
-        <p class="note">Everything that reminds you, in one place. Open it any time from the menu <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>.</p>
+        <p class="note">Everything that reminds you, in one place.</p>
       </header>
 
       <section class="card water-card" id="waterCard">
@@ -575,6 +579,38 @@
       </section>
     </div>
   </main>
+  <div id="ayahSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ayahSheetTitle">
+    <div class="overlay-card picker-card">
+      <div class="sheet-top"><h2 id="ayahSheetTitle">Choose an ayah</h2><button id="ayahSheetClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="recentAyat" class="chips"></div>
+      <div id="pickSurahStep">
+        <input id="surahSearch" type="search" placeholder="Search a surah: name or number" autocomplete="off" aria-label="Search a surah">
+        <ul id="surahList" class="surah-list"></ul>
+      </div>
+      <div id="pickAyahStep" hidden>
+        <button id="pickBack" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>All surahs</button>
+        <h3 id="pickSurahName"></h3>
+        <div id="ayahGrid" class="ayah-grid"></div>
+      </div>
+      <div hidden><select id="surah" aria-label="Surah"></select><select id="ayah" aria-label="Ayah"></select></div>
+    </div>
+  </div>
+
+  <div id="reciteSettings" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="reciteSettingsTitle">
+    <div class="overlay-card">
+      <div class="sheet-top"><h2 id="reciteSettingsTitle">Recitation settings</h2><button id="reciteSettingsClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div class="grid">
+        <label for="reciter">Reciter</label><select id="reciter"></select>
+        <label for="repeat">Repeat each ayah</label><select id="repeat"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="7">7×</option><option value="10">10×</option></select>
+      </div>
+      <label class="check"><input type="checkbox" id="checkTake" checked> Check my recitation</label>
+      <label class="check"><input type="checkbox" id="checkQalqalah"> Also check qalqalah (experimental, not validated yet)</label>
+      <p class="note">“Listen from here” plays each ayah, repeated for memorising, to the end of the surah. Text and
+        translation (Saheeh International) from alquran.cloud; recordings from everyayah.com.</p>
+      <div class="row"><button id="reciteSettingsDone" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Done</span></button></div>
+    </div>
+  </div>
+
   <div id="adhkarSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="adhkarSession">
     <div class="overlay-card adhkar-card">
       <div class="adhkar-top">
@@ -625,10 +661,9 @@
   </div>
   <nav class="tabbar" aria-label="Sections">
     <button data-tab="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
-    <button data-tab="today"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Today</span></button>
-    <button data-tab="recite" class="tab-main"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Recite</span></button>
-    <button data-tab="masjids"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg><span>Masjids</span></button>
-    <button data-tab="qibla"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Qibla</span></button>
+    <button data-tab="recite"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Quran</span></button>
+    <button data-tab="reminders"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Reminders</span></button>
+    <button data-tab="more"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>More</span></button>
   </nav>
   <script type="module" src="/src/main.js"></script>
 </body>

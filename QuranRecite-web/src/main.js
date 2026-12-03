@@ -23,6 +23,8 @@ import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
 import { applyLook, initSupport } from './supportview.js';
+import { initHome } from './homeview.js';
+import { searchSurahs, pushRecent } from './picker.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
@@ -302,35 +304,32 @@ let profile = null;
 
 // ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
 
-const TABS = ['home', 'profile', 'today', 'recite', 'masjids', 'qibla', 'reminders', 'support'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+// Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
+const UNDER_MORE = ['masjids', 'qibla', 'profile', 'support', 'welcome'];
+let home = null;
 function showTab(name) {
+  if (name === 'today') name = 'home'; // the old Today tab is now part of Home
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
-  $('progress').hidden = ['home', 'profile', 'reminders', 'support'].includes(name);
+  $('progress').hidden = name !== 'recite';
+  const lit = UNDER_MORE.includes(name) ? 'more' : name;
   for (const b of document.querySelectorAll('.tabbar button')) {
-    if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (b.dataset.tab === lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
+  $('backBtn').hidden = !UNDER_MORE.includes(name);
+  document.body.dataset.tab = name;
   store.set('tab', name);
+  if (name === 'home') home?.render();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
-// The side menu: every section, and the reminders, which live on their own page.
-function setDrawer(open) {
-  document.body.classList.toggle('drawer-open', open);
-  $('drawer').setAttribute('aria-hidden', String(!open));
-  $('menuBtn').setAttribute('aria-expanded', String(open));
-  if (open) $('drawerClose').focus();
-}
-$('menuBtn').onclick = () => setDrawer(true);
-$('drawerClose').onclick = () => setDrawer(false);
-$('drawerScrim').onclick = () => setDrawer(false);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+$('backBtn').onclick = () => showTab('more');
 function goTo_(tab, anchor) {
   showTab(tab);
-  setDrawer(false);
   if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(b.dataset.go, b.dataset.to);
-$('drawerShare').onclick = async () => { setDrawer(false); await shareApp(); };
+$('moreShare').onclick = () => shareApp();
 $('brand').onclick = () => showTab('home');
 $('profileBtn').onclick = () => showTab('profile');
 
@@ -342,6 +341,68 @@ function goTo(surah, ayah) {
   store.set('surah', surah); store.set('ayah', ayah);
   refreshAyah();
 }
+
+// ---- The ayah picker and the recitation settings (bottom sheets) ----------------------------------------------------
+
+const recentAyat = () => { try { return JSON.parse(localStorage.getItem('recentAyat')) ?? []; } catch { return []; } };
+function remember(surah, ayah) { try { localStorage.setItem('recentAyat', JSON.stringify(pushRecent(recentAyat(), { surah, ayah }))); } catch { /* ok */ } }
+function openSheet(id, focus) { $(id).hidden = false; document.body.classList.add('sheet-open'); focus?.focus({ preventScroll: true }); }
+function closeSheet(id) { $(id).hidden = true; document.body.classList.remove('sheet-open'); }
+function listSurahs() {
+  const { surah } = chosen();
+  $('surahList').replaceChildren(...searchSurahs($('surahSearch').value).map((x) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = `surah-row${x.n === surah ? ' current' : ''}`;
+    b.innerHTML = '<span class="sr-n"></span><span class="sr-name"></span><small></small>';
+    b.querySelector('.sr-n').textContent = x.n;
+    b.querySelector('.sr-name').textContent = x.name;
+    b.querySelector('small').textContent = `${x.ayat} ayat`;
+    b.onclick = () => pickSurah(x.n);
+    li.append(b);
+    return li;
+  }));
+}
+function pickSurah(n) {
+  const [name, count] = SURAHS[n - 1];
+  if (count === 1) { choose(n, 1); return; }
+  $('pickSurahStep').hidden = true;
+  $('pickAyahStep').hidden = false;
+  $('pickSurahName').textContent = `${n}. ${name}: choose the ayah`;
+  const { surah, ayah } = chosen();
+  $('ayahGrid').replaceChildren(...Array.from({ length: count }, (_, i) => {
+    const b = Object.assign(document.createElement('button'), { textContent: i + 1, className: n === surah && i + 1 === ayah ? 'current' : '' });
+    b.onclick = () => choose(n, i + 1);
+    return b;
+  }));
+  $('ayahSheet').querySelector('.overlay-card').scrollTop = 0;
+}
+function choose(surah, ayah) { goTo(surah, ayah); remember(surah, ayah); closeSheet('ayahSheet'); }
+function openPicker() {
+  $('surahSearch').value = '';
+  $('pickSurahStep').hidden = false;
+  $('pickAyahStep').hidden = true;
+  const recent = recentAyat();
+  $('recentAyat').replaceChildren(...(recent.length ? [Object.assign(document.createElement('span'), { className: 'chips-label', textContent: 'Recent' })] : []),
+    ...recent.map(({ surah, ayah }) => {
+      const b = Object.assign(document.createElement('button'), { className: 'chip', textContent: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` });
+      b.onclick = () => choose(surah, ayah);
+      return b;
+    }));
+  listSurahs();
+  openSheet('ayahSheet');
+  $('ayahSheet').querySelector('.surah-row.current')?.scrollIntoView({ block: 'center' });
+}
+$('ayahPicker').onclick = openPicker;
+$('surahSearch').oninput = listSurahs;
+$('surahSearch').onkeydown = (e) => { if (e.key === 'Enter') { const first = searchSurahs($('surahSearch').value)[0]; if (first) pickSurah(first.n); } };
+$('pickBack').onclick = () => { $('pickSurahStep').hidden = false; $('pickAyahStep').hidden = true; };
+$('ayahSheetClose').onclick = () => closeSheet('ayahSheet');
+$('ayahSheet').onclick = (e) => { if (e.target === $('ayahSheet')) closeSheet('ayahSheet'); };
+$('reciteSettingsBtn').onclick = () => openSheet('reciteSettings');
+for (const id of ['reciteSettingsClose', 'reciteSettingsDone']) $(id).onclick = () => closeSheet('reciteSettings');
+$('reciteSettings').onclick = (e) => { if (e.target === $('reciteSettings')) closeSheet('reciteSettings'); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet('ayahSheet'); closeSheet('reciteSettings'); } });
 
 function step(delta) {
   let { surah, ayah } = chosen();
@@ -379,11 +440,12 @@ async function refreshAyah() {
 
 function showProgress() {
   const { streak, today, clear } = practice.summary();
+  // Only what there is to celebrate: no row of zeros on the first day.
   const chips = [
-    ['flame', `${streak}-day streak`],
-    ['mic', `${today} take${today === 1 ? '' : 's'} today`],
-    ['check', `${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`],
-  ];
+    streak > 0 && ['flame', `${streak}-day streak`],
+    today > 0 && ['mic', `${today} take${today === 1 ? '' : 's'} today`],
+    clear > 0 && ['check', `${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`],
+  ].filter(Boolean);
   const goal = profile?.goal() ?? 0;
   if (goal) chips.unshift(['target', `${Math.min(today, goal)}/${goal} today${today >= goal ? ' ✓' : ''}`]);
   $('progress').replaceChildren(...chips.map(([name, text]) => { const s = document.createElement('span'); setIcon(s, name, text); return s; }));
@@ -478,7 +540,8 @@ refreshAyah();
 // First visit: the landing page; afterwards, the last tab used.
 const firstVisit = store.get('seenLanding', '0') !== '1';
 store.set('seenLanding', '1');
-showTab(firstVisit ? 'home' : (TABS.includes(store.get('tab', 'home')) ? store.get('tab', 'home') : 'home'));
+const lastTab = store.get('tab', 'home') === 'today' ? 'home' : store.get('tab', 'home');
+showTab(firstVisit ? 'welcome' : (TABS.includes(lastTab) && lastTab !== 'welcome' ? lastTab : 'home'));
 today = initToday({
   openAyah: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   play: (button, surah, ayah, reciter) => playOn(button, (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done)),
@@ -494,7 +557,7 @@ const adhkar = initAdhkar({
   beforePlay: () => stopAll(),
   onAlarmSettings: () => goTo_('reminders', 'adhkarRem'),
 });
-$('featureAdhkar').onclick = () => { showTab('today'); adhkar.open(); };
+$('featureAdhkar').onclick = () => { showTab('home'); adhkar.open(); };
 const reminders = initReminders({
   dayFor: (d) => today.dayFor(d),
   onAdhkar: (set) => adhkar.open(set),
@@ -508,10 +571,26 @@ profile = initProfile({
     // Synced data or a new profile: refresh everything that reads it.
     if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
-    support?.render();
+    support?.render(); home?.render();
   },
 });
 support = initSupport({ onChange: () => profile.render() });
+home = initHome({
+  dayFor: (d) => today.dayFor(d),
+  practice,
+  review: revisions,
+  goal: () => profile?.goal() ?? 0,
+  recite: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
+  open: (id, set) => {
+    if (id === 'adhkar') adhkar.open(set);
+    else if (id === 'review') goTo_('home', 'reviewCard');
+    else if (id === 'goal') showTab('recite');
+    else if (id === 'water') goTo_('reminders', 'waterCard');
+  },
+  onWater: () => reminders.renderWater?.(),
+  onLocation: () => { goTo_('home', 'prayerCard'); $('useLocation').click(); },
+});
+onLocation(() => home.render());
 if (support.fromCheckout) showTab('support');
 showProgress();
 for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () => reminders.sync());
@@ -523,6 +602,7 @@ try {
   await client.prefetch(); // download the model at first visit, before the first tap
   model = await client.model();
   $('recite').disabled = false;
+  $('recite').classList.remove('loading');
   status('Tap Recite and recite the ayah you chose.');
   model.reference?.fetch().catch(() => {}); // the ayah table, ahead of the first check
   if (import.meta.env.DEV) {
@@ -538,6 +618,7 @@ try {
     }
   }
 } catch (e) {
+  $('recite').classList.remove('loading');
   status(describe(e));
   document.body.dataset.error = describe(e);
   console.log(`QuranLabError: ${describe(e)}`);

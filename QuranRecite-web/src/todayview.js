@@ -29,6 +29,8 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
     const loc = savedLocation();
     const now = new Date();
     $('prayerDate').textContent = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    // With a location, the Home card above shows the next prayer; the table here gives the whole day.
+    $('nextPrayer').hidden = Boolean(loc);
     if (!loc) {
       $('prayerTable').hidden = true;
       $('nextPrayer').textContent = 'Tap “Use my location” to see today’s prayer times.';
@@ -60,7 +62,7 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
     const label = button.innerHTML;
     button.disabled = true;
     setIcon(button, 'pin', 'Finding you…');
-    try { await requestLocation(); } catch (e) { $('nextPrayer').textContent = e.message; }
+    try { await requestLocation(); } catch (e) { $('nextPrayer').hidden = false; $('nextPrayer').textContent = e.message; }
     button.disabled = false;
     button.innerHTML = label;
   }
@@ -68,6 +70,7 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
   $('saveManual').onclick = () => {
     const lat = Number($('manualLat').value), lng = Number($('manualLng').value);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || $('manualLat').value === '') {
+      $('nextPrayer').hidden = false;
       $('nextPrayer').textContent = 'Enter a latitude (−90 to 90) and a longitude (−180 to 180).';
       return;
     }
