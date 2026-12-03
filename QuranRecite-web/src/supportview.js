@@ -40,7 +40,7 @@ export function initSupport({ onChange } = {}) {
 
     // The badge: top bar, menu, profile.
     $('profileBtn').classList.toggle('supporter', on);
-    $('drawerPremium').textContent = on ? 'Supporter' : '';
+    $('morePremium').textContent = on ? 'Supporter' : '';
     $('supporterBadge').hidden = !on;
     $('profilePremiumNote').textContent = on ? 'Thank you for supporting Quran Recite.' : '';
 

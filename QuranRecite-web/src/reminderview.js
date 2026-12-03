@@ -107,8 +107,6 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
       src: e.photo, alt: `Water at ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` })));
     $('waterPlan').textContent = `These times give ${plan.count} reminders a day ≈ ${ml(plan.ml)} (${GLASS_ML} ml each)` +
       (plan.short ? `, ${ml(plan.short)} short of your ${ml(goal)} target: remind more often or for longer.` : `, enough for your ${ml(goal)} target.`);
-    const badge = document.getElementById('drawerWater');
-    if (badge) badge.textContent = `${(t.ml / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} / ${(goal / 1000).toLocaleString()} L`;
   }
   $('waterAdd').onclick = () => { logGlass({ via: 'manual' }); renderWater(); };
   $('waterUndo').onclick = () => { undoGlass(); renderWater(); };
@@ -374,7 +372,7 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   registerWorker();
   renderPushState();
   sync();
-  return { sync, open };
+  return { sync, open, renderWater };
 }
 
 export const isIPhone = isIOS;
