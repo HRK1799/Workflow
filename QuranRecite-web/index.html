@@ -100,14 +100,12 @@
 
       <section class="card install-card">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></span>Install it like an app</h2>
-        <p>On iPhone, open this page in <b>Safari</b>, tap <b>Share</b> <svg class="i" aria-hidden="true"><use href="#i-share"/></svg> and choose <b>Add to Home Screen</b>.
-          Quran Recite then opens full screen from its own icon, and reminders can reach you when it is closed.</p>
+        <p>In Safari, tap <b>Share</b> <svg class="i" aria-hidden="true"><use href="#i-share"/></svg> then <b>Add to Home Screen</b>. It opens full screen, and reminders reach you when it is closed.</p>
       </section>
 
       <section class="card support-teaser">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span>Free for everyone, kept free by you</h2>
-        <p>Everything in Quran Recite is free, with no ads. If it helps you, you can keep it running and growing: give
-          once or monthly, or become a <b>Premium supporter</b> for a supporter badge, extra themes and app icons.</p>
+        <p>Everything is free, with no ads. If it helps you, give once or monthly, or become a <b>Premium supporter</b>.</p>
         <div class="row"><button class="peach" data-go="support" data-to="donateCard"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg><span>Donate</span></button><button data-go="support" data-to="premiumCard"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium from $2.99</span></button></div>
       </section>
 
@@ -124,8 +122,7 @@
     <div id="tab-profile" class="tab" hidden>
       <section class="card" id="signedOut">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>Your profile</h2>
-        <p>An account is optional. It keeps your name, photo and goals, and syncs your bookmarks, progress and revision
-          plan to your other phones. You sign in with a <b>passkey</b>: Face ID or Touch ID, no password.</p>
+        <p>Optional. Keeps your name, photo and goals, and syncs your progress to your other phones. Sign in with a <b>passkey</b> (Face ID or Touch ID), no password.</p>
         <p id="accountNote" class="note"></p>
         <label for="newName" class="block-label">Your name</label>
         <input id="newName" maxlength="60" autocomplete="name" placeholder="e.g. Haroon">
@@ -154,16 +151,14 @@
         <div class="row"><button id="profilePremium" data-go="support"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium &amp; donations</span></button><span id="profilePremiumNote" class="note"></span></div>
         <div class="row"><button id="shareAppProfile"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Invite friends: share the app</span></button><span id="shareAppMsg2" class="note"></span></div>
         <div class="row"><button id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sign out</span></button><button id="deleteAccountBtn" class="danger"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete account</span></button></div>
-        <p class="note">Recordings stay on this phone and are never synced. Deleting your account erases your profile and
-          synced data from the server; this phone keeps its own copy.</p>
+        <p class="note">Recordings never leave this phone. Deleting your account erases your synced data from the server.</p>
       </section>
     </div>
 
     <div id="tab-support" class="tab" hidden>
       <header class="page-head">
         <h1>Support Quran Recite</h1>
-        <p class="note">Everything in the app is free and stays free, with no ads. Your support pays for the servers and
-          new features, and keeps it that way for everyone.</p>
+        <p class="note">Everything stays free, with no ads. Your support keeps it that way.</p>
       </header>
 
       <section class="card premium-card" id="premiumCard">
@@ -186,8 +181,7 @@
         </div>
         <div class="row" id="premiumManageRow" hidden><a id="premiumManage" class="button-like" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg><span>Manage or cancel subscription</span></a></div>
         <div class="row"><button id="premiumRefresh" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Already paid? Check again</button></div>
-        <p class="note">Payments are handled by Lemon Squeezy (cards, PayPal, Apple Pay). Cancel any time; Premium
-          stays on to the end of the period you paid for.</p>
+        <p class="note">Paid through Lemon Squeezy (cards, PayPal, Apple Pay). Cancel any time; Premium lasts to the end of the paid period.</p>
       </section>
 
       <section class="card" id="lookCard">
@@ -197,8 +191,7 @@
         <div id="themeList" class="swatches" role="radiogroup" aria-label="Theme"></div>
         <h3>App icon</h3>
         <div id="iconList" class="swatches icons" role="radiogroup" aria-label="App icon"></div>
-        <p class="note">On iPhone the Home Screen icon is set when you add the app: choose an icon, then remove the app
-          from your Home Screen and add it again from Safari (Share → Add to Home Screen).</p>
+        <p class="note">On iPhone, choose an icon, then remove the app and add it to your Home Screen again.</p>
       </section>
 
       <section class="card donate-card" id="donateCard">
@@ -209,8 +202,7 @@
           <button id="donateMonthly"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span>Give monthly</span></button>
         </div>
         <p id="donateMsg" class="note" aria-live="polite"></p>
-        <p class="note">Donations go to the app's developer for its running costs. Quran Recite is not a registered
-          charity, so donations are not tax-deductible. Payments are handled by Lemon Squeezy.</p>
+        <p class="note">Donations cover the app's running costs. Quran Recite is not a registered charity, so they are not tax-deductible. Paid through Lemon Squeezy.</p>
       </section>
     </div>
 
@@ -236,6 +228,7 @@
 
       <section class="card due-card">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Today</h2>
+        <p id="dashAllDone" class="all-done" hidden><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>All done for now. MashaAllah, keep it up!</p>
         <ul id="dashDue" class="due-list"></ul>
       </section>
 
@@ -262,8 +255,7 @@
           </div>
           <div class="row"><button id="saveManual">Use these coordinates</button></div>
         </details>
-        <p class="note">Computed on this phone from your location, which never leaves it: no account, no server, no ads.
-          Times can differ by a minute or two from your mosque's timetable; follow your local mosque.</p>
+        <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>How these times are worked out</summary><p>Computed on this phone from your location, which never leaves it: no account, no server, no ads. Times can differ by a minute or two from your mosque's timetable; follow your local mosque.</p></details>
       </section>
 
       <section class="card" id="adhkarCard">
@@ -311,8 +303,7 @@
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span>Review today</h2>
         <p id="reviewNote" class="note"></p>
         <ul id="reviewList" class="link-list"></ul>
-        <p class="note">Every ayah you recite with a check gets a revision date: no differences found and the gap
-          doubles (1, 2, 4 … days); differences found and it comes back tomorrow.</p>
+        <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>How revision works</summary><p>Every ayah you recite with a check gets a revision date: no differences found and the gap doubles (1, 2, 4 … days); differences found and it comes back tomorrow.</p></details>
       </section>
     </div>
 
@@ -340,7 +331,7 @@
       <p id="arabic" dir="rtl" lang="ar"><span id="settled"></span><span id="tentative"></span></p>
       <p id="tokens" dir="ltr"></p>
     </section>
-    <p class="note heard-note">Written from the sounds the model heard, so the spelling follows pronunciation, not the mushaf.</p>
+    <p class="note heard-note">Spelled as it was heard, not as in the mushaf.</p>
 
     <details id="bookmarksBox" class="card">
       <summary><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Bookmarks (<span id="bookmarkCount">0</span>)</summary>
@@ -366,9 +357,8 @@
         <button id="logHear" class="primary"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear the correct recitation</span></button>
         <button id="logMine"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>My take</span></button>
       </div>
-      <p class="note">What the model heard against what the ayah has, from Quran Lab's calibrated checks (strict). Shadda
-        is not checked: this model's check for it is switched off. Book references are from Quran Lab's tajweed dataset.
-        Automatic feedback can be wrong; it does not replace a qualified teacher.</p>
+      <p class="note">Automatic feedback can be wrong; it does not replace a qualified teacher.</p>
+      <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>About these checks</summary><p>What the model heard against what the ayah has, from Quran Lab's calibrated checks (strict). Shadda is not checked: this model's check for it is switched off. Book references are from Quran Lab's tajweed dataset.</p></details>
     </section>
 
     <section id="studio" class="card">
@@ -377,7 +367,7 @@
         <button id="record" class="record"><svg class="i" aria-hidden="true"><use href="#i-record"/></svg><span>Record only (no check)</span></button>
         <span id="studioStatus" class="note" aria-live="polite"></span>
       </div>
-      <p class="note">Every Recite take is saved here too. Recordings stay on this phone until you delete them.</p>
+      <p class="note">Every Recite take is saved here too, on this phone only.</p>
       <p id="noRecordings" class="note">No recordings yet.</p>
       <ul id="recordings"></ul>
 
@@ -425,9 +415,7 @@
 
     <div id="tab-reminders" class="tab" hidden>
       <header class="page-head">
-        <p class="kicker">Reminders</p>
-        <h1>Salat, water & adhkar</h1>
-        <p class="note">Everything that reminds you, in one place.</p>
+        <h1>Reminders</h1>
       </header>
 
       <section class="card water-card" id="waterCard">
@@ -436,77 +424,27 @@
           <div class="water-ring" id="waterRing"><div><b id="waterMl">0</b><span>ml</span></div></div>
           <div class="water-facts">
             <p><b id="waterGlasses">0</b> of <b id="waterGlassesGoal">10</b> glasses</p>
-            <p class="note">Daily target <b id="waterGoalText">2,000 ml</b></p>
-            <p class="note">Each reminder ≈ <b>200 ml</b>, an average glass</p>
+            <p class="note">Target <b id="waterGoalText">2,000 ml</b> · a glass ≈ <b>200 ml</b></p>
           </div>
         </div>
         <div class="row">
-          <button id="waterAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>I drank a glass (200 ml)</span></button>
+          <button id="waterAdd" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>I drank a glass</span></button>
           <button id="waterUndo"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span>Undo</span></button>
         </div>
         <div id="waterPhotos" class="water-photos"></div>
-        <p class="note">Most adults are advised about 2 litres (8–10 glasses) a day from drinks; you may need more in heat or
-          when active. If a doctor has limited your fluids (for example for a heart or kidney condition), follow their limit.</p>
+        <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>How much water?</summary><p>Most adults are advised about 2 litres (8–10 glasses) a day from drinks; you may need more in heat or when active. If a doctor has limited your fluids (for example for a heart or kidney condition), follow their limit.</p></details>
       </section>
 
       <section class="card" id="remindersCard">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>Reminder settings</h2>
-        <p id="pushState" class="note"></p>
-        <div class="row"><button id="enablePush" class="primary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on notifications</span></button></div>
-        <fieldset class="rem">
-          <legend><label class="check"><input type="checkbox" id="salatOn"> Salat reminders</label></legend>
-          <div class="levels" data-kind="salat"></div>
-          <div class="prayer-checks" id="salatPrayers"></div>
-          <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
-        </fieldset>
-        <fieldset class="rem">
-          <legend><label class="check"><input type="checkbox" id="waterOn"> Water reminders</label></legend>
-          <div class="levels" data-kind="water"></div>
-          <div class="grid">
-            <label for="waterEvery">Every</label>
-            <select id="waterEvery"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
-            <label for="waterFrom">From</label><input id="waterFrom" type="time">
-            <label for="waterTo">Until</label><input id="waterTo" type="time">
-            <label for="waterGoal">Daily target</label><select id="waterGoal"></select>
-          </div>
-          <p id="waterPlan" class="note"></p>
-        </fieldset>
-        <fieldset class="rem" id="adhkarRem">
-          <legend><label class="check"><input type="checkbox" id="adhkarOn"> Adhkar alarm</label></legend>
-          <div class="grid">
-            <label for="adhkarMorningAt">Morning</label>
-            <div class="row"><select id="adhkarMorningAt"><option value="prayer">15 min after Fajr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarMorningTime" type="time" class="time-small"></div>
-            <label for="adhkarEveningAt">Evening</label>
-            <div class="row"><select id="adhkarEveningAt"><option value="prayer">15 min after Asr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarEveningTime" type="time" class="time-small"></div>
-          </div>
-          <p class="note">When it rings, tap the notification: the adhkar open, ready to play. “After Fajr/Asr” needs your location for prayer times.</p>
-        </fieldset>
+        <div class="push-row"><p id="pushState" class="note"></p><button id="enablePush" class="primary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Turn on notifications</span></button></div>
+        <ul class="rem-list">
+          <li class="rem-row"><button class="rem-open" data-sheet="remSalat"><span class="rem-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="rem-text"><b>Salat</b><small id="sumSalat"></small></span></button><label class="switch"><input type="checkbox" id="salatOn" aria-label="Salat reminders"><span></span></label></li>
+          <li class="rem-row"><button class="rem-open" data-sheet="remWater"><span class="rem-icon"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span><span class="rem-text"><b>Water</b><small id="sumWater"></small></span></button><label class="switch"><input type="checkbox" id="waterOn" aria-label="Water reminders"><span></span></label></li>
+          <li class="rem-row" id="adhkarRem"><button class="rem-open" data-sheet="remAdhkar"><span class="rem-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="rem-text"><b>Adhkar</b><small id="sumAdhkar"></small></span></button><label class="switch"><input type="checkbox" id="adhkarOn" aria-label="Adhkar alarm"><span></span></label></li>
+          <li class="rem-row" id="clockCard"><button class="rem-open" data-sheet="remClock"><span class="rem-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="rem-text"><b>iPhone Clock alarms</b><small id="sumClock">Today's Easy reminders as real alarms</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></li>
+        </ul>
         <div class="row"><button id="testReminder"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Try a reminder now</span></button><span id="syncNote" class="note"></span></div>
-        <p class="note">Reminders are worked out on this phone; the reminder server receives only their times and texts,
-          never your location. While the app is open, reminders also show here.</p>
-      </section>
-
-      <section class="card" id="clockCard">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>iPhone Clock alarms (Easy)</h2>
-        <p>Put today's <b>Easy</b> reminders into your iPhone's <b>Clock</b> app as real alarms: they ring even when the app
-          is closed and on silent, and you stop or snooze them like any alarm. Medium reminders stay in the app, because they
-          need an ayah recited or a photo.</p>
-        <ul id="clockList" class="clock-list"></ul>
-        <div class="row"><button id="clockSet" class="primary"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>Set today's alarms in Clock</span></button></div>
-        <p id="clockMsg" class="note" aria-live="polite"></p>
-        <details class="settings">
-          <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>One-time setup: the “Quran Recite Alarms” shortcut</summary>
-          <ol class="steps">
-            <li>Open <b>Shortcuts</b> → <b>+</b> (new shortcut) and name it exactly <b>Quran Recite Alarms</b>.</li>
-            <li>Add <b>Split Text</b>: split the <b>Shortcut Input</b> by <b>New Lines</b>.</li>
-            <li>Add <b>Repeat with Each</b> item in <b>Split Text</b>.</li>
-            <li>Inside the repeat, add the Clock action <b>Create Alarm</b> (search “alarm”): time = <b>Repeat Item</b>, label
-              “Quran Recite”, repeat = never.</li>
-            <li>Done. Back here, tap <b>Set today's alarms in Clock</b> each day (or after changing reminders).</li>
-          </ol>
-          <p class="note">Each alarm is a one-time alarm for today. iPhone keeps rung alarms in the Clock list, switched off:
-            remove old ones there with Edit. Websites cannot set alarms themselves; this shortcut is the iPhone's own way.</p>
-        </details>
+        <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>Privacy</summary><p>Reminders are worked out on this phone; the reminder server receives only their times and texts, never your location. While the app is open, reminders also show here.</p></details>
       </section>
     </div>
 
@@ -574,11 +512,77 @@
           <button id="startCompass" class="primary"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg><span>Start compass</span></button>
           <button id="qiblaLocation"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Use my location</span></button>
         </div>
-        <p class="note">Lay the phone flat, away from metal and magnets. The direction is computed on this phone; your
-          location never leaves it. A phone compass can be off by several degrees: check against a known direction.</p>
+        <p class="note">Lay the phone flat, away from metal. A phone compass can be off by a few degrees: check against a known direction.</p>
       </section>
     </div>
   </main>
+  <div id="remSalat" class="overlay rem-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="remSalatTitle">
+    <div class="overlay-card">
+      <div class="sheet-top"><h2 id="remSalatTitle">Salat reminders</h2><button class="icon-only" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <h3>How it stops</h3>
+      <div class="levels" data-kind="salat"></div>
+      <h3>Prayers</h3>
+      <div class="prayer-checks" id="salatPrayers"></div>
+      <label class="check"><input type="checkbox" id="salatFollow"> Also 30 minutes before each prayer ends</label>
+      <div class="row"><button class="primary" data-close><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Done</span></button></div>
+    </div>
+  </div>
+
+  <div id="remWater" class="overlay rem-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="remWaterTitle">
+    <div class="overlay-card">
+      <div class="sheet-top"><h2 id="remWaterTitle">Water reminders</h2><button class="icon-only" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <h3>How it stops</h3>
+      <div class="levels" data-kind="water"></div>
+      <h3>When</h3>
+      <div class="grid">
+        <label for="waterEvery">Every</label>
+        <select id="waterEvery"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
+        <label for="waterFrom">From</label><input id="waterFrom" type="time">
+        <label for="waterTo">Until</label><input id="waterTo" type="time">
+        <label for="waterGoal">Daily target</label><select id="waterGoal"></select>
+      </div>
+      <p id="waterPlan" class="note"></p>
+      <div class="row"><button class="primary" data-close><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Done</span></button></div>
+    </div>
+  </div>
+
+  <div id="remAdhkar" class="overlay rem-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="remAdhkarTitle">
+    <div class="overlay-card">
+      <div class="sheet-top"><h2 id="remAdhkarTitle">Adhkar alarm</h2><button class="icon-only" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div class="grid">
+        <label for="adhkarMorningAt">Morning</label>
+        <div class="row"><select id="adhkarMorningAt"><option value="prayer">15 min after Fajr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarMorningTime" type="time" class="time-small"></div>
+        <label for="adhkarEveningAt">Evening</label>
+        <div class="row"><select id="adhkarEveningAt"><option value="prayer">15 min after Asr begins</option><option value="time">At a time I choose</option><option value="off">Off</option></select><input id="adhkarEveningTime" type="time" class="time-small"></div>
+      </div>
+      <p class="note">Tap the notification and the adhkar open, ready to play.</p>
+      <div class="row"><button class="primary" data-close><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Done</span></button></div>
+    </div>
+  </div>
+
+  <div id="remClock" class="overlay rem-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="remClockTitle">
+    <div class="overlay-card">
+      <div class="sheet-top"><h2 id="remClockTitle">iPhone Clock alarms</h2><button class="icon-only" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p>Today's <b>Easy</b> reminders as real alarms in the Clock app: they ring even on silent. Medium ones stay in the app.</p>
+      <ul id="clockList" class="clock-list"></ul>
+      <div class="row"><button id="clockSet" class="primary"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>Set today's alarms in Clock</span></button></div>
+      <p id="clockMsg" class="note" aria-live="polite"></p>
+      <details class="settings">
+        <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>One-time setup: the “Quran Recite Alarms” shortcut</summary>
+        <ol class="steps">
+            <li>Open <b>Shortcuts</b> → <b>+</b> (new shortcut) and name it exactly <b>Quran Recite Alarms</b>.</li>
+            <li>Add <b>Split Text</b>: split the <b>Shortcut Input</b> by <b>New Lines</b>.</li>
+            <li>Add <b>Repeat with Each</b> item in <b>Split Text</b>.</li>
+            <li>Inside the repeat, add the Clock action <b>Create Alarm</b> (search “alarm”): time = <b>Repeat Item</b>, label
+              “Quran Recite”, repeat = never.</li>
+            <li>Done. Back here, tap <b>Set today's alarms in Clock</b> each day (or after changing reminders).</li>
+          </ol>
+        <p class="note">Each alarm is for today only; remove rung ones in Clock with Edit. Websites can't set alarms themselves, so this shortcut is the iPhone's own way.</p>
+      </details>
+      <div class="row"><button data-close><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Done</span></button></div>
+    </div>
+  </div>
+
   <div id="ayahSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ayahSheetTitle">
     <div class="overlay-card picker-card">
       <div class="sheet-top"><h2 id="ayahSheetTitle">Choose an ayah</h2><button id="ayahSheetClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>

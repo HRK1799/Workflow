@@ -97,7 +97,7 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
     const due = review.due();
     $('reviewNote').textContent = due.length
       ? `${due.length} ${due.length === 1 ? 'ayah' : 'ayat'} to revise today. Tap one to recite it.`
-      : review.count() ? 'Nothing to revise today. Well done — keep reciting.' : 'Nothing yet: recite an ayah with “Check my recitation” on to start your revision plan.';
+      : review.count() ? 'Nothing to revise today. Well done — keep reciting.' : 'Your revision plan starts with your first checked recitation.';
     $('reviewList').replaceChildren(...due.map((x) => {
       const li = document.createElement('li');
       const b = Object.assign(document.createElement('button'), { textContent: `${SURAHS[x.surah - 1][0]} ${x.surah}:${x.ayah}` });

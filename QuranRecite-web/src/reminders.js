@@ -121,3 +121,25 @@ export function clockAlarms(now, settings, days) {
 export const SHORTCUT_NAME = 'Quran Recite Alarms';
 export const shortcutUrl = (alarms, name = SHORTCUT_NAME) =>
   `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(alarms.map((a) => a.time).join('\n'))}`;
+
+const hours = (min) => (min % 60 ? `${(min / 60).toLocaleString('en', { maximumFractionDigits: 1 })} h` : `${min / 60} h`);
+/** One line per reminder for the Reminders list: { salat, water, adhkar }, each { on, text }. */
+export function reminderSummaries(s) {
+  const level = (k) => LEVELS[s[k].level]?.label ?? 'Easy';
+  const n = PRAYERS.filter((p) => s.salat.prayers[p]).length;
+  const salat = s.salat.on
+    ? `${level('salat')} · ${n === 5 ? 'all 5 prayers' : `${n} prayer${n === 1 ? '' : 's'}`}${s.salat.followUp ? ' · before each ends' : ''}`
+    : 'Off';
+  const water = s.water.on
+    ? `${level('water')} · every ${hours(s.water.everyMin)} · ${(s.water.goalMl / 1000).toLocaleString('en')} L a day`
+    : 'Off';
+  const when = (set) => {
+    const m = s.adhkar[set];
+    if (m === 'prayer') return set === 'morning' ? 'after Fajr' : 'after Asr';
+    if (m === 'time') return `at ${s.adhkar[`${set}Time`]}`;
+    return null;
+  };
+  const parts = [['Morning', when('morning')], ['Evening', when('evening')]].filter(([, w]) => w).map(([k, w]) => `${k} ${w}`);
+  const adhkar = s.adhkar.on && parts.length ? parts.join(' · ') : 'Off';
+  return { salat: { on: s.salat.on, text: salat }, water: { on: s.water.on, text: water }, adhkar: { on: s.adhkar.on && parts.length > 0, text: adhkar } };
+}

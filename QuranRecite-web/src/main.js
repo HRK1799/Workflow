@@ -24,6 +24,7 @@ import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
 import { applyLook, initSupport } from './supportview.js';
 import { initHome } from './homeview.js';
+import { celebrate, streakMessage } from './celebrate.js';
 import { searchSurahs, pushRecent } from './picker.js';
 
 installIcons();
@@ -159,7 +160,18 @@ async function take(clip) {
   setBusy(false);
   let noDifferences = false;
   if (check && heads && samples?.length) noDifferences = await showLog({ heads, context, surah, ayah, samples, sampleRate: rate });
-  if (samples?.length) { practice.addTake({ surah, ayah, clear: noDifferences }); showProgress(); if (noDifferences) refreshAyah(); }
+  if (samples?.length) {
+    const before = practice.summary();
+    practice.addTake({ surah, ayah, clear: noDifferences });
+    const after = practice.summary();
+    showProgress();
+    if (noDifferences) refreshAyah();
+    // Celebrate the effort, never a score: the daily goal, then the first take of a streak day.
+    const goal = profile?.goal() ?? 0;
+    if (goal && before.today < goal && after.today >= goal) celebrate(`Daily goal reached: ${goal} take${goal === 1 ? '' : 's'} today!`, 'target');
+    else if (before.today === 0 && streakMessage(after.streak)) celebrate(streakMessage(after.streak), 'flame');
+    else if (before.today === 0) celebrate('First recitation today. Well done!', 'mic');
+  }
   if (check && heads && samples?.length) { revisions.record(surah, ayah, noDifferences); today?.renderReview(); }
   return finalText;
 }
@@ -555,7 +567,7 @@ initMasjids();
 const adhkar = initAdhkar({
   dayFor: (d) => today.dayFor(d),
   beforePlay: () => stopAll(),
-  onAlarmSettings: () => goTo_('reminders', 'adhkarRem'),
+  onAlarmSettings: () => { showTab('reminders'); reminders.openSettings('adhkar'); },
 });
 $('featureAdhkar').onclick = () => { showTab('home'); adhkar.open(); };
 const reminders = initReminders({
