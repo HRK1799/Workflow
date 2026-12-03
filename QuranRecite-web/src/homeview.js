@@ -61,6 +61,9 @@ export function initHome({ dayFor, practice, review, goal, open, recite, onWater
       waterMl: water.ml, waterGoalMl: settings.water.goalMl || DEFAULT_GOAL_ML, waterOn: settings.water.on,
       reviewDue: review.due().length, takesToday: summary.today, goal: goal(),
     });
+    // Everything open is done: say so, warmly, above the list.
+    const allDone = items.length > 0 && items.every((it) => it.done);
+    $('dashAllDone').hidden = !allDone;
     $('dashDue').replaceChildren(...items.map((it) => {
       const li = document.createElement('li');
       li.className = it.done ? 'done' : '';

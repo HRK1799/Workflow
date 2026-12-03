@@ -2,7 +2,7 @@
 // Easy: snooze or turn off until the next salat. Medium: salat, recite the ayah shown first; water, take a photo
 // while drinking and upload it to the water log on this phone, which stops the alarm (it is never sent to a server).
 // Hard: custom, coming later. Each glass counts as about 200 ml toward the daily water target.
-import { LEVELS, PRAYERS, SNOOZE_MIN, loadSettings, saveSettings, buildSchedule, nextSalatStart, allowedActions, clockAlarms, shortcutUrl } from './reminders.js';
+import { LEVELS, PRAYERS, SNOOZE_MIN, reminderSummaries, loadSettings, saveSettings, buildSchedule, nextSalatStart, allowedActions, clockAlarms, shortcutUrl } from './reminders.js';
 import { GLASS_ML, GOALS_ML, waterPlan, logGlass, undoGlass, today as waterToday } from './water.js';
 import { pushState, enablePush, syncSchedule, registerWorker, isIOS } from './push.js';
 import { ayahAt } from './daily.js';
@@ -12,6 +12,7 @@ import { dailyAyah } from './daily.js';
 import { drawWallpaper, canvasBlob } from './wallpaper.js';
 import { shareWallpaper } from './share.js';
 import { setIcon } from './icons.js';
+import { celebrate, reached } from './celebrate.js';
 
 const $ = (id) => document.getElementById(id);
 const SNOOZES = 'reminderSnoozes';
@@ -73,7 +74,12 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   // Adhkar alarm: after Fajr/Asr, at a set time, or off, for each of morning and evening.
   const a = settings.adhkar;
   $('adhkarOn').checked = a.on;
-  $('adhkarOn').onchange = () => { a.on = $('adhkarOn').checked; changed(); };
+  $('adhkarOn').onchange = () => {
+    a.on = $('adhkarOn').checked;
+    // Switched on with both set to Off: start from "after Fajr / after Asr".
+    if (a.on && a.morning === 'off' && a.evening === 'off') { a.morning = 'prayer'; a.evening = 'prayer'; $('adhkarMorningAt').value = 'prayer'; $('adhkarEveningAt').value = 'prayer'; }
+    changed();
+  };
   for (const set of ['morning', 'evening']) {
     const cap = set === 'morning' ? 'Morning' : 'Evening';
     const at = $(`adhkar${cap}At`), time = $(`adhkar${cap}Time`);
@@ -87,10 +93,37 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     sync();
     renderWater();
     renderClock();
+    renderSummary();
   }
+
+  // ---- The list: one row per reminder, each opening its settings in a sheet ----
+  function renderSummary() {
+    const sum = reminderSummaries(settings);
+    for (const [k, id] of [['salat', 'sumSalat'], ['water', 'sumWater'], ['adhkar', 'sumAdhkar']]) {
+      $(id).textContent = sum[k].text;
+      $(id).closest('.rem-row').classList.toggle('off', !sum[k].on);
+    }
+    $('adhkarOn').checked = sum.adhkar.on;
+  }
+  const sheetOf = { salat: 'remSalat', water: 'remWater', adhkar: 'remAdhkar', clock: 'remClock' };
+  function openSettings(kind) {
+    const el = $(sheetOf[kind] ?? kind);
+    if (!el) return;
+    el.hidden = false;
+    document.body.classList.add('sheet-open');
+  }
+  function closeSheets() {
+    for (const el of document.querySelectorAll('.rem-sheet')) el.hidden = true;
+    document.body.classList.remove('sheet-open');
+  }
+  for (const b of document.querySelectorAll('.rem-open')) b.onclick = () => openSettings(b.dataset.sheet);
+  for (const b of document.querySelectorAll('.rem-sheet [data-close]')) b.onclick = closeSheets;
+  for (const el of document.querySelectorAll('.rem-sheet')) el.addEventListener('click', (e) => { if (e.target === el) closeSheets(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
 
   // ---- Water today: glasses of about 200 ml against the daily target ----
   const ml = (n) => `${n.toLocaleString()} ml`;
+  let lastMl = null;
   function renderWater() {
     const goal = settings.water.goalMl;
     const t = waterToday();
@@ -102,6 +135,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     $('waterDate').textContent = new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
     $('waterRing').style.setProperty('--p', Math.min(1, t.ml / goal));
     $('waterRing').classList.toggle('full', t.ml >= goal);
+    if (lastMl !== null && reached(lastMl, t.ml, goal)) celebrate(`Water goal reached: ${(goal / 1000).toLocaleString()} litres today!`, 'drop');
+    lastMl = t.ml;
     $('waterUndo').disabled = t.glasses === 0;
     $('waterPhotos').replaceChildren(...t.entries.filter((e) => e.photo).map((e) => Object.assign(document.createElement('img'), {
       src: e.photo, alt: `Water at ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` })));
@@ -120,7 +155,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
       return li;
     }));
     $('clockSet').disabled = alarms.length === 0;
-    $('clockMsg').textContent = alarms.length ? '' : 'No Easy reminders are left today. Turn on salat, water or adhkar reminders at Easy above.';
+    $('clockMsg').textContent = alarms.length ? '' : 'No Easy reminders are left today. Turn on salat, water or adhkar reminders at Easy.';
+    $('sumClock').textContent = alarms.length ? `${alarms.length} alarm${alarms.length === 1 ? '' : 's'} ready for today` : 'Today\'s Easy reminders as real alarms';
     return alarms;
   }
   $('clockSet').onclick = () => {
@@ -144,7 +180,7 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
 
   async function sync() {
     const needsLocation = (settings.salat.on || (settings.adhkar.on && [settings.adhkar.morning, settings.adhkar.evening].includes('prayer'))) && !dayFor(new Date());
-    $('syncNote').textContent = needsLocation ? 'Salat reminders and after-prayer adhkar alarms need your location: tap “Use my location” above.' : '';
+    $('syncNote').textContent = needsLocation ? 'Salat reminders and after-prayer adhkar alarms need your location: set your location on Home first.' : '';
     const r = await syncSchedule(schedule()).catch(() => ({ ok: false }));
     if (r.ok) $('syncNote').textContent = r.next ? `Next reminder at ${new Date(r.next).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : 'No reminders ahead.';
     renderPushState();
@@ -372,7 +408,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   registerWorker();
   renderPushState();
   sync();
-  return { sync, open, renderWater };
+  renderSummary();
+  return { sync, open, renderWater, openSettings };
 }
 
 export const isIPhone = isIOS;

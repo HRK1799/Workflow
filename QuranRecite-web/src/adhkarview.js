@@ -3,6 +3,7 @@
 import { ADHKAR, SOURCE, SETS, playsFor, setForNow } from './adhkar.js';
 import { unlock, playUrl, stopPlayer } from './player.js';
 import { setIcon } from './icons.js';
+import { celebrate } from './celebrate.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -71,6 +72,7 @@ export function initAdhkar({ dayFor, onAlarmSettings, beforePlay }) {
     store.set('adhkarDone', Object.fromEntries(Object.entries(done).slice(-28)));
     renderDone();
     $('adhkarStatus').textContent = `✓ ${SETS[st.set].title} completed. May Allah accept them from you.`;
+    celebrate(`${SETS[st.set].title} completed`, 'check');
   }
 
   function playCurrent() {
