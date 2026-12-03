@@ -312,10 +312,12 @@
       <div class="ayah-top">
         <button id="ayahPicker" class="ayah-picker" aria-haspopup="dialog" aria-controls="ayahSheet"><span class="ap-text"><b id="ayahRef"></b><small>Tap to change</small></span><svg class="i ap-chev" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button id="bookmark" class="icon" aria-pressed="false" aria-label="Bookmark this ayah"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
+        <button id="readingBtn" class="icon text-icon" aria-label="Text size and translation" aria-haspopup="dialog" aria-controls="reciteSettings">Aa</button>
         <button id="reciteSettingsBtn" class="icon" aria-label="Recitation settings" aria-haspopup="dialog" aria-controls="reciteSettings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button>
       </div>
       <p id="ayahArabic" class="ayah-arabic" dir="rtl" lang="ar"></p>
       <p id="ayahTranslation" class="ayah-translation"></p>
+      <ol id="follow" class="follow" hidden aria-label="Following the recitation"></ol>
       <p id="ayahClear" class="log-ok" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> You have recited this ayah with no differences found</p>
       <div class="ayah-nav">
         <button id="prevAyah" class="icon-only" aria-label="Previous ayah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
@@ -602,7 +604,16 @@
 
   <div id="reciteSettings" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="reciteSettingsTitle">
     <div class="overlay-card">
-      <div class="sheet-top"><h2 id="reciteSettingsTitle">Recitation settings</h2><button id="reciteSettingsClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div class="sheet-top"><h2 id="reciteSettingsTitle">Settings</h2><button id="reciteSettingsClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <h3 id="readingHead">Reading</h3>
+      <div class="size-row">
+        <button id="sizeDown" class="icon-only size-btn" aria-label="Smaller Quran text">A<small>−</small></button>
+        <p class="size-preview" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <button id="sizeUp" class="icon-only size-btn" aria-label="Larger Quran text">A<small>+</small></button>
+      </div>
+      <p class="note size-note">Quran text size: <output id="sizeLabel">100%</output></p>
+      <div class="switch-line"><span>Show the English translation</span><label class="switch"><input type="checkbox" id="showTranslation" aria-label="Show the English translation"><span></span></label></div>
+      <h3>Recitation</h3>
       <div class="grid">
         <label for="reciter">Reciter</label><select id="reciter"></select>
         <label for="repeat">Repeat each ayah</label><select id="repeat"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="7">7×</option><option value="10">10×</option></select>
