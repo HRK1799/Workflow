@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.QuranRecite" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+    </style>
+    <!-- Shown for a moment while Chrome opens the app. -->
+    <style name="Theme.QuranRecite.Launch">
+        <item name="android:windowBackground">@color/surface</item>
+    </style>
+</resources>
