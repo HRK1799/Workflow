@@ -26,6 +26,7 @@ import { applyLook, initSupport } from './supportview.js';
 import { initHome } from './homeview.js';
 import { celebrate, streakMessage } from './celebrate.js';
 import { searchSurahs, pushRecent } from './picker.js';
+import { initSetup } from './setupview.js';
 import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } from './reading.js';
 
 installIcons();
@@ -170,7 +171,7 @@ async function take(clip) {
     showProgress();
     if (noDifferences) refreshAyah();
     // Celebrate the effort, never a score: the daily goal, then the first take of a streak day.
-    const goal = profile?.goal() ?? 0;
+    const goal = dailyGoal();
     if (goal && before.today < goal && after.today >= goal) celebrate(`Daily goal reached: ${goal} take${goal === 1 ? '' : 's'} today!`, 'target');
     else if (before.today === 0 && streakMessage(after.streak)) celebrate(streakMessage(after.streak), 'flame');
     else if (before.today === 0) celebrate('First recitation today. Well done!', 'mic');
@@ -319,6 +320,9 @@ let profile = null;
 
 // ---- Tabs: Today, Recite, Qibla ------------------------------------------------------------------------------------
 
+let setup = null;
+/** The daily goal: the account's, else the one chosen in first-run setup on this phone. */
+const dailyGoal = () => profile?.goal() || setup?.goal() || 0;
 const TABS = ['home', 'welcome', 'profile', 'recite', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
 const UNDER_MORE = ['masjids', 'qibla', 'profile', 'support', 'welcome'];
@@ -475,7 +479,7 @@ function showProgress() {
     today > 0 && ['mic', `${today} take${today === 1 ? '' : 's'} today`],
     clear > 0 && ['check', `${clear} ${clear === 1 ? 'ayah' : 'ayat'} clear`],
   ].filter(Boolean);
-  const goal = profile?.goal() ?? 0;
+  const goal = dailyGoal();
   if (goal) chips.unshift(['target', `${Math.min(today, goal)}/${goal} today${today >= goal ? ' ✓' : ''}`]);
   $('progress').replaceChildren(...chips.map(([name, text]) => { const s = document.createElement('span'); setIcon(s, name, text); return s; }));
 }
@@ -605,6 +609,8 @@ renderBookmarks();
 refreshAyah();
 // First visit: the landing page; afterwards, the last tab used.
 const firstVisit = store.get('seenLanding', '0') !== '1';
+let hadSetup = false; try { hadSetup = localStorage.getItem('setup') !== null; } catch { /* private mode */ }
+const returning = !firstVisit && !hadSetup; // used the app before first-run setup existed
 store.set('seenLanding', '1');
 const lastTab = store.get('tab', 'home') === 'today' ? 'home' : store.get('tab', 'home');
 showTab(firstVisit ? 'welcome' : (TABS.includes(lastTab) && lastTab !== 'welcome' ? lastTab : 'home'));
@@ -645,7 +651,7 @@ home = initHome({
   dayFor: (d) => today.dayFor(d),
   practice,
   review: revisions,
-  goal: () => profile?.goal() ?? 0,
+  goal: () => dailyGoal(),
   recite: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   open: (id, set) => {
     if (id === 'adhkar') adhkar.open(set);
@@ -657,6 +663,13 @@ home = initHome({
   onLocation: () => { goTo_('home', 'prayerCard'); $('useLocation').click(); },
 });
 onLocation(() => home.render());
+setup = initSetup({
+  returning,
+  reminders,
+  dayFor: (d) => today.dayFor(d),
+  showTab,
+  onGoal: () => { showProgress(); home.render(); },
+});
 if (support.fromCheckout) showTab('support');
 showProgress();
 for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () => reminders.sync());

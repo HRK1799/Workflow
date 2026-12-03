@@ -409,7 +409,17 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
   renderPushState();
   sync();
   renderSummary();
-  return { sync, open, renderWater, openSettings };
+  /** Turns reminders on or off from first-run setup: { salat, water, adhkar } booleans. */
+  function apply(on) {
+    settings.salat.on = Boolean(on.salat); $('salatOn').checked = settings.salat.on;
+    settings.water.on = Boolean(on.water); $('waterOn').checked = settings.water.on;
+    a.on = Boolean(on.adhkar);
+    if (a.on && a.morning === 'off' && a.evening === 'off') { a.morning = 'prayer'; a.evening = 'prayer'; }
+    $('adhkarMorningAt').value = a.morning; $('adhkarEveningAt').value = a.evening;
+    changed();
+  }
+
+  return { sync, open, renderWater, openSettings, apply, pushState };
 }
 
 export const isIPhone = isIOS;
