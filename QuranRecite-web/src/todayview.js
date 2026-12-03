@@ -82,7 +82,9 @@ export function initToday({ openAyah, play, marks, review, reciter, onBookmarksC
   const daily = dailyAyah();
   const dailyRef = `${SURAHS[daily.surah - 1][0]} ${daily.surah}:${daily.ayah}`;
   $('dailyRef').textContent = dailyRef;
-  ayahText(daily.surah, daily.ayah).then((t) => {
+  const dailyLoading = (on) => { for (const id of ['dailyArabic', 'dailyTranslation']) { $(id).classList.toggle('skeleton', on); $(id).setAttribute('aria-busy', String(on)); } };
+  dailyLoading(true);
+  ayahText(daily.surah, daily.ayah).finally(() => dailyLoading(false)).then((t) => {
     $('dailyArabic').textContent = t.arabic;
     $('dailyTranslation').textContent = t.translation;
   }).catch(() => { $('dailyTranslation').textContent = 'The ayah text could not be loaded (no connection?).'; });

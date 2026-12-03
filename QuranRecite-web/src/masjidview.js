@@ -25,6 +25,8 @@ export function initMasjids() {
     try {
       exact = savedLocation() ?? await requestLocation();
       $('masjidStatus').textContent = 'Searching the map… (this can take up to 30 seconds)';
+      $('masjidList').setAttribute('aria-busy', 'true');
+      $('masjidList').replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('li'), { className: 'skeleton skeleton-row', ariaHidden: 'true' })));
       const { list, fromCache } = await masjidsAround(exact.lat, exact.lng);
       const near = nearest(list, exact.lat, exact.lng);
       $('masjidStatus').textContent = near.length
@@ -43,7 +45,9 @@ export function initMasjids() {
       }));
     } catch (e) {
       $('masjidStatus').textContent = e.message;
+      $('masjidList').replaceChildren();
     }
+    $('masjidList').setAttribute('aria-busy', 'false');
     b.disabled = false;
   }
   $('findMasjids').onclick = find;

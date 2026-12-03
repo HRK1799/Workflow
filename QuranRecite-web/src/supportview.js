@@ -4,6 +4,7 @@
 import { accountsAvailable, signedIn, accountId, cachedProfile, cachedPremium, loadProfile } from './account.js';
 import { LINKS, checkoutUrl, premiumActive, premiumSummary, THEMES, ICONS, lookFor, iconFiles } from './support.js';
 import { icon } from './icons.js';
+import { scrollBehavior } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL ?? '/';
@@ -82,7 +83,7 @@ export function initSupport({ onChange } = {}) {
     b.innerHTML = `${art}<span></span>${allowed ? '' : `<span class="lock">${icon('lock')}Premium</span>`}`;
     b.children[1].textContent = t.name;
     b.onclick = () => {
-      if (!allowed) { $('premiumCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (!allowed) { $('premiumCard').scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); return; }
       pick();
     };
     return b;
