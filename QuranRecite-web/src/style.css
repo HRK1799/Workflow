@@ -800,3 +800,112 @@ button.setup-card-main:hover:not(:disabled) { background: none; border: none; }
   button:active:not(:disabled) { transform: none; }
   .skeleton::before { animation: none; }
 }
+
+/* ---------- Dhikr ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dhikr-today { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; padding: 0.9rem 0.6rem;
+  background: linear-gradient(150deg, var(--peach-soft), var(--surface) 70%); }
+.dhikr-today b { display: block; font: 700 1.6rem/1.1 var(--display); color: var(--on-soft); }
+.dhikr-today small { color: var(--muted); font-size: 0.8rem; }
+.dhikr-search { display: flex; align-items: center; gap: 0.5rem; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  padding: 0 0.75rem; background: var(--surface); color: var(--muted); }
+.dhikr-search input[type='search'] { border: none; border-radius: 0; padding: 0.75rem 0; flex: 1; min-width: 0; background: none; box-shadow: none; outline: none; }
+.dhikr-search:focus-within { border-color: var(--sea); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sea) 25%, transparent); }
+.dhikr-scroll { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.35rem; scrollbar-width: none; }
+.dhikr-scroll::-webkit-scrollbar { display: none; }
+.dhikr-scroll button.chip, .dhikr-goal button.chip { flex-shrink: 0; white-space: nowrap; min-height: 2.75rem; gap: 0.35rem; }
+.dhikr-recent { margin-top: 0.75rem; }
+.dhikr-cats { margin-top: 0.6rem; }
+button.chip[aria-pressed='true'] { background: var(--sea); color: #fff; }
+.dhikr-list { list-style: none; margin: 0.25rem -0.4rem 0; padding: 0; }
+.dhikr-list[aria-busy='true'] { min-height: 12rem; }
+button.dhikr-row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; text-align: left;
+  border: none; background: none; box-shadow: none; border-radius: 14px; padding: 0.7rem 0.5rem; font-weight: 400; }
+button.dhikr-row:hover:not(:disabled) { background: var(--sea-soft); }
+.dhikr-list li + li { border-top: 1px solid var(--line); }
+.dhikr-row-icon { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--peach-soft); color: var(--peach-strong); }
+.dhikr-row-text { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.dhikr-row-text b, .dhikr-row-text small, .dhikr-row-ar { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; }
+.dhikr-row-text b { -webkit-line-clamp: 1; line-clamp: 1; }
+.dhikr-row-text small { -webkit-line-clamp: 2; line-clamp: 2; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+.dhikr-row-ar { font: 1.15rem/1.7 var(--arabic); -webkit-line-clamp: 1; line-clamp: 1; text-align: right; color: var(--text); }
+.dhikr-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; }
+.dhikr-badge { font-size: 0.72rem; font-weight: 700; color: var(--on-soft); background: var(--sea-soft); border-radius: 999px; padding: 0.15rem 0.55rem; white-space: nowrap; }
+.dhikr-done { color: var(--ok); }
+
+.dhikr-card { max-height: 96vh; border-top-color: var(--sea); }
+.dhikr-top { display: flex; align-items: flex-start; gap: 0.4rem; }
+.dhikr-head { flex: 1; min-width: 0; }
+.dhikr-head h2 { font-size: 1.3rem; margin: 0.1rem 0 0.6rem; overflow-wrap: anywhere; }
+button.dhikr-tap { display: block; position: relative; width: 100%; padding: 0; border: none; background: none; box-shadow: none;
+  border-radius: 24px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+button.dhikr-tap:active .scene { transform: scale(0.985); }
+.dhikr-scene { display: block; max-width: min(26rem, 44vh * 1.2); margin: 0 auto; }
+.dhikr-scene .scene { width: 100%; height: auto; display: block; border-radius: 24px; transition: transform 0.12s; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.dhikr-plus { position: absolute; left: 50%; top: 42%; font: 700 1.6rem var(--display); color: var(--sea); opacity: 0; pointer-events: none;
+  text-shadow: 0 1px 0 #fff; transform: translate(-50%, 0); }
+.dhikr-plus.go { animation: dk-plus 0.7s ease-out; }
+@keyframes dk-plus { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -40px) scale(1.15); } }
+.dhikr-counter { display: flex; align-items: baseline; justify-content: center; gap: 0.4rem; margin-top: 0.6rem; }
+.dhikr-counter b { font: 700 2.6rem/1 var(--display); color: var(--on-soft); font-variant-numeric: tabular-nums; }
+.dhikr-counter span { color: var(--muted); font-weight: 600; }
+.dhikr-hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.2rem 0 0.6rem; }
+.finished .dhikr-hint { color: var(--ok); font-weight: 700; }
+.dhikr-steps { list-style: none; padding: 0; margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.dhikr-steps li { font-size: 0.8rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.dhikr-steps li.now { border-color: var(--sea); color: var(--on-soft); font-weight: 700; background: var(--sea-soft); }
+.dhikr-steps li.done { color: var(--ok); text-decoration: line-through; }
+.dhikr-goal { display: flex; align-items: center; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+.dhikr-goal .chips { margin: 0; }
+.dhikr-ar { font: 400 1.6rem/2.1 var(--arabic); text-align: center; margin: 0 0 0.6rem; max-height: 9.5em; overflow-y: auto; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--peach-soft), var(--surface)); }
+.dhikr-ar.quran { font-family: var(--quran); font-size: calc(1.6rem * var(--quran-scale, 1)); line-height: 2.3; }
+.dhikr-tr { font-style: italic; color: var(--on-soft); text-align: center; margin: 0.2rem 0; }
+.dhikr-en { text-align: center; margin: 0.2rem 0 0.6rem; }
+.dhikr-when, .dhikr-virtue { font-size: 0.9rem; margin: 0.3rem 0; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); background: var(--sea-soft); color: var(--text); }
+.dhikr-virtue { background: var(--peach-soft); }
+
+/* Scenes: pieces light up one by one; each scene sets how. */
+.scene .pc { transform-box: fill-box; transform-origin: center; transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1), fill 0.4s, stroke 0.4s; }
+.scene .glow, .scene .level, .scene .tilt { transition: opacity 0.6s ease, transform 0.6s ease; }
+.scene .pc.pop { animation: dk-pop 0.5s ease-out; }
+@keyframes dk-pop { 0% { filter: brightness(1.8); } 100% { filter: none; } }
+.scene.full { animation: dk-full 1.4s ease-out; }
+@keyframes dk-full { 0%, 100% { filter: none; } 35% { filter: brightness(1.15) saturate(1.2); } }
+.sc-beads .pc { fill: #E3D3BC; }
+.sc-beads .pc.on { fill: #C99A32; }
+.sc-garden .pc, .sc-provision .pc { transform-origin: center bottom; transform: scale(0.05); opacity: 0; }
+.sc-garden .pc.on, .sc-provision .pc.on { transform: none; opacity: 1; }
+.sc-provision .glow { opacity: calc(0.3 + var(--f, 0) * 0.7); }
+.sc-scale .pc { fill: #FFFDF5; stroke: #D3C2A0; stroke-width: 1; opacity: 0; transform: translateY(-24px); }
+.sc-scale .pc.on { opacity: 1; transform: none; }
+.sc-scale .tilt { transform-box: view-box; transform-origin: 120px 40px; transform: rotate(calc(var(--f, 0) * 9deg)); }
+.sc-treasure .pc { opacity: 0; transform: translateY(-40px) scale(0.6); }
+.sc-treasure .pc.on { opacity: 1; transform: none; }
+.sc-forgive .pc.on { opacity: 0; transform: scale(0.3); }
+.sc-forgive .glow { opacity: var(--f, 0); }
+.sc-mend .pc { fill: none; stroke: #14302E; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sc-mend .pc.on { stroke: #E8B949; stroke-width: 3.4; }
+.sc-relief .pc.on { opacity: 0; transform: translateX(-70px); }
+.sc-relief .pc[data-d='1'].on { transform: translateX(70px); }
+.sc-relief .glow { opacity: calc(0.35 + var(--f, 0) * 0.65); }
+.sc-cool .level { transform: translateY(calc((1 - var(--f, 0)) * 118px + 20px)); }
+.sc-cool .pc { opacity: 0; transform: translateY(10px); }
+.sc-cool .pc.on { opacity: 1; transform: none; }
+.sc-lanterns .lamp { fill: #46436B; transition: fill 0.5s; }
+.sc-lanterns .pc.on .lamp { fill: #FFC65A; }
+.sc-lanterns .pc.on { filter: drop-shadow(0 0 5px #FFB43A); }
+.sc-shield .pc { fill: #8FA3BD; opacity: 0; transform: translateY(-26px); }
+.sc-shield .pc.on { opacity: 1; transform: none; }
+.sc-shield .glow { opacity: calc(0.12 + var(--f, 0) * 0.88); }
+.sc-stars .pc { fill: #F7E3A1; opacity: 0; transform: scale(0.2); }
+.sc-stars .pc.on { opacity: 1; transform: none; }
+.sc-light .pc { stroke: #EDA93A; stroke-width: 3.2; stroke-linecap: round; opacity: 0; transform: scale(0.3); }
+.sc-light .pc.on { opacity: 1; transform: none; }
+.sc-light .glow { opacity: var(--f, 0); }
+.sc-calm .pc { stroke: #A9BEE0; stroke-width: 1.3; opacity: 0; transform: scale(0.6); }
+.sc-calm .pc.on { opacity: 0.7; transform: none; }
+.sc-calm .glow { opacity: calc(0.3 + var(--f, 0) * 0.7); }
+/* Animations off (the Counter setting), or the phone asks for less motion: pieces change without moving. */
+.dhikr-overlay.still .scene *, .dhikr-overlay.still .scene { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .scene *, .scene { transition: none !important; animation: none !important; } }

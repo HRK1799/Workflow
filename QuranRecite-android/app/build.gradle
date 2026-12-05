@@ -1,0 +1,63 @@
+// Quran Recite for Android: a Trusted Web Activity. The app opens the live site (https://hrk1799.github.io/Workflow/)
+// full screen in Chrome, so every update to the website is on Android at once. Rebuild only when the name, icon,
+// colours or Android settings change.
+plugins {
+    id 'com.android.application'
+}
+
+def site = 'hrk1799.github.io'
+def startUrl = "https://${site}/Workflow/"
+// Play needs a higher versionCode for each upload: CI passes its run number.
+def code = (System.getenv('VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'io.github.hrk1799.quranrecite'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.hrk1799.quranrecite'
+        minSdk 21
+        targetSdk 35
+        versionCode code
+        versionName '1.0.' + code
+
+        manifestPlaceholders = [
+            hostName: site,
+            defaultUrl: startUrl,
+            launcherName: 'Quran Recite',
+        ]
+        // Digital Asset Links: the site's /.well-known/assetlinks.json names this app back, so Chrome shows it
+        // without an address bar.
+        resValue 'string', 'assetStatements',
+            "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${site}\\\"}}]"
+    }
+
+    // The upload key comes from CI secrets (ANDROID_KEYSTORE_*); never from the repository.
+    def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

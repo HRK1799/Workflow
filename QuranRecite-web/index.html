@@ -423,6 +423,32 @@
       </nav>
     </div>
 
+    <div id="tab-dhikr" class="tab" hidden>
+      <header class="page-head">
+        <p class="kicker">Remembrance of Allah</p>
+        <h1>Dhikr</h1>
+      </header>
+      <section class="card dhikr-today" aria-label="Today">
+        <div><b id="dhikrTodayTaps">0</b><small>counted today</small></div>
+        <div><b id="dhikrTodayDone">0</b><small>completed today</small></div>
+        <div><b id="dhikrStreak">0</b><small id="dhikrStreakLabel">days in a row</small></div>
+      </section>
+      <section class="card dhikr-lib" aria-labelledby="dhikrLibTitle">
+        <h2 class="card-title" id="dhikrLibTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Library</h2>
+        <div class="dhikr-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="dhikrSearch" placeholder="Search: SubhanAllah, forgiveness, Yunus…" aria-label="Search the library" autocomplete="off"></div>
+        <div id="dhikrRecentWrap" class="dhikr-recent" hidden><span class="chips-label">Recent</span><div id="dhikrRecent" class="dhikr-scroll"></div></div>
+        <div id="dhikrCats" class="dhikr-scroll dhikr-cats" aria-label="Categories"></div>
+        <p id="dhikrResults" class="note" aria-live="polite"></p>
+        <ul id="dhikrList" class="dhikr-list"></ul>
+      </section>
+      <section class="card" aria-labelledby="dhikrSetTitle">
+        <h2 class="card-title" id="dhikrSetTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></span>Counter</h2>
+        <div class="switch-line"><span><b>Animations</b><small>The picture moves as you count</small></span><label class="switch"><input type="checkbox" id="dhikrAnim" aria-label="Animations"><span></span></label></div>
+        <div class="switch-line"><span><b>Vibrate on each count</b><small id="dhikrHapticNote">This phone’s browser does not allow vibration</small></span><label class="switch"><input type="checkbox" id="dhikrHaptic" aria-label="Vibrate on each count"><span></span></label></div>
+        <p class="note">Each dhikr is shown with its source. A count is given only where it is narrated; elsewhere you choose your own. Your counts stay on this phone and are never compared with anyone’s.</p>
+      </section>
+    </div>
+
     <div id="tab-reminders" class="tab" hidden>
       <header class="page-head">
         <h1>Reminders</h1>
@@ -691,6 +717,29 @@
     </div>
   </div>
 
+  <div id="dhikrSheet" class="overlay dhikr-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dhikrTitle">
+    <div class="overlay-card dhikr-card" id="dhikrCard">
+      <div class="dhikr-top">
+        <div class="dhikr-head"><p class="kicker" id="dhikrCat"></p><h2 id="dhikrTitle"></h2></div>
+        <button id="dhikrFav" class="icon-only" aria-pressed="false" aria-label="Add to favourites"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
+        <button id="dhikrClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p id="dhikrAr" class="dhikr-ar" lang="ar" dir="rtl"></p>
+      <button id="dhikrTap" class="dhikr-tap"><span id="dhikrScene" class="dhikr-scene"></span><span id="dhikrPlus" class="dhikr-plus" aria-hidden="true">+1</span></button>
+      <div class="dhikr-counter" aria-hidden="true"><b id="dhikrN">0</b><span id="dhikrOf"></span></div>
+      <p id="dhikrHint" class="dhikr-hint"></p>
+      <p id="dhikrStatus" class="visually-hidden" aria-live="polite"></p>
+      <ol id="dhikrSteps" class="dhikr-steps" hidden></ol>
+      <div id="dhikrGoalWrap" class="dhikr-goal" hidden><span class="chips-label">Count to</span><div id="dhikrGoal" class="chips"></div></div>
+      <p id="dhikrTr" class="dhikr-tr"></p>
+      <p id="dhikrEn" class="dhikr-en"></p>
+      <p id="dhikrWhen" class="dhikr-when"></p>
+      <p id="dhikrVirtue" class="dhikr-virtue"></p>
+      <p id="dhikrSrc" class="note"></p>
+      <div class="row"><button id="dhikrReset"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Start again</span></button></div>
+    </div>
+  </div>
+
   <div id="adhkarSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="adhkarSession">
     <div class="overlay-card adhkar-card">
       <div class="adhkar-top">
@@ -742,6 +791,7 @@
   <nav class="tabbar" aria-label="Sections">
     <button data-tab="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
     <button data-tab="recite"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Quran</span></button>
+    <button data-tab="dhikr"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span>Dhikr</span></button>
     <button data-tab="reminders"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Reminders</span></button>
     <button data-tab="more"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>More</span></button>
   </nav>
