@@ -29,6 +29,7 @@ import { searchSurahs, pushRecent } from './picker.js';
 import { initSetup } from './setupview.js';
 import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } from './reading.js';
 import { scrollBehavior } from './motion.js';
+import { initDhikr } from './dhikrview.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
@@ -324,7 +325,8 @@ let profile = null;
 let setup = null;
 /** The daily goal: the account's, else the one chosen in first-run setup on this phone. */
 const dailyGoal = () => profile?.goal() || setup?.goal() || 0;
-const TABS = ['home', 'welcome', 'profile', 'recite', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const dhikr = initDhikr();
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
 const UNDER_MORE = ['masjids', 'qibla', 'profile', 'support', 'welcome'];
 let home = null;
@@ -340,6 +342,7 @@ function showTab(name) {
   document.body.dataset.tab = name;
   store.set('tab', name);
   if (name === 'home') home?.render();
+  if (name === 'dhikr') dhikr.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
