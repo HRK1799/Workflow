@@ -933,10 +933,24 @@ button.need-btn[aria-pressed='true'] .need-icon { background: var(--sea); color:
 .dhikr-list li.with-extra { display: flex; align-items: center; }
 .dhikr-list li.with-extra > button.dhikr-row { flex: 1; min-width: 0; }
 button.mine-del { flex-shrink: 0; color: var(--muted); }
-#mineList:not([hidden]) { margin-bottom: 0.8rem; }
+#myAdhkarList:not([hidden]) { margin-bottom: 0.8rem; }
 .mine-form { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
 .mine-form label { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .mine-form label small { color: var(--muted); font-weight: 400; }
-.mine-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.mine-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
 .mine-form select, .mine-form input { width: 100%; min-width: 0; }
 .mine-form .note { margin: 0; }
+button.need-listen { margin: 0.6rem 0 0.2rem; }
+.need-audio-note { margin: 0.2rem 0 0.4rem; font-size: 0.82rem; }
+button.mine-btn { flex-shrink: 0; color: var(--muted); }
+.mine-h { margin: 0.4rem 0 0; font-size: 1rem; }
+.mine-save { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.55rem; }
+.mine-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.mine-parts[hidden] { display: none; }
+.mine-parts li { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.2rem 0.15rem 0.75rem; border-radius: 999px;
+  background: var(--sea-soft); color: var(--text); font-size: 0.88rem; font-weight: 600; }
+.mine-parts li button.mine-btn { width: 2rem; height: 2rem; min-height: 0; padding: 0.3rem; }
+.adhkar-when { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.dhikr-list li.with-extra .dhikr-row-end { display: none; }
+.dhikr-list li.with-extra button.dhikr-row { grid-template-columns: auto minmax(0, 1fr); padding-right: 0.2rem; }
+.dhikr-list li.with-extra button.mine-btn { width: 2.5rem; height: 2.5rem; padding: 0.5rem; }

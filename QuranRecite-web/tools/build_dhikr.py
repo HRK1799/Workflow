@@ -56,8 +56,22 @@ def hisn_texts():
             data = json.loads(get(f'https://www.hisnmuslim.com/api/ar/{c}.json'))
         except Exception as e:
             print(f'Hisn chapter {c}: {e}'); continue
-        texts += [norm(x['ARABIC_TEXT']) for x in list(data.values())[0]]
+        texts += [(x['ID'], norm(x['ARABIC_TEXT'])) for x in list(data.values())[0]]
     return texts
+
+# Entries whose Hisn al-Muslim item is the same narration with its instruction around the dua (so the recording
+# is longer than the dua but is this dua): the children's protection and the hand on the pain.
+SAME_NARRATION = {'pt-children', 'hl-pain'}
+
+def hisn_id(hisn, t, id=''):
+    """The Hisn al-Muslim item whose text holds t (the shortest such one), for its recording. Only when that item is
+    this dua (at most half as long again), so a recording is never a longer, different dua."""
+    n = norm(t)
+    hits = sorted((len(h), i) for i, h in hisn if n in h)
+    if not hits: return None
+    size, i = hits[0]
+    if len(n) < 12 and size != len(n): return None  # a short phrase inside a longer dua
+    return i if size <= 1.5 * len(n) or id in SAME_NARRATION else None
 
 def main():
     check_only = '--check-only' in sys.argv
@@ -69,12 +83,20 @@ def main():
         if d['quran']:
             e['ar'] = quran_text(d['quran'])
             e['quran'] = True
+            parts = d['quran'] if isinstance(d['quran'], list) else [d['quran']]
+            # For the recitation: the ayat, and whether the dua is only part of an ayah (the whole ayah is recited).
+            e['ayat'] = [[p[0], p[1]] for p in parts]
+            if any(len(p) == 4 for p in parts): e['partAyah'] = True
             print(f"{d['id']:22} {e['ar']}")
         texts = [s['ar'] for s in d['steps']] if d['steps'] else ([d['ar']] if not d['quran'] else [])
-        for t in texts:
+        for k, t in enumerate(texts):
             n = norm(t)
+            h = hisn_id(hisn, t, d['id'])
+            if h:
+                if d['steps']: e['steps'][k] = {**e['steps'][k], 'hisn': h}
+                else: e['hisn'] = h
             if len(n) < 12: continue  # short phrases (SubhanAllah…) are in every collection
-            if any(n in h for h in hisn): found += 1
+            if any(n in x for _, x in hisn): found += 1
             else: missing.append((d['id'], t))
         items.append(e)
     print(f'\n{len(items)} entries; {found} long hadith texts match Hisn al-Muslim; not in Hisn (check against their source):')
