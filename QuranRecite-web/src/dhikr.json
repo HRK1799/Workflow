@@ -68,7 +68,8 @@
    "en": "I seek Allah’s forgiveness (3 times). O Allah, You are Peace and from You is peace. Blessed are You, O Owner of majesty and honour.",
    "src": "Muslim 591",
    "n": 1,
-   "when": "After each obligatory prayer"
+   "when": "After each obligatory prayer",
+   "hisn": 66
   },
   {
    "id": "salah-tasbih",
@@ -84,7 +85,8 @@
      "ar": "سُبْحَانَ اللَّهِ",
      "tr": "SubhanAllah",
      "en": "Glory be to Allah",
-     "n": 33
+     "n": 33,
+     "hisn": 240
     },
     {
      "ar": "الْحَمْدُ لِلَّهِ",
@@ -96,13 +98,15 @@
      "ar": "اللَّهُ أَكْبَرُ",
      "tr": "Allahu Akbar",
      "en": "Allah is the Greatest",
-     "n": 33
+     "n": 33,
+     "hisn": 241
     },
     {
      "ar": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
      "tr": "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir",
      "en": "None has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is over all things capable.",
-     "n": 1
+     "n": 1,
+     "hisn": 93
     }
    ]
   },
@@ -114,7 +118,8 @@
    "tr": "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik",
    "en": "O Allah, help me to remember You, to thank You, and to worship You well.",
    "src": "Abu Dawud 1522; an-Nasa’i 1303",
-   "when": "At the end of each prayer"
+   "when": "At the end of each prayer",
+   "hisn": 59
   },
   {
    "id": "me-sayyid-istighfar",
@@ -126,7 +131,8 @@
    "src": "al-Bukhari 6306",
    "n": 1,
    "virtue": "The best way of seeking forgiveness: whoever says it with certainty in the day and dies before evening, or at night and dies before morning, is among the people of Paradise. (al-Bukhari 6306)",
-   "when": "Morning and evening"
+   "when": "Morning and evening",
+   "hisn": 79
   },
   {
    "id": "me-subhanallah-100",
@@ -138,7 +144,8 @@
    "src": "Muslim 2692; al-Bukhari 6405",
    "n": 100,
    "virtue": "No one brings on the Day of Resurrection anything better, except one who said the same or more. (Muslim 2692)",
-   "when": "Morning and evening"
+   "when": "Morning and evening",
+   "hisn": 91
   },
   {
    "id": "me-hasbiyallah",
@@ -149,7 +156,8 @@
    "en": "Allah is sufficient for me; none has the right to be worshipped but Him. In Him I put my trust, and He is the Lord of the Mighty Throne.",
    "src": "Abu Dawud 5081; Quran 9:129",
    "n": 7,
-   "when": "Morning and evening"
+   "when": "Morning and evening",
+   "hisn": 83
   },
   {
    "id": "me-raditu",
@@ -160,7 +168,8 @@
    "en": "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad ﷺ as my Prophet.",
    "src": "Abu Dawud 5072; at-Tirmidhi 3389",
    "n": 3,
-   "when": "Morning and evening"
+   "when": "Morning and evening",
+   "hisn": 87
   },
   {
    "id": "me-bismillah",
@@ -172,7 +181,8 @@
    "src": "Abu Dawud 5088; at-Tirmidhi 3388",
    "n": 3,
    "virtue": "Nothing will harm him. (at-Tirmidhi 3388)",
-   "when": "Morning and evening"
+   "when": "Morning and evening",
+   "hisn": 86
   },
   {
    "id": "me-kalimat",
@@ -183,7 +193,8 @@
    "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
    "src": "Muslim 2709; at-Tirmidhi 3604",
    "n": 3,
-   "when": "Evening"
+   "when": "Evening",
+   "hisn": 216
   },
   {
    "id": "me-afiyah",
@@ -235,7 +246,8 @@
    "en": "O Allah, whatever blessing I or any of Your creation have reached this morning is from You alone, without partner. To You is all praise and to You is all thanks.",
    "src": "Abu Dawud 5073",
    "virtue": "Whoever says it in the morning has given thanks for that day. (Abu Dawud 5073)",
-   "when": "Morning (evening: ma amsa)"
+   "when": "Morning (evening: ma amsa)",
+   "hisn": 81
   },
   {
    "id": "me-alim-ghayb",
@@ -258,7 +270,69 @@
    "n": 3,
    "virtue": "They will suffice you against everything. (Abu Dawud 5082)",
    "when": "Morning and evening",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     112,
+     1
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     112,
+     3
+    ],
+    [
+     112,
+     4
+    ],
+    [
+     113,
+     1
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     113,
+     3
+    ],
+    [
+     113,
+     4
+    ],
+    [
+     113,
+     5
+    ],
+    [
+     114,
+     1
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     114,
+     4
+    ],
+    [
+     114,
+     5
+    ],
+    [
+     114,
+     6
+    ]
+   ]
   },
   {
    "id": "me-tahlil-100",
@@ -270,7 +344,8 @@
    "src": "al-Bukhari 6403; Muslim 2691",
    "n": 100,
    "virtue": "Like freeing ten slaves; a hundred good deeds are written, a hundred sins are erased, and it is a protection from Shaytan that day until evening. (al-Bukhari 6403)",
-   "when": "In the day"
+   "when": "In the day",
+   "hisn": 93
   },
   {
    "id": "pr-subhanallah",
@@ -281,7 +356,8 @@
    "en": "Glory be to Allah.",
    "src": "Muslim 2698",
    "n": 100,
-   "virtue": "A thousand good deeds are written for him, or a thousand sins are erased. (Muslim 2698)"
+   "virtue": "A thousand good deeds are written for him, or a thousand sins are erased. (Muslim 2698)",
+   "hisn": 240
   },
   {
    "id": "pr-alhamdulillah",
@@ -300,7 +376,8 @@
    "ar": "اللَّهُ أَكْبَرُ",
    "tr": "Allahu Akbar",
    "en": "Allah is the Greatest.",
-   "src": "al-Bukhari 6329; Muslim 597"
+   "src": "al-Bukhari 6329; Muslim 597",
+   "hisn": 241
   },
   {
    "id": "pr-tahlil",
@@ -310,7 +387,8 @@
    "tr": "La ilaha illallah",
    "en": "None has the right to be worshipped but Allah.",
    "src": "at-Tirmidhi 3383",
-   "virtue": "The best remembrance is “La ilaha illallah”. (at-Tirmidhi 3383)"
+   "virtue": "The best remembrance is “La ilaha illallah”. (at-Tirmidhi 3383)",
+   "hisn": 245
   },
   {
    "id": "pr-azim",
@@ -361,7 +439,8 @@
    "en": "Glory be to Allah and praise be to Him, as many as His creation, as much as pleases Him, as heavy as His Throne, and as much as the ink of His words.",
    "src": "Muslim 2726",
    "n": 3,
-   "when": "Morning"
+   "when": "Morning",
+   "hisn": 94
   },
   {
    "id": "pr-subhan-hamd",
@@ -465,7 +544,8 @@
    "tr": "Allahumma inni zalamtu nafsi zulman kathira, wa la yaghfirudh-dhunuba illa ant, faghfir li maghfiratan min 'indik, warhamni, innaka antal-Ghafurur-Rahim",
    "en": "O Allah, I have wronged myself greatly, and none forgives sins but You, so forgive me with forgiveness from You and have mercy on me; You are the Forgiving, the Merciful.",
    "src": "al-Bukhari 834; Muslim 2705",
-   "when": "At the end of the prayer"
+   "when": "At the end of the prayer",
+   "hisn": 57
   },
   {
    "id": "fo-majlis",
@@ -476,7 +556,8 @@
    "en": "Glory be to You, O Allah, and praise be to You. I bear witness that none has the right to be worshipped but You. I seek Your forgiveness and repent to You.",
    "src": "at-Tirmidhi 3433; Abu Dawud 4859",
    "virtue": "He is forgiven what happened in that gathering. (at-Tirmidhi 3433)",
-   "when": "Before leaving a gathering"
+   "when": "Before leaving a gathering",
+   "hisn": 15
   },
   {
    "id": "fo-bihamdihi",
@@ -505,7 +586,8 @@
    "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
    "tr": "Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad, kama sallayta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala ali Muhammad, kama barakta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid",
    "en": "O Allah, send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious.",
-   "src": "al-Bukhari 3370"
+   "src": "al-Bukhari 3370",
+   "hisn": 53
   },
   {
    "id": "sa-sallallahu",
@@ -526,7 +608,8 @@
    "en": "O Allah, send blessings and peace upon our Prophet Muhammad.",
    "src": "Abu Dawud 1047",
    "virtue": "“Send many blessings upon me on Friday, for your blessings are shown to me.” (Abu Dawud 1047)",
-   "when": "Especially on Friday"
+   "when": "Especially on Friday",
+   "hisn": 98
   },
   {
    "id": "ha-hamm",
@@ -535,7 +618,8 @@
    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ",
    "tr": "Allahumma inni a'udhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijal",
    "en": "O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by men.",
-   "src": "al-Bukhari 6369"
+   "src": "al-Bukhari 6369",
+   "hisn": 121
   },
   {
    "id": "ha-karb",
@@ -555,7 +639,8 @@
    "tr": "Allahumma rahmataka arju fala takilni ila nafsi tarfata 'ayn, wa aslih li sha'ni kullah, la ilaha illa ant",
    "en": "O Allah, it is Your mercy I hope for, so do not leave me to myself even for the blink of an eye, and set right all my affairs. None has the right to be worshipped but You.",
    "src": "Abu Dawud 5090",
-   "when": "In distress"
+   "when": "In distress",
+   "hisn": 123
   },
   {
    "id": "ha-rabbi",
@@ -565,7 +650,8 @@
    "tr": "Allahu Allahu Rabbi la ushriku bihi shay'a",
    "en": "Allah, Allah is my Lord; I associate nothing with Him.",
    "src": "Abu Dawud 1525; Ibn Majah 3882",
-   "when": "In distress"
+   "when": "In distress",
+   "hisn": 125
   },
   {
    "id": "ha-sahl",
@@ -575,7 +661,8 @@
    "tr": "Allahumma la sahla illa ma ja'altahu sahla, wa anta taj'alul-hazna idha shi'ta sahla",
    "en": "O Allah, nothing is easy except what You make easy, and You make the difficult easy if You will.",
    "src": "Ibn Hibban 974",
-   "when": "When something is difficult"
+   "when": "When something is difficult",
+   "hisn": 139
   },
   {
    "id": "ha-musibah",
@@ -586,7 +673,8 @@
    "en": "To Allah we belong and to Him we return. O Allah, reward me in my affliction and replace it for me with something better.",
    "src": "Muslim 918",
    "virtue": "Allah replaces it with something better. (Muslim 918)",
-   "when": "When an affliction strikes"
+   "when": "When an affliction strikes",
+   "hisn": 154
   },
   {
    "id": "ha-qadar",
@@ -596,7 +684,8 @@
    "tr": "Qadarullahi wa ma sha'a fa'al",
    "en": "It is Allah’s decree, and He does what He wills.",
    "src": "Muslim 2664",
-   "when": "When something you dislike happens"
+   "when": "When something you dislike happens",
+   "hisn": 144
   },
   {
    "id": "ha-jabr",
@@ -606,7 +695,8 @@
    "tr": "Allahummaghfir li, warhamni, wahdini, wajburni, wa 'afini, warzuqni, warfa'ni",
    "en": "O Allah, forgive me, have mercy on me, guide me, mend me, grant me well-being, provide for me and raise me.",
    "src": "Ibn Majah 898; at-Tirmidhi 284",
-   "when": "Between the two prostrations"
+   "when": "Between the two prostrations",
+   "hisn": 49
   },
   {
    "id": "ha-hasbuna",
@@ -616,7 +706,8 @@
    "tr": "Hasbunallahu wa ni'mal-wakil",
    "en": "Allah is sufficient for us, and He is the best Disposer of affairs.",
    "src": "al-Bukhari 4563; Quran 3:173",
-   "virtue": "Ibrahim said it when he was thrown into the fire. (al-Bukhari 4563)"
+   "virtue": "Ibrahim said it when he was thrown into the fire. (al-Bukhari 4563)",
+   "hisn": 128
   },
   {
    "id": "ha-hasbi",
@@ -637,7 +728,8 @@
    "en": "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand; Your command over me is done and Your decree over me is just. I ask You by every name that is Yours, by which You named Yourself, or revealed in Your Book, or taught to any of Your creation, or kept with You in the knowledge of the unseen, to make the Quran the spring of my heart, the light of my chest, the removal of my sadness and the end of my worry.",
    "src": "Ahmad 3712",
    "virtue": "Allah takes away his worry and grief and replaces it with joy. (Ahmad 3712)",
-   "when": "In worry and grief"
+   "when": "In worry and grief",
+   "hisn": 120
   },
   {
    "id": "ha-yunus",
@@ -648,7 +740,14 @@
    "en": "There is no deity except You; glory be to You. Indeed, I have been of the wrongdoers.",
    "src": "Quran 21:87; at-Tirmidhi 3505",
    "virtue": "No Muslim calls upon Allah with it for anything except that He answers him. (at-Tirmidhi 3505)",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     21,
+     87
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pv-halal",
@@ -659,7 +758,8 @@
    "en": "O Allah, suffice me with what is lawful instead of what is unlawful, and make me independent by Your grace of all besides You.",
    "src": "at-Tirmidhi 3563",
    "virtue": "Even if he had a debt like a mountain, Allah would settle it for him. (at-Tirmidhi 3563)",
-   "when": "For debt"
+   "when": "For debt",
+   "hisn": 136
   },
   {
    "id": "pv-ilm",
@@ -669,7 +769,8 @@
    "tr": "Allahumma inni as'aluka 'ilman nafi'a, wa rizqan tayyiba, wa 'amalan mutaqabbala",
    "en": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.",
    "src": "Ibn Majah 925",
-   "when": "After Fajr"
+   "when": "After Fajr",
+   "hisn": 95
   },
   {
    "id": "pv-hasanah",
@@ -680,7 +781,14 @@
    "en": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
    "src": "Quran 2:201; al-Bukhari 4522",
    "virtue": "The dua the Prophet ﷺ made most often. (al-Bukhari 6389)",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     201
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pv-huda",
@@ -699,7 +807,14 @@
    "tr": "The dua of Musa: Rabbi inni lima anzalta ilayya min khayrin faqir",
    "en": "My Lord, I am in need of whatever good You send down to me.",
    "src": "Quran 28:24",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     28,
+     24
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pv-zidni",
@@ -709,7 +824,14 @@
    "tr": "Rabbi zidni 'ilma",
    "en": "My Lord, increase me in knowledge.",
    "src": "Quran 20:114",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     20,
+     114
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pv-jannah",
@@ -718,7 +840,8 @@
    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
    "tr": "Allahumma inni as'alukal-jannata wa a'udhu bika minan-nar",
    "en": "O Allah, I ask You for Paradise and seek refuge in You from the Fire.",
-   "src": "Abu Dawud 792; Ibn Majah 910"
+   "src": "Abu Dawud 792; Ibn Majah 910",
+   "hisn": 61
   },
   {
    "id": "pv-faqr",
@@ -739,7 +862,14 @@
    "tr": "Rabbana atina min ladunka rahmah",
    "en": "Our Lord, grant us mercy from Yourself and prepare for us right guidance in our affair.",
    "src": "Quran 18:10",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     18,
+     10
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pv-sabr",
@@ -749,7 +879,14 @@
    "tr": "Rabbana afrigh ‘alayna sabra",
    "en": "Our Lord, pour upon us patience, make our feet firm and give us victory over the disbelieving people.",
    "src": "Quran 2:250",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     250
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pt-kursi",
@@ -761,7 +898,13 @@
    "src": "al-Bukhari 2311; an-Nasa’i, al-Kubra 9928",
    "virtue": "A guardian from Allah stays with you and no devil comes near you until morning. (al-Bukhari 2311)",
    "when": "Before sleep, and after each obligatory prayer",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     255
+    ]
+   ]
   },
   {
    "id": "pt-ta-awwudh",
@@ -771,7 +914,8 @@
    "tr": "A'udhu billahi minash-shaytanir-rajim",
    "en": "I seek refuge in Allah from Shaytan, the accursed.",
    "src": "al-Bukhari 3282; Quran 16:98",
-   "when": "When angry, and before reciting"
+   "when": "When angry, and before reciting",
+   "hisn": 193
   },
   {
    "id": "pt-fitan",
@@ -781,7 +925,8 @@
    "tr": "Allahumma inni a'udhu bika min 'adhabil-qabr, wa min 'adhabi jahannam, wa min fitnatil-mahya wal-mamat, wa min sharri fitnatil-masihid-dajjal",
    "en": "O Allah, I seek refuge in You from the punishment of the grave, from the punishment of Hell, from the trials of life and death, and from the evil of the trial of the False Messiah.",
    "src": "Muslim 588",
-   "when": "After the last tashahhud"
+   "when": "After the last tashahhud",
+   "hisn": 55
   },
   {
    "id": "pt-shirk",
@@ -790,7 +935,8 @@
    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ",
    "tr": "Allahumma inni a'udhu bika an ushrika bika wa ana a'lam, wa astaghfiruka lima la a'lam",
    "en": "O Allah, I seek refuge in You from knowingly associating anything with You, and I seek Your forgiveness for what I do not know.",
-   "src": "al-Bukhari, al-Adab al-Mufrad 716"
+   "src": "al-Bukhari, al-Adab al-Mufrad 716",
+   "hisn": 203
   },
   {
    "id": "pt-home",
@@ -801,7 +947,8 @@
    "en": "In the name of Allah, I put my trust in Allah, and there is no might nor power except with Allah.",
    "src": "Abu Dawud 5095; at-Tirmidhi 3426",
    "virtue": "It is said to him: you are guided, sufficed and protected. (Abu Dawud 5095)",
-   "when": "Leaving home"
+   "when": "Leaving home",
+   "hisn": 16
   },
   {
    "id": "pt-nuhur",
@@ -811,7 +958,8 @@
    "tr": "Allahumma inna naj'aluka fi nuhurihim, wa na'udhu bika min shururihim",
    "en": "O Allah, we place You before them and seek refuge in You from their evil.",
    "src": "Abu Dawud 1537",
-   "when": "When you fear people"
+   "when": "When you fear people",
+   "hisn": 126
   },
   {
    "id": "pt-ikfini",
@@ -821,7 +969,8 @@
    "tr": "Allahummakfinihim bima shi't",
    "en": "O Allah, suffice me against them however You will.",
    "src": "Muslim 3005",
-   "when": "When you fear people"
+   "when": "When you fear people",
+   "hisn": 132
   },
   {
    "id": "pt-ghadab",
@@ -868,7 +1017,18 @@
    "tr": "Rabbi a‘udhu bika min hamazatish-shayatin",
    "en": "My Lord, I seek refuge in You from the incitements of the devils, and I seek refuge in You, my Lord, lest they be present with me.",
    "src": "Quran 23:97–98",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     23,
+     97
+    ],
+    [
+     23,
+     98
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "sl-fatimah",
@@ -884,7 +1044,8 @@
      "ar": "سُبْحَانَ اللَّهِ",
      "tr": "SubhanAllah",
      "en": "Glory be to Allah",
-     "n": 33
+     "n": 33,
+     "hisn": 240
     },
     {
      "ar": "الْحَمْدُ لِلَّهِ",
@@ -896,7 +1057,8 @@
      "ar": "اللَّهُ أَكْبَرُ",
      "tr": "Allahu Akbar",
      "en": "Allah is the Greatest",
-     "n": 34
+     "n": 34,
+     "hisn": 241
     }
    ]
   },
@@ -908,7 +1070,8 @@
    "tr": "Bismika Allahumma amutu wa ahya",
    "en": "In Your name, O Allah, I die and I live.",
    "src": "al-Bukhari 6324",
-   "when": "Before sleep"
+   "when": "Before sleep",
+   "hisn": 105
   },
   {
    "id": "sl-qini",
@@ -919,7 +1082,8 @@
    "en": "O Allah, protect me from Your punishment on the Day You resurrect Your servants.",
    "src": "Abu Dawud 5045; at-Tirmidhi 3398",
    "n": 3,
-   "when": "Before sleep"
+   "when": "Before sleep",
+   "hisn": 104
   },
   {
    "id": "sl-janbi",
@@ -929,7 +1093,8 @@
    "tr": "Bismika Rabbi wada'tu janbi, wa bika arfa'uh, fa in amsakta nafsi farhamha, wa in arsaltaha fahfazha bima tahfazu bihi 'ibadakas-salihin",
    "en": "In Your name, my Lord, I lay down my side and by You I raise it. If You take my soul, have mercy on it, and if You send it back, protect it as You protect Your righteous servants.",
    "src": "al-Bukhari 6320",
-   "when": "Before sleep"
+   "when": "Before sleep",
+   "hisn": 102
   },
   {
    "id": "sl-baqarah",
@@ -941,7 +1106,17 @@
    "src": "al-Bukhari 5009",
    "virtue": "They suffice him. (al-Bukhari 5009)",
    "when": "At night",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     285
+    ],
+    [
+     2,
+     286
+    ]
+   ]
   },
   {
    "id": "sl-istaygaz",
@@ -962,7 +1137,14 @@
    "tr": "Adam and Hawwa: Rabbana zalamna anfusana",
    "en": "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy on us, we will surely be among the losers.",
    "src": "Quran 7:23",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     7,
+     23
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-nuh",
@@ -972,7 +1154,14 @@
    "tr": "Nuh: Rabbighfir li wa liwalidayya",
    "en": "My Lord, forgive me and my parents and whoever enters my house a believer, and the believing men and believing women.",
    "src": "Quran 71:28",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     71,
+     28
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-ibrahim-salah",
@@ -982,7 +1171,13 @@
    "tr": "Ibrahim: Rabbij‘alni muqimas-salah",
    "en": "My Lord, make me an establisher of prayer, and from my descendants. Our Lord, accept my supplication.",
    "src": "Quran 14:40",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     14,
+     40
+    ]
+   ]
   },
   {
    "id": "pq-ibrahim-qabul",
@@ -992,7 +1187,14 @@
    "tr": "Ibrahim and Isma‘il: Rabbana taqabbal minna",
    "en": "Our Lord, accept this from us; You are the All-Hearing, the All-Knowing.",
    "src": "Quran 2:127",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     127
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-ibrahim-hukm",
@@ -1002,7 +1204,13 @@
    "tr": "Ibrahim: Rabbi hab li hukman",
    "en": "My Lord, grant me wisdom and join me with the righteous.",
    "src": "Quran 26:83",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     26,
+     83
+    ]
+   ]
   },
   {
    "id": "pq-musa-sadr",
@@ -1012,7 +1220,26 @@
    "tr": "Musa: Rabbishrah li sadri",
    "en": "My Lord, expand my chest for me, ease my task for me, and untie the knot from my tongue so they may understand my speech.",
    "src": "Quran 20:25–28",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     20,
+     25
+    ],
+    [
+     20,
+     26
+    ],
+    [
+     20,
+     27
+    ],
+    [
+     20,
+     28
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-ayyub",
@@ -1022,7 +1249,14 @@
    "tr": "Ayyub: Anni massaniyad-durr",
    "en": "Indeed, adversity has touched me, and You are the Most Merciful of the merciful.",
    "src": "Quran 21:83",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     21,
+     83
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-zakariyya",
@@ -1032,7 +1266,14 @@
    "tr": "Zakariyya: Rabbi la tadharni farda",
    "en": "My Lord, do not leave me alone, and You are the best of inheritors.",
    "src": "Quran 21:89",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     21,
+     89
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-sulayman",
@@ -1042,7 +1283,14 @@
    "tr": "Sulayman: Rabbi awzi‘ni an ashkura ni‘matak",
    "en": "My Lord, enable me to be grateful for Your favour which You have bestowed upon me and upon my parents, and to do righteousness that pleases You, and admit me by Your mercy among Your righteous servants.",
    "src": "Quran 27:19",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     27,
+     19
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-yusuf",
@@ -1052,7 +1300,14 @@
    "tr": "Yusuf: Tawaffani musliman wa alhiqni bis-salihin",
    "en": "Creator of the heavens and the earth, You are my protector in this world and the Hereafter. Let me die a Muslim and join me with the righteous.",
    "src": "Quran 12:101",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     12,
+     101
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-nuh-ilm",
@@ -1062,7 +1317,14 @@
    "tr": "Nuh: Rabbi inni a‘udhu bika an as’alaka ma laysa li bihi ‘ilm",
    "en": "My Lord, I seek refuge in You from asking You that of which I have no knowledge. Unless You forgive me and have mercy on me, I will be among the losers.",
    "src": "Quran 11:47",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     11,
+     47
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-isa",
@@ -1072,7 +1334,14 @@
    "tr": "Isa: Warzuqna wa anta khayrur-raziqin",
    "en": "O Allah, our Lord, send down to us a table from heaven to be a festival for us… and provide for us, and You are the best of providers.",
    "src": "Quran 5:114",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     5,
+     114
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "pq-lut",
@@ -1082,7 +1351,13 @@
    "tr": "Lut: Rabbi najjini wa ahli",
    "en": "My Lord, save me and my family from what they do.",
    "src": "Quran 26:169",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     26,
+     169
+    ]
+   ]
   },
   {
    "id": "pq-shuayb",
@@ -1092,7 +1367,14 @@
    "tr": "Shu‘ayb: Wa ma tawfiqi illa billah",
    "en": "My success is only through Allah. Upon Him I rely, and to Him I turn.",
    "src": "Quran 11:88",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     11,
+     88
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-walidayn",
@@ -1102,7 +1384,14 @@
    "tr": "Rabbirhamhuma kama rabbayani saghira",
    "en": "My Lord, have mercy upon them as they brought me up when I was small.",
    "src": "Quran 17:24",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     17,
+     24
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-azwaj",
@@ -1112,7 +1401,14 @@
    "tr": "Rabbana hab lana min azwajina",
    "en": "Our Lord, grant us from among our spouses and offspring comfort to our eyes, and make us leaders for the righteous.",
    "src": "Quran 25:74",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     25,
+     74
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-tuzigh",
@@ -1122,7 +1418,13 @@
    "tr": "Rabbana la tuzigh qulubana",
    "en": "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself; You are the Bestower.",
    "src": "Quran 3:8",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     3,
+     8
+    ]
+   ]
   },
   {
    "id": "qd-baqarah-286",
@@ -1132,7 +1434,14 @@
    "tr": "Rabbana la tu’akhidhna in nasina",
    "en": "Our Lord, do not take us to task if we forget or err… pardon us, forgive us and have mercy on us. You are our Protector, so give us victory over the disbelieving people.",
    "src": "Quran 2:286",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     2,
+     286
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-rahimin",
@@ -1142,7 +1451,14 @@
    "tr": "Rabbighfir warham wa anta khayrur-rahimin",
    "en": "My Lord, forgive and have mercy, and You are the best of the merciful.",
    "src": "Quran 23:118",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     23,
+     118
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-aal-imran",
@@ -1152,7 +1468,14 @@
    "tr": "Rabbana innana amanna faghfir lana",
    "en": "Our Lord, we have believed, so forgive us our sins and protect us from the punishment of the Fire.",
    "src": "Quran 3:16",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     3,
+     16
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-thabbit",
@@ -1162,7 +1485,14 @@
    "tr": "Rabbanaghfir lana dhunubana wa israfana fi amrina",
    "en": "Our Lord, forgive us our sins and our excesses in our affairs, make our feet firm, and give us victory over the disbelieving people.",
    "src": "Quran 3:147",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     3,
+     147
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-sabr-muslimin",
@@ -1172,7 +1502,14 @@
    "tr": "Rabbana afrigh ‘alayna sabran wa tawaffana muslimin",
    "en": "Our Lord, pour upon us patience and let us die as Muslims.",
    "src": "Quran 7:126",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     7,
+     126
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-ikhwan",
@@ -1182,7 +1519,14 @@
    "tr": "Rabbanaghfir lana wa li-ikhwanina",
    "en": "Our Lord, forgive us and our brothers who preceded us in faith, and put not in our hearts resentment toward those who believe. Our Lord, You are Kind and Merciful.",
    "src": "Quran 59:10",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     59,
+     10
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-tawakkul",
@@ -1192,7 +1536,14 @@
    "tr": "‘Alayka tawakkalna wa ilayka anabna",
    "en": "Our Lord, upon You we have relied, to You we have returned, and to You is the destination.",
    "src": "Quran 60:4",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     60,
+     4
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-nur",
@@ -1202,7 +1553,14 @@
    "tr": "Rabbana atmim lana nurana",
    "en": "Our Lord, perfect for us our light and forgive us; You are over all things capable.",
    "src": "Quran 66:8",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     66,
+     8
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-mudkhal",
@@ -1212,7 +1570,14 @@
    "tr": "Rabbi adkhilni mudkhala sidq",
    "en": "My Lord, cause me to enter a sound entrance and to exit a sound exit, and grant me from Yourself a supporting authority.",
    "src": "Quran 17:80",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     17,
+     80
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-shukr",
@@ -1222,7 +1587,14 @@
    "tr": "Rabbi awzi‘ni an ashkura (Al-Ahqaf)",
    "en": "My Lord, enable me to be grateful for Your favour… and make righteous for me my offspring. I have repented to You, and I am of the Muslims.",
    "src": "Quran 46:15",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     46,
+     15
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-hasbunallah-tawbah",
@@ -1232,7 +1604,14 @@
    "tr": "Hasbiyallahu la ilaha illa huwa (At-Tawbah)",
    "en": "Allah is sufficient for me; there is no deity except Him. Upon Him I have relied, and He is the Lord of the Great Throne.",
    "src": "Quran 9:129",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     9,
+     129
+    ]
+   ],
+   "partAyah": true
   },
   {
    "id": "qd-fatihah",
@@ -1242,7 +1621,17 @@
    "tr": "Al-Fatihah: Ihdinas-siratal-mustaqim",
    "en": "Guide us to the straight path — the path of those upon whom You have bestowed favour, not of those who have earned anger or of those who are astray.",
    "src": "Quran 1:6–7",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ]
   },
   {
    "id": "gu-muqallib",
@@ -1340,13 +1729,15 @@
      "ar": "بِسْمِ اللَّهِ",
      "tr": "Bismillah",
      "en": "In the name of Allah",
-     "n": 3
+     "n": 3,
+     "hisn": 9
     },
     {
      "ar": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
      "tr": "A'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir",
      "en": "I seek refuge in Allah and His power from the evil of what I feel and what I fear.",
-     "n": 7
+     "n": 7,
+     "hisn": 243
     }
    ]
   },
@@ -1380,7 +1771,37 @@
    "src": "Quran 1; al-Bukhari 5736",
    "virtue": "A companion recited it over a man who had been stung and he recovered; the Prophet ﷺ said: “How did you know that it is a ruqyah?” (al-Bukhari 5736)",
    "when": "Recited over someone who is ill",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ]
   },
   {
    "id": "hl-muawwidhat",
@@ -1391,7 +1812,53 @@
    "en": "Say: I seek refuge in the Lord of daybreak… Say: I seek refuge in the Lord of mankind…",
    "src": "al-Bukhari 5016; Muslim 2192",
    "when": "When ill: the Prophet ﷺ recited them over himself and blew lightly into his hands, then wiped them over his body",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     113,
+     1
+    ],
+    [
+     113,
+     2
+    ],
+    [
+     113,
+     3
+    ],
+    [
+     113,
+     4
+    ],
+    [
+     113,
+     5
+    ],
+    [
+     114,
+     1
+    ],
+    [
+     114,
+     2
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     114,
+     4
+    ],
+    [
+     114,
+     5
+    ],
+    [
+     114,
+     6
+    ]
+   ]
   },
   {
    "id": "hl-la-bas",
@@ -1401,7 +1868,8 @@
    "tr": "La ba'sa, tahurun in sha' Allah",
    "en": "No harm: may it be a purification, if Allah wills.",
    "src": "al-Bukhari 3616",
-   "when": "Visiting someone who is ill"
+   "when": "Visiting someone who is ill",
+   "hisn": 147
   },
   {
    "id": "hl-asal",
@@ -1413,7 +1881,8 @@
    "src": "Abu Dawud 3106; at-Tirmidhi 2083",
    "n": 7,
    "virtue": "Unless the time of his death has come, Allah will cure him of that illness. (Abu Dawud 3106)",
-   "when": "Visiting someone who is ill"
+   "when": "Visiting someone who is ill",
+   "hisn": 148
   },
   {
    "id": "hl-rafiq",
@@ -1423,7 +1892,8 @@
    "tr": "Allahummaghfir li, warhamni, wa alhiqni bir-rafiqil-a'la",
    "en": "O Allah, forgive me, have mercy on me, and join me with the highest companions.",
    "src": "al-Bukhari 5674; Muslim 2444",
-   "when": "In a serious illness: among the last words of the Prophet ﷺ"
+   "when": "In a serious illness: among the last words of the Prophet ﷺ",
+   "hisn": 150
   },
   {
    "id": "tr-riding",
@@ -1433,7 +1903,8 @@
    "tr": "Bismillah, walhamdu lillah. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Alhamdulillah, Alhamdulillah, Alhamdulillah. Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanakallahumma inni zalamtu nafsi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant",
    "en": "In the name of Allah, and all praise is for Allah. Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. All praise is for Allah (three times). Allah is the Greatest (three times). Glory be to You, O Allah: I have wronged myself, so forgive me, for none forgives sins but You.",
    "src": "Abu Dawud 2602; at-Tirmidhi 3446",
-   "when": "When you get on a car, train, plane or animal"
+   "when": "When you get on a car, train, plane or animal",
+   "hisn": 206
   },
   {
    "id": "tr-safar",
@@ -1443,7 +1914,8 @@
    "tr": "Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-'amali ma tarda. Allahumma hawwin 'alayna safarana hadha watwi 'anna bu'dah. Allahumma antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a'udhu bika min wa'tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahl",
    "en": "Allah is the Greatest (three times). Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. O Allah, we ask You on this journey for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and fold up its distance for us. O Allah, You are the Companion on the journey and the One who looks after the family. O Allah, I seek refuge in You from the hardship of travel, from a saddening sight, and from an ill return to property and family.",
    "src": "Muslim 1342",
-   "when": "Setting out on a journey"
+   "when": "Setting out on a journey",
+   "hisn": 207
   },
   {
    "id": "tr-return",
@@ -1463,7 +1935,8 @@
    "tr": "U'idhukuma bikalimatillahit-tammah, min kulli shaytanin wa hammah, wa min kulli 'aynin lammah",
    "en": "I seek protection for you both in the perfect words of Allah, from every devil and every poisonous creature, and from every harmful eye.",
    "src": "al-Bukhari 3371",
-   "when": "Over your children: the Prophet ﷺ said it over al-Hasan and al-Husayn. For one child: u‘idhuka"
+   "when": "Over your children: the Prophet ﷺ said it over al-Hasan and al-Husayn. For one child: u‘idhuka",
+   "hisn": 146
   },
   {
    "id": "gu-amantu",
@@ -1473,7 +1946,8 @@
    "tr": "Amantu billahi wa rusulih",
    "en": "I believe in Allah and His messengers.",
    "src": "Muslim 134",
-   "when": "When whispers of doubt about faith come; seek refuge in Allah and turn away from them"
+   "when": "When whispers of doubt about faith come; seek refuge in Allah and turn away from them",
+   "hisn": 134
   },
   {
    "id": "gu-awwal",
@@ -1484,7 +1958,13 @@
    "en": "He is the First and the Last, the Most High and the Most Near, and He knows all things.",
    "src": "Quran 57:3; Abu Dawud 5110",
    "when": "When whispers of doubt come",
-   "quran": true
+   "quran": true,
+   "ayat": [
+    [
+     57,
+     3
+    ]
+   ]
   }
  ],
  "needs": [

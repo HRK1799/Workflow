@@ -416,6 +416,8 @@
         <div id="needsGrid" class="needs-grid"></div>
         <div id="needPanel" class="need-panel" hidden>
           <div class="need-head"><h3 id="needName"></h3><button id="needClose" class="icon-only" aria-label="Close this need"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <button id="needListen" class="primary need-listen"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span>Listen to all</span></button>
+          <p class="note need-audio-note">Duas from the hadith are recited by Hisn al-Muslim’s recordings, Quranic ones by your reciter. Tap a dua to count it.</p>
           <ul id="needList" class="dhikr-list"></ul>
         </div>
         <p id="needsMsg" class="note" aria-live="polite"></p>
@@ -423,18 +425,23 @@
 
       <section class="card" id="mineCard" aria-labelledby="mineTitle">
         <h2 class="card-title" id="mineTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>My adhkar from the Quran</h2>
-        <p class="note">Choose a surah and the ayat to repeat. They open in the counter, and stay on this phone.</p>
-        <ul id="mineList" class="dhikr-list"></ul>
+        <p class="note">Put ayat together in a bundle, from one surah or several, to read and listen to with your reciter, or to repeat in the counter. Kept on this phone.</p>
+        <ul id="myAdhkarList" class="dhikr-list"></ul>
         <form id="mineForm" class="mine-form" novalidate>
+          <h3 class="mine-h">New bundle</h3>
           <label class="mine-surah">Surah<select id="mineSurah" required></select></label>
           <div class="mine-range">
             <label>From ayah<input id="mineFrom" type="number" inputmode="numeric" min="1" value="1" required></label>
             <label>To ayah<input id="mineTo" type="number" inputmode="numeric" min="1" value="1" required></label>
-            <label>Times<input id="mineN" type="number" inputmode="numeric" min="1" max="9999" placeholder="Any"></label>
           </div>
-          <label class="mine-name"><span>Name <small>(optional)</small></span><input id="mineName" type="text" maxlength="60" placeholder="e.g. Ayat al-Kursi" autocomplete="off"></label>
           <p id="mineHint" class="note"></p>
-          <div class="row"><button id="mineAdd" type="submit" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add to my adhkar</span></button></div>
+          <div class="row"><button id="minePart" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add these ayat</span></button></div>
+          <ul id="mineParts" class="mine-parts" aria-label="Ayat in this bundle"></ul>
+          <div class="mine-save">
+            <label class="mine-name"><span>Name <small>(optional)</small></span><input id="mineName" type="text" maxlength="60" placeholder="e.g. My morning ayat" autocomplete="off"></label>
+            <label class="mine-times"><span>Times <small>(counter)</small></span><input id="mineN" type="number" inputmode="numeric" min="1" max="9999" placeholder="Any"></label>
+          </div>
+          <div class="row"><button id="mineAdd" type="submit" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save bundle</span></button></div>
           <p id="mineMsg" class="note" aria-live="polite"></p>
         </form>
       </section>
@@ -787,9 +794,11 @@
       </div>
       <div class="adhkar-bar"><i id="adhkarBar"></i></div>
       <p id="adhkarEveningNote" class="adhkar-note" hidden>In the evening, say the evening wording the source gives in [brackets].</p>
+      <p id="adhkarWhen" class="adhkar-when" hidden></p>
       <p id="adhkarAr" class="adhkar-ar" lang="ar" dir="rtl"></p>
-      <details class="adhkar-tr"><summary>Transliteration</summary><p id="adhkarTr"></p></details>
+      <details class="adhkar-tr" id="adhkarTrWrap"><summary>Transliteration</summary><p id="adhkarTr"></p></details>
       <p id="adhkarEn" class="adhkar-en"></p>
+      <p id="adhkarItemNote" class="adhkar-note" hidden></p>
       <div class="adhkar-dock">
       <button id="adhkarCount" class="adhkar-count" aria-live="polite"><b id="adhkarLeft">1</b><span id="adhkarCountLabel">time · tap to count</span></button>
       <div class="adhkar-controls">
@@ -803,7 +812,7 @@
         <label class="check">Recording <select id="adhkarMode"><option value="once">once each</option><option value="count">as many times as it is said</option></select></label>
       </div>
       <p id="adhkarStatus" class="note" aria-live="polite"></p>
-      <p class="note adhkar-source">Text, translation and recitation: <a id="adhkarSourceLink" target="_blank" rel="noopener">Hisn al-Muslim, hisnmuslim.com</a> · <span id="adhkarNo"></span></p>
+      <p class="note adhkar-source"><span id="adhkarSourceLabel">Text, translation and recitation:</span> <a id="adhkarSourceLink" target="_blank" rel="noopener">Hisn al-Muslim, hisnmuslim.com</a> · <span id="adhkarNo"></span></p>
     </div>
   </div>
   <div id="cropper" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cropTitle">
