@@ -890,4 +890,13 @@ button.dhikr-tap:active { transform: scale(0.93); }
 .dhikr-when, .dhikr-virtue { font-size: 0.9rem; margin: 0.3rem 0; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); background: var(--sea-soft); color: var(--text); }
 .dhikr-virtue { background: var(--peach-soft); }
 
+/* My Garden */
+.garden-scene { width: 100%; aspect-ratio: 360 / 230; border-radius: 18px; overflow: hidden; cursor: pointer; background: #8FCDEB;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); touch-action: manipulation; }
+.garden-scene canvas { display: block; }
+.garden-note { margin: 0.6rem 0 0.2rem; font-size: 0.92rem; color: var(--text); min-height: 1.4em; }
+.garden-note b { color: var(--on-soft); }
+.garden-key summary { cursor: pointer; color: var(--on-soft); font-weight: 700; font-size: 0.9rem; padding: 0.4rem 0; }
+.garden-key ul { list-style: none; padding: 0; margin: 0.2rem 0 0.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem 0.8rem; font-size: 0.88rem; }
+.garden-key li b { color: var(--on-soft); }
 @media (prefers-reduced-motion: reduce) { .dhikr-tap-face b.bump { animation: none; } button.dhikr-tap { transition: none; } }

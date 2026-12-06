@@ -5,6 +5,8 @@ import { FREE_GOALS, validGoal, narratedOf, filterItems, stepsOf, targetsOf, tot
 import { createStage, SCENE_IDS, sceneName } from './dhikrscenes.js';
 import { icon, setIcon } from './icons.js';
 import { play } from './dhikrsound.js';
+import { PLANT, PLANT_NAME, plantOf, tally, describe, hit } from './garden.js';
+import { createGarden } from './gardenview.js';
 import { reducedMotion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +40,45 @@ export function initDhikr() {
     $('dhikrStreak').textContent = String(s);
     $('dhikrStreakLabel').textContent = s === 1 ? 'day in a row' : 'days in a row';
   }
+
+  // ---- My Garden ----
+  let garden = null;
+  const catOfId = (id) => byId(id)?.cat;
+  const dateWords = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  function gardenSummary() {
+    const planted = st.garden.filter((e) => catOfId(e.id));
+    if (!planted.length) return 'Finish any dhikr and the first seed is planted here.';
+    const t = tally(planted, catOfId), first = planted[0].d;
+    const todayN = planted.filter((e) => e.d === dayKey()).length;
+    return `${planted.length.toLocaleString()} planted since ${dateWords(first)}${todayN ? `, ${todayN} today` : ''}: ${describe(t.slice(0, 4))}${t.length > 4 ? ', and more' : ''}.`;
+  }
+  function renderGarden() {
+    if (!data) return;
+    garden ||= createGarden($('gardenScene'), { still: still() });
+    garden.setStill(still());
+    garden.show(st.garden, catOfId, dayKey());
+    const sum = gardenSummary();
+    $('gardenNote').textContent = sum;
+    $('gardenScene').setAttribute('aria-label', `Your garden. ${sum}`);
+    $('gardenKey').replaceChildren(...data.categories.map((c) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      const name = PLANT_NAME[PLANT[c.id]][0];
+      b.textContent = name[0].toUpperCase() + name.slice(1);
+      li.append(b, `: ${c.name}`);
+      return li;
+    }));
+  }
+  $('gardenScene').addEventListener('click', (e) => {
+    if (!garden) return;
+    const p = garden.point(e.clientX, e.clientY, hit);
+    if (!p) { $('gardenNote').textContent = gardenSummary(); return; }
+    const it = byId(p.id), name = PLANT_NAME[p.kind][0];
+    $('gardenNote').replaceChildren(`${name[0].toUpperCase() + name.slice(1)}, planted ${p.age === 0 ? 'today' : p.age === 1 ? 'yesterday' : `on ${dateWords(p.d)}`} for `,
+      Object.assign(document.createElement('b'), { textContent: title(it) }), '. ');
+    const go = Object.assign(document.createElement('button'), { className: 'link-like', textContent: 'Open it' });
+    go.onclick = () => open(it.id);
+    $('gardenNote').append(go);
+  });
 
   // ---- Library ----
   function renderCats() {
@@ -122,7 +163,8 @@ export function initDhikr() {
     $('dhikrExtra').textContent = `+${extra.toLocaleString()} more`;
     $('dhikrCard').classList.toggle('finished', cur.c.done);
     $('dhikrHint').textContent = cur.c.done
-      ? (extra ? 'May Allah accept it. Keep going as long as you wish.' : 'Completed. May Allah accept it. Tap on to say more.')
+      ? (extra ? 'May Allah accept it. Keep going as long as you wish.'
+        : `Completed. May Allah accept it.${cur.planted ? ` ${cur.planted[0].toUpperCase() + cur.planted.slice(1)} was planted in your garden.` : ''}`)
       : target ? 'Tap the button or the picture' : 'Counting freely: tap as many times as you wish';
     const f = fraction(cur.c, it, cur.goal);
     $('dhikrTap').style.setProperty('--p', String(cur.c.done ? 1 : f));
@@ -203,6 +245,7 @@ export function initDhikr() {
     cur.it = it;
     cur.goal = st.goals[id] ?? null;
     cur.c = open_[id] ? { ...startCount(), ...open_[id] } : startCount();
+    cur.planted = null;
     st = pushRecent(st, id); save();
     $('dhikrCat').textContent = catName(it.cat);
     $('dhikrTitle').textContent = title(it);
@@ -232,7 +275,7 @@ export function initDhikr() {
     $('dhikrSheet').hidden = true;
     document.body.classList.remove('sheet-open');
     stage?.setStill(true);
-    renderToday(); renderCats(); renderList();
+    renderToday(); renderCats(); renderList(); renderGarden();
   }
   function renderFav() {
     const on = st.fav.includes(cur.it.id);
@@ -245,7 +288,9 @@ export function initDhikr() {
     if (!cur.it) return;
     const r = tap(cur.c, cur.it, cur.goal);
     cur.c = r.c;
+    const before = st.garden.length;
     st = record(st, { id: cur.it.id, taps: 1, finished: r.done }); save();
+    if (r.done) cur.planted = st.garden.length > before ? PLANT_NAME[plantOf(cur.it.cat)][0] : null;
     if (st.haptics) navigator.vibrate?.(r.done ? [30, 60, 30, 60, 60] : r.stepDone ? [25, 50, 25] : 10);
     const round = !r.done && !r.stepDone && !r.extra && !targetsOf(cur.it, cur.goal)[cur.c.step] && cur.c.n % 33 === 0;
     sound(r.done ? 'done' : r.stepDone ? 'step' : round ? 'round' : 'tap');
@@ -307,7 +352,7 @@ export function initDhikr() {
   // ---- Settings ----
   $('dhikrAnim').checked = st.animations;
   $('dhikrHaptic').checked = st.haptics;
-  $('dhikrAnim').onchange = () => { st = { ...st, animations: $('dhikrAnim').checked }; save(); };
+  $('dhikrAnim').onchange = () => { st = { ...st, animations: $('dhikrAnim').checked }; save(); garden?.setStill(still()); };
   $('dhikrHaptic').onchange = () => { st = { ...st, haptics: $('dhikrHaptic').checked }; save(); };
   $('dhikrHapticNote').hidden = 'vibrate' in navigator;
   $('dhikrSound').checked = st.sound;
@@ -315,11 +360,11 @@ export function initDhikr() {
 
   async function show() {
     renderToday();
-    if (data) return;
+    if (data) { renderGarden(); return; }
     $('dhikrList').setAttribute('aria-busy', 'true');
     try {
       data = (await import('./dhikr.json')).default;
-      renderCats(); renderList();
+      renderCats(); renderList(); renderGarden();
     } catch {
       $('dhikrResults').textContent = 'The library could not be loaded. Check your connection and open Dhikr again.';
     }
