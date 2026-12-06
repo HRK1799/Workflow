@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, fraction, loadState, saveState, record,
+import { filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, untap, counted, fraction, loadState, saveState, record,
   pushRecent, toggleFav, today, streak, dayKey } from '../src/dhikr.js';
 import { SCENE_IDS, litCount } from '../src/dhikrscenes.js';
 
@@ -44,7 +44,12 @@ test('counting one phrase to its narrated count', () => {
   let r = tap(c, one); c = r.c; assert.equal(c.n, 1); assert.equal(r.done, false);
   r = tap(c, one); c = r.c;
   r = tap(c, one); c = r.c; assert.equal(r.done, true); assert.equal(c.done, true); assert.equal(fraction(c, one), 1);
-  assert.equal(tap(c, one).c, c, 'a finished count stays finished');
+  const more = tap(c, one);
+  assert.equal(more.extra, true, 'after finishing, a tap counts on as extra');
+  assert.equal(more.c.done, true); assert.equal(more.c.extra, 1);
+  assert.equal(counted(more.c, one), 4);
+  assert.deepEqual(untap(more.c, one), c, 'undo takes back the extra count first');
+  assert.deepEqual(untap(c, one), { step: 0, n: 2, done: false, extra: 0 });
 });
 
 test('a chosen count, and counting freely', () => {
@@ -64,19 +69,24 @@ test('a sequence moves step by step', () => {
   c = tap(c, seq).c;
   const r = tap(c, seq);
   assert.equal(r.stepDone, true); assert.equal(r.done, false);
-  assert.deepEqual(r.c, { step: 1, n: 0, done: false });
+  assert.deepEqual(r.c, { step: 1, n: 0, done: false, extra: 0 });
   assert.equal(fraction(r.c, seq), 0, 'the picture starts again for the next step');
   assert.equal(fraction(c, seq), 1 / 2);
   assert.equal(tap(r.c, seq).done, true);
+  assert.deepEqual(untap(r.c, seq), { step: 0, n: 1, done: false, extra: 0 }, 'undo goes back into the last step');
+  assert.deepEqual(untap(startCount(), seq), startCount());
 });
 
 test('state: defaults, bad values, record, recent, favourites and the streak', () => {
   const m = mem();
-  assert.deepEqual(loadState(m), { days: {}, goals: {}, recent: [], fav: [], animations: true, haptics: true });
+  assert.deepEqual(loadState(m), { days: {}, goals: {}, scenes: {}, recent: [], fav: [], animations: true, haptics: true, sound: false });
   m.setItem('dhikr', JSON.stringify({ goals: { a: 7, b: 100 }, recent: [1, 'x'], animations: false }));
   assert.deepEqual(loadState(m).goals, { b: 100 });
   assert.deepEqual(loadState(m).recent, ['x']);
   assert.equal(loadState(m).animations, false);
+  m.setItem('dhikr', JSON.stringify({ scenes: { a: 'fish', b: 3, c: '<x>' }, sound: true }));
+  assert.deepEqual(loadState(m).scenes, { a: 'fish' });
+  assert.equal(loadState(m).sound, true);
 
   const d = (n) => new Date(2026, 0, n, 12);
   let s = loadState(mem());

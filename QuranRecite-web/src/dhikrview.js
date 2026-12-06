@@ -1,8 +1,8 @@
 // The Dhikr tab: a library of adhkar and duas from the Quran and the Sunnah, each with its source, and a counter
 // whose picture grows as you count. Counts, favourites and the day streak stay on this phone; nothing is ranked.
-import { FREE_GOALS, filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, fraction, loadState, saveState,
-  record, pushRecent, toggleFav, today, streak, dayKey } from './dhikr.js';
-import { drawScene, paint } from './dhikrscenes.js';
+import { FREE_GOALS, filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, untap, counted, fraction, loadState,
+  saveState, record, pushRecent, toggleFav, today, streak, dayKey } from './dhikr.js';
+import { createStage, SCENE_IDS, sceneName } from './dhikrscenes.js';
 import { icon, setIcon } from './icons.js';
 import { celebrate } from './celebrate.js';
 import { reducedMotion } from './motion.js';
@@ -94,21 +94,51 @@ export function initDhikr() {
   }
 
   // ---- Counter ----
-  const total = () => totalOf(cur.it, cur.goal);
-  function renderCount(fresh = false) {
+  let stage = null;
+  const still = () => !st.animations || reducedMotion();
+  const sceneOf = (it) => st.scenes[it.id] || it.scene;
+  const info = (extra = false) => ({
+    f: fraction(cur.c, cur.it, cur.goal), count: cur.c.n + (cur.c.extra || 0), done: cur.c.done, extra,
+  });
+
+  // A soft click for each count and a chime at the end, made on the phone (no sound files). Off unless chosen.
+  let audio = null;
+  function sound(kind) {
+    if (!st.sound) return;
+    try {
+      audio ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const now = audio.currentTime;
+      const notes = kind === 'done' ? [[660, 0], [880, 0.12], [1320, 0.24]] : kind === 'step' ? [[660, 0], [990, 0.1]] : [[1500, 0]];
+      for (const [hz, at] of notes) {
+        const o = audio.createOscillator(), gn = audio.createGain();
+        o.type = kind === 'tap' ? 'triangle' : 'sine'; o.frequency.value = hz;
+        const len = kind === 'tap' ? 0.05 : 0.5;
+        gn.gain.setValueAtTime(0.0001, now + at); gn.gain.exponentialRampToValueAtTime(kind === 'tap' ? 0.18 : 0.22, now + at + 0.005);
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + at + len);
+        o.connect(gn).connect(audio.destination); o.start(now + at); o.stop(now + at + len + 0.02);
+      }
+    } catch { /* no sound on this browser */ }
+  }
+
+  function renderCount() {
     const it = cur.it, steps = stepsOf(it), targets = targetsOf(it, cur.goal);
     const step = steps[cur.c.step], target = targets[cur.c.step];
-    const f = fraction(cur.c, it, cur.goal);
-    const lit = paint($('dhikrScene'), f);
-    if (fresh && lit && st.animations && !reducedMotion()) {
-      lit.classList.remove('pop'); void lit.getBBox?.(); lit.classList.add('pop');
-    }
+    const extra = cur.c.extra || 0;
     $('dhikrN').textContent = cur.c.n.toLocaleString();
-    $('dhikrOf').textContent = target ? `of ${target.toLocaleString()}` : 'counted';
+    $('dhikrOf').textContent = target ? `/ ${target.toLocaleString()}` : '';
+    $('dhikrExtra').hidden = !extra;
+    $('dhikrExtra').textContent = `+${extra.toLocaleString()} more`;
     $('dhikrCard').classList.toggle('finished', cur.c.done);
-    $('dhikrHint').textContent = cur.c.done ? 'Completed. May Allah accept it from you.' : 'Tap the picture to count';
-    $('dhikrTap').setAttribute('aria-label', cur.c.done ? 'Completed' : `Count. ${cur.c.n} ${target ? `of ${target}` : 'counted'}`);
-    // Text: the current step's, for a sequence.
+    $('dhikrHint').textContent = cur.c.done
+      ? (extra ? 'May Allah accept it. Keep going as long as you wish.' : 'Completed. May Allah accept it. Tap on to say more.')
+      : target ? 'Tap the button or the picture' : 'Counting freely: tap as many times as you wish';
+    const f = fraction(cur.c, it, cur.goal);
+    $('dhikrTap').style.setProperty('--p', String(cur.c.done ? 1 : f));
+    $('dhikrTap').setAttribute('aria-label', cur.c.done
+      ? `Count more. ${counted(cur.c, it, cur.goal)} counted`
+      : `Count. ${cur.c.n} ${target ? `of ${target}` : 'counted'}`);
+    $('dhikrUndo').disabled = counted(cur.c, it, cur.goal) === 0;
     $('dhikrAr').textContent = step.ar || it.ar;
     $('dhikrAr').classList.toggle('quran', Boolean(it.quran));
     $('dhikrTr').textContent = step.tr || it.tr || '';
@@ -124,6 +154,11 @@ export function initDhikr() {
     open_[it.id] = cur.c;
     keepOpen();
   }
+  function bump() {
+    if (still()) return;
+    const n = $('dhikrN');
+    n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump');
+  }
 
   function renderGoal() {
     const it = cur.it;
@@ -136,10 +171,29 @@ export function initDhikr() {
       b.onclick = () => {
         cur.goal = g; st = { ...st, goals: { ...st.goals, [it.id]: g } }; save();
         if (cur.c.done || (g && cur.c.n >= g)) cur.c = startCount();
-        renderGoal(); renderCount();
+        renderGoal(); renderCount(); stage.show(sceneOf(it), info());
       };
       return b;
     }));
+  }
+
+  function renderPictures() {
+    const it = cur.it, now = sceneOf(it);
+    $('dhikrPics').replaceChildren(...SCENE_IDS.map((id) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.setAttribute('aria-pressed', String(id === now));
+      b.textContent = sceneName(id);
+      b.onclick = () => {
+        const scenes = { ...st.scenes };
+        if (id === it.scene) delete scenes[it.id]; else scenes[it.id] = id;
+        st = { ...st, scenes }; save();
+        stage.show(id, info()); renderPictures();
+        $('dhikrPicName').textContent = sceneName(id);
+      };
+      return b;
+    }));
+    $('dhikrPicName').textContent = sceneName(now);
   }
 
   function open(id) {
@@ -147,27 +201,32 @@ export function initDhikr() {
     if (!it) return;
     cur.it = it;
     cur.goal = st.goals[id] ?? 33;
-    cur.c = open_[id] && !open_[id].done ? open_[id] : startCount();
+    cur.c = open_[id] ? { ...startCount(), ...open_[id] } : startCount();
     st = pushRecent(st, id); save();
     $('dhikrCat').textContent = catName(it.cat);
     $('dhikrTitle').textContent = title(it);
-    drawScene($('dhikrScene'), it.scene);
     $('dhikrWhen').hidden = !it.when;
     $('dhikrWhen').textContent = it.when ? `When: ${it.when}` : '';
     $('dhikrVirtue').hidden = !it.virtue;
     $('dhikrVirtue').textContent = it.virtue || '';
     $('dhikrSrc').textContent = `Source: ${it.src}`;
+    $('dhikrPicWrap').hidden = true;
+    $('dhikrPicToggle').setAttribute('aria-expanded', 'false');
     renderFav();
     renderGoal();
     renderCount();
-    $('dhikrSheet').classList.toggle('still', !st.animations);
+    renderPictures();
     $('dhikrSheet').hidden = false;
     document.body.classList.add('sheet-open');
+    stage ||= createStage($('dhikrScene'), { still: still() });
+    stage.setStill(still());
+    stage.show(sceneOf(it), info());
     $('dhikrTap').focus({ preventScroll: true });
   }
   function close() {
     $('dhikrSheet').hidden = true;
     document.body.classList.remove('sheet-open');
+    stage?.setStill(true);
     renderToday(); renderCats(); renderList();
   }
   function renderFav() {
@@ -177,17 +236,16 @@ export function initDhikr() {
     $('dhikrFav').setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites');
   }
 
-  function count() {
-    if (!cur.it || cur.c.done) return;
+  function count(at = null) {
+    if (!cur.it) return;
     const r = tap(cur.c, cur.it, cur.goal);
     cur.c = r.c;
     st = record(st, { id: cur.it.id, taps: 1, finished: r.done }); save();
-    if (st.haptics) navigator.vibrate?.(r.done ? [30, 60, 30, 60, 60] : r.stepDone ? [25, 50, 25] : 8);
-    renderCount(true);
-    if (st.animations && !reducedMotion()) {
-      const p = $('dhikrPlus');
-      p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
-    }
+    if (st.haptics) navigator.vibrate?.(r.done ? [30, 60, 30, 60, 60] : r.stepDone ? [25, 50, 25] : 10);
+    sound(r.done ? 'done' : r.stepDone ? 'step' : 'tap');
+    renderCount(); bump();
+    if (r.stepDone && !r.done) stage.show(sceneOf(cur.it), info()); // the next part starts with a fresh picture
+    else stage.tap(info(r.extra), at);
     if (r.done) {
       $('dhikrStatus').textContent = `${title(cur.it)} completed.`;
       celebrate(`${title(cur.it)}${total() > 1 ? ` ×${total().toLocaleString()}` : ''}: completed. May Allah accept it.`, 'check');
@@ -196,10 +254,26 @@ export function initDhikr() {
       $('dhikrStatus').textContent = `Next: ${next.tr || next.en}, ${next.n} times.`;
     }
   }
+  const total = () => totalOf(cur.it, cur.goal);
 
-  $('dhikrTap').onclick = count;
+  // Counting answers on the press, not the release. The picture counts too; the button also takes Enter and Space.
+  $('dhikrTap').addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); count(); } });
+  $('dhikrTap').addEventListener('click', (e) => { if (e.detail === 0) count(); });
+  $('dhikrScene').addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); count(stage.point(e.clientX, e.clientY)); } });
+  $('dhikrUndo').onclick = () => {
+    const before = counted(cur.c, cur.it, cur.goal);
+    cur.c = untap(cur.c, cur.it, cur.goal);
+    if (counted(cur.c, cur.it, cur.goal) < before) { st = record(st, { id: cur.it.id, taps: -1 }); save(); }
+    $('dhikrStatus').textContent = 'One count taken back.';
+    renderCount(); stage.show(sceneOf(cur.it), info());
+  };
+  $('dhikrPicToggle').onclick = () => {
+    const open = $('dhikrPicWrap').hidden;
+    $('dhikrPicWrap').hidden = !open;
+    $('dhikrPicToggle').setAttribute('aria-expanded', String(open));
+  };
   $('dhikrClose').onclick = close;
-  $('dhikrReset').onclick = () => { cur.c = startCount(); $('dhikrStatus').textContent = 'Started again.'; renderCount(); };
+  $('dhikrReset').onclick = () => { cur.c = startCount(); $('dhikrStatus').textContent = 'Started again.'; renderCount(); stage.show(sceneOf(cur.it), info()); };
   $('dhikrFav').onclick = () => { st = toggleFav(st, cur.it.id); save(); renderFav(); };
   document.addEventListener('keydown', (e) => {
     if ($('dhikrSheet').hidden) return;
@@ -213,6 +287,8 @@ export function initDhikr() {
   $('dhikrAnim').onchange = () => { st = { ...st, animations: $('dhikrAnim').checked }; save(); };
   $('dhikrHaptic').onchange = () => { st = { ...st, haptics: $('dhikrHaptic').checked }; save(); };
   $('dhikrHapticNote').hidden = 'vibrate' in navigator;
+  $('dhikrSound').checked = st.sound;
+  $('dhikrSound').onchange = () => { st = { ...st, sound: $('dhikrSound').checked }; save(); if (st.sound) sound('tap'); };
 
   async function show() {
     renderToday();

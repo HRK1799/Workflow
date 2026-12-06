@@ -39,23 +39,40 @@ export const targetsOf = (it, goal = 33) => stepsOf(it).map((s) => s.n || goal);
 /** Total taps to finish the entry, or 0 when counting freely. */
 export const totalOf = (it, goal) => { const t = targetsOf(it, goal); return t.includes(0) ? 0 : t.reduce((a, b) => a + b, 0); };
 
-/** A fresh count: on the first step, nothing counted. */
-export const startCount = () => ({ step: 0, n: 0, done: false });
+/** A fresh count: on the first step, nothing counted. extra: counts beyond the end, for those who keep going. */
+export const startCount = () => ({ step: 0, n: 0, done: false, extra: 0 });
 
 /**
- * One tap. Returns { c, stepDone, done }: the new count, whether that tap finished a step, and whether it finished
- * the whole entry. After the last step the count stays finished; free counting never finishes.
+ * One tap. Returns { c, stepDone, done, extra }: the new count, whether that tap finished a step, whether it finished
+ * the whole entry, and whether it was a count beyond the end (after finishing, every tap counts on as extra).
+ * Free counting never finishes.
  */
 export function tap(c, it, goal) {
-  if (c.done) return { c, stepDone: false, done: false };
+  if (c.done) return { c: { ...c, extra: (c.extra || 0) + 1 }, stepDone: false, done: false, extra: true };
   const targets = targetsOf(it, goal);
   const target = targets[c.step];
   const n = c.n + 1;
-  if (!target || n < target) return { c: { ...c, n }, stepDone: false, done: false };
+  if (!target || n < target) return { c: { ...c, n }, stepDone: false, done: false, extra: false };
   const last = c.step === targets.length - 1;
   return last
-    ? { c: { step: c.step, n, done: true }, stepDone: true, done: true }
-    : { c: { step: c.step + 1, n: 0, done: false }, stepDone: true, done: false };
+    ? { c: { step: c.step, n, done: true, extra: 0 }, stepDone: true, done: true, extra: false }
+    : { c: { step: c.step + 1, n: 0, done: false, extra: 0 }, stepDone: true, done: false, extra: false };
+}
+
+/** Takes back the last tap: an extra count first, then back through the steps. A fresh count stays as it is. */
+export function untap(c, it, goal) {
+  if (c.extra > 0) return { ...c, extra: c.extra - 1 };
+  const targets = targetsOf(it, goal);
+  if (c.done) return { step: c.step, n: c.n - 1, done: false, extra: 0 };
+  if (c.n > 0) return { ...c, n: c.n - 1 };
+  if (c.step > 0) return { step: c.step - 1, n: targets[c.step - 1] - 1, done: false, extra: 0 };
+  return c;
+}
+
+/** All counts made so far in this entry, beyond the end included. */
+export function counted(c, it, goal) {
+  const targets = targetsOf(it, goal);
+  return targets.slice(0, c.step).reduce((a, b) => a + b, 0) + c.n + (c.extra || 0);
 }
 
 /** How far through the current step, 0 to 1 (a sequence fills the picture once per step); free counting goes round every `loop` taps. */
@@ -67,7 +84,7 @@ export function fraction(c, it, goal, loop = 33) {
 
 // ---- Kept on this phone ----
 const KEY = 'dhikr';
-export const DEFAULT_STATE = { days: {}, goals: {}, recent: [], fav: [], animations: true, haptics: true };
+export const DEFAULT_STATE = { days: {}, goals: {}, scenes: {}, recent: [], fav: [], animations: true, haptics: true, sound: false };
 
 export function loadState(storage = globalThis.localStorage) {
   let s = null;
@@ -77,10 +94,12 @@ export function loadState(storage = globalThis.localStorage) {
   return {
     days: obj(s?.days),
     goals: Object.fromEntries(Object.entries(obj(s?.goals)).filter(([, v]) => FREE_GOALS.includes(v))),
+    scenes: Object.fromEntries(Object.entries(obj(s?.scenes)).filter(([, v]) => typeof v === 'string' && /^[a-z]+$/.test(v))),
     recent: list(s?.recent).slice(0, 6),
     fav: list(s?.fav),
     animations: s?.animations !== false,
     haptics: s?.haptics !== false,
+    sound: s?.sound === true,
   };
 }
 
@@ -92,7 +111,7 @@ export function saveState(s, storage = globalThis.localStorage) {
 export function record(s, { id, taps = 0, finished = false }, now = new Date()) {
   const k = dayKey(now);
   const day = { taps: 0, done: [], ...s.days[k] };
-  day.taps += taps;
+  day.taps = Math.max(0, day.taps + taps);
   if (finished && !day.done.includes(id)) day.done = [...day.done, id];
   const days = Object.fromEntries(Object.entries({ ...s.days, [k]: day }).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-60));
   return { ...s, days };
