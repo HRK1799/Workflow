@@ -385,6 +385,7 @@
         <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="adhkar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="mr-text"><b>Adhkar</b><small>Morning & evening, for your needs, and your own from the Quran</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="solar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-planet"/></svg></span><span class="mr-text"><b>Build the Solar System</b><small>For kids: put the Sun and planets in place</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
       <nav class="card more-list" aria-label="Account">
         <button class="more-row" data-go="profile"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="mr-text"><b>Profile</b><small>Name, photo, goals and sync</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
@@ -393,6 +394,36 @@
         <button class="more-row" id="moreShare"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span class="mr-text"><b>Share the app</b><small>Send it to family and friends</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Quran Recite</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
+    </div>
+
+    <div id="tab-solar" class="tab" hidden>
+      <header class="page-head">
+        <p class="kicker">For kids</p>
+        <h1>Build the Solar System</h1>
+      </header>
+      <section class="card solar-card" aria-labelledby="solarTitle">
+        <h2 class="visually-hidden" id="solarTitle">The board</h2>
+        <div class="solar-top"><span id="solarCount" class="solar-count"></span><button id="solarReset" class="link-like">Start again</button></div>
+        <svg id="solarBoard" class="solar-board" viewBox="-200 -200 400 400" role="img" aria-label="The Solar System board: the Sun goes in the middle, the planets on the rings around it"></svg>
+        <p id="solarMsg" class="solar-msg" role="status" aria-live="polite"></p>
+        <div id="solarSlots" class="solar-slots" hidden>
+          <p id="solarSlotsLabel"></p>
+          <div id="solarSlotBtns" class="solar-slot-btns"></div>
+        </div>
+        <div id="solarTray" class="solar-tray" aria-label="The Sun and the planets"></div>
+        <p id="solarTrayDone" class="note" hidden>Everything is on the board. Tap a planet to learn about it!</p>
+        <p class="note">Drag the Sun and each planet onto the board, or tap one and then tap where it goes.</p>
+      </section>
+      <section id="solarFact" class="card solar-fact" hidden aria-live="polite">
+        <h3 id="solarFactName"></h3>
+        <p id="solarFactText"></p>
+      </section>
+      <section id="solarDone" class="card solar-done" hidden>
+        <h2>You built the Solar System!</h2>
+        <p>Every planet goes round the Sun on its own path. Allah tells us about it in the Quran:</p>
+        <blockquote>“And it is He who created the night and the day and the sun and the moon; all [heavenly bodies] in an orbit are swimming.”<cite>Surah al-Anbiya, 21:33</cite></blockquote>
+        <button id="solarRecite" class="primary">Recite this ayah</button>
+      </section>
     </div>
 
     <div id="tab-adhkar" class="tab" hidden>
