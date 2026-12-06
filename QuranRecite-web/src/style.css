@@ -833,16 +833,22 @@ button.dhikr-row:hover:not(:disabled) { background: var(--sea-soft); }
 .dhikr-badge { font-size: 0.72rem; font-weight: 700; color: var(--on-soft); background: var(--sea-soft); border-radius: 999px; padding: 0.15rem 0.55rem; white-space: nowrap; }
 .dhikr-done { color: var(--ok); }
 
-.dhikr-card { max-height: 96vh; padding-top: 1rem; border-top-color: var(--sea); }
-.dhikr-top { display: flex; align-items: flex-start; gap: 0.4rem; }
+.dhikr-card { max-height: 94vh; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 0.75rem); padding-top: 0; border-top-color: var(--sea);
+  overscroll-behavior: contain; }
+/* The title bar stays in view while the card scrolls, so Close is always there to tap. */
+.dhikr-top { display: flex; align-items: center; gap: 0.4rem; position: sticky; top: 0; z-index: 3; background: var(--surface);
+  margin: 0 -0.25rem 0.4rem; padding: 0.8rem 0.25rem 0.4rem; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.dhikr-top button.icon-only { width: 2.9rem; height: 2.9rem; flex-shrink: 0; }
+#dhikrClose { background: var(--sea-soft); color: var(--on-soft); border-radius: 50%; }
+#dhikrClose svg { width: 1.4rem; height: 1.4rem; }
 .dhikr-head { flex: 1; min-width: 0; }
-.dhikr-head h2 { font-size: 1.15rem; margin: 0.1rem 0 0.5rem; overflow-wrap: anywhere; }
+.dhikr-head h2 { font-size: 1.15rem; margin: 0.1rem 0 0; overflow-wrap: anywhere; }
 .dhikr-scene { display: block; width: 100%; max-width: min(26rem, 46vh); margin: 0 auto; border-radius: 24px; overflow: hidden; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(18, 61, 39, 0.12); aspect-ratio: 6 / 5; background: var(--sea-soft); }
 .scene-canvas { display: block; }
 .dhikr-pad { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.75rem; margin: 0.7rem auto 0; max-width: 26rem; }
-button.dhikr-side { flex-direction: column; gap: 0.1rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; justify-self: center; font-size: 0.68rem; color: var(--muted); }
+button.dhikr-side { flex-direction: column; gap: 0.1rem; width: 4.4rem; height: 4.4rem; line-height: 1.1; text-align: center; border-radius: 50%; justify-self: center; font-size: 0.68rem; color: var(--muted); }
 button.dhikr-side small { font-size: 0.66rem; font-weight: 700; }
 button.dhikr-tap { --p: 0; width: 6.5rem; height: 6.5rem; border-radius: 50%; padding: 0.45rem; border: none; box-shadow: 0 10px 24px color-mix(in srgb, var(--sea) 35%, transparent);
   background: conic-gradient(var(--peach-deep) calc(var(--p) * 360deg), color-mix(in srgb, var(--sea) 22%, var(--surface)) 0);
@@ -865,8 +871,17 @@ button.dhikr-tap:active { transform: scale(0.93); }
 .dhikr-steps li { font-size: 0.8rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .dhikr-steps li.now { border-color: var(--sea); color: var(--on-soft); font-weight: 700; background: var(--sea-soft); }
 .dhikr-steps li.done { color: var(--ok); text-decoration: line-through; }
-.dhikr-goal { display: flex; align-items: center; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-.dhikr-goal .chips { margin: 0; }
+.dhikr-tools { display: flex; gap: 0.35rem; justify-content: center; margin: 0 0 0.6rem; }
+.dhikr-tools button.chip { min-height: 2.6rem; gap: 0.3rem; padding: 0.4rem 0.7rem; white-space: nowrap; min-width: 0; }
+.dhikr-tools button.chip[aria-expanded='true'], .dhikr-tools button.chip[aria-pressed='true'] { border-color: var(--sea); background: var(--sea-soft); color: var(--on-soft); }
+.dhikr-goal { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin: 0 0 0.7rem; }
+.dhikr-goal .chips { margin: 0; justify-content: center; }
+.dhikr-goal button.chip small { font-size: 0.68rem; font-weight: 700; color: var(--ok); margin-left: 0.15rem; }
+.dhikr-goal button.chip[aria-pressed='true'] small { color: inherit; opacity: 0.85; }
+.dhikr-goal-own { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.dhikr-goal-own label { font-size: 0.85rem; color: var(--muted); }
+#dhikrGoalOwn { width: 7rem; padding: 0.55rem 0.7rem; margin: 0; }
+.dhikr-goal-own button { min-height: 2.6rem; }
 .dhikr-ar { font: 400 1.45rem/2 var(--arabic); text-align: center; margin: 0 0 0.6rem; max-height: 6.2em; overflow-y: auto; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);
   background: linear-gradient(135deg, var(--peach-soft), var(--surface)); }
 .dhikr-ar.quran { font-family: var(--quran); font-size: calc(1.6rem * var(--quran-scale, 1)); line-height: 2.3; }

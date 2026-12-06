@@ -2,8 +2,10 @@
 // each entry with its source), counting through an entry (one phrase or a sequence of steps), the counts kept on this
 // phone and the day streak. A count comes only from a narration; where none is narrated the reciter picks their own.
 
-/** Counts offered when no number is narrated: 0 means count freely, with no end. */
-export const FREE_GOALS = [33, 100, 0];
+/** Counts offered to choose from (beside the narrated one, where there is one): 0 means count freely, with no end. */
+export const FREE_GOALS = [7, 33, 100, 1000, 0];
+/** A count the reciter may choose: a whole number from 0 (no limit) to 9999. */
+export const validGoal = (v) => Number.isInteger(v) && v >= 0 && v <= 9999;
 
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export { dayKey };
@@ -33,8 +35,18 @@ export const stepsOf = (it) => (it.steps?.length ? it.steps : [{ ar: it.ar, tr: 
 /** Whether the reciter chooses the count (nothing narrated). */
 export const needsGoal = (it) => stepsOf(it).length === 1 && !stepsOf(it)[0].n;
 
-/** The count for each step: the narrated one, else the chosen goal (0: free counting). */
-export const targetsOf = (it, goal = 33) => stepsOf(it).map((s) => s.n || goal);
+/** The narrated count of a one-phrase entry, or null. */
+export const narratedOf = (it) => (stepsOf(it).length === 1 ? stepsOf(it)[0].n || null : null);
+
+/**
+ * The count for each step. A one-phrase entry counts to the reciter's chosen goal when they chose one, else to its
+ * narrated count, else 33 (goal 0: free counting). A sequence keeps its narrated counts.
+ */
+export const targetsOf = (it, goal = null) => {
+  const steps = stepsOf(it);
+  if (steps.length === 1) return [goal ?? (steps[0].n || 33)];
+  return steps.map((s) => s.n || goal || 33);
+};
 
 /** Total taps to finish the entry, or 0 when counting freely. */
 export const totalOf = (it, goal) => { const t = targetsOf(it, goal); return t.includes(0) ? 0 : t.reduce((a, b) => a + b, 0); };
@@ -93,7 +105,7 @@ export function loadState(storage = globalThis.localStorage) {
   const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
   return {
     days: obj(s?.days),
-    goals: Object.fromEntries(Object.entries(obj(s?.goals)).filter(([, v]) => FREE_GOALS.includes(v))),
+    goals: Object.fromEntries(Object.entries(obj(s?.goals)).filter(([, v]) => validGoal(v))),
     scenes: Object.fromEntries(Object.entries(obj(s?.scenes)).filter(([, v]) => typeof v === 'string' && /^[a-z]+$/.test(v))),
     recent: list(s?.recent).slice(0, 6),
     fav: list(s?.fav),
