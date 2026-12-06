@@ -433,12 +433,9 @@
         <div><b id="dhikrTodayDone">0</b><small>completed today</small></div>
         <div><b id="dhikrStreak">0</b><small id="dhikrStreakLabel">days in a row</small></div>
       </section>
-      <section class="card dhikr-garden" aria-labelledby="gardenTitle">
-        <h2 class="card-title" id="gardenTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sprout"/></svg></span>My Garden</h2>
-        <div id="gardenScene" class="garden-scene" role="img" aria-label="Your garden"></div>
-        <p id="gardenNote" class="garden-note" aria-live="polite"></p>
-        <details class="garden-key"><summary>What grows</summary><ul id="gardenKey"></ul>
-          <p class="note">Each dhikr you finish plants once a day. Plants grow over their first three days. Your garden stays on this phone and is never compared with anyone’s.</p></details>
+      <section class="card dhikr-quick-card" aria-labelledby="dhikrQuickTitle">
+        <h2 class="card-title" id="dhikrQuickTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Start counting</h2>
+        <div id="dhikrQuick" class="dhikr-quick"></div>
       </section>
       <section class="card dhikr-lib" aria-labelledby="dhikrLibTitle">
         <h2 class="card-title" id="dhikrLibTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Library</h2>
@@ -452,7 +449,7 @@
         <h2 class="card-title" id="dhikrSetTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></span>Counter</h2>
         <div class="switch-line"><span><b>Animations</b><small>The picture moves and answers each count</small></span><label class="switch"><input type="checkbox" id="dhikrAnim" aria-label="Animations"><span></span></label></div>
         <div class="switch-line"><span><b>Vibrate on each count</b><small id="dhikrHapticNote">This phone’s browser does not allow vibration</small></span><label class="switch"><input type="checkbox" id="dhikrHaptic" aria-label="Vibrate on each count"><span></span></label></div>
-        <div class="switch-line"><span><b>Sound on each count</b><small>A gentle sound for each picture: wooden beads, water, chimes</small></span><label class="switch"><input type="checkbox" id="dhikrSound" aria-label="Sound on each count"><span></span></label></div>
+        <div class="switch-line"><span><b>Sound on each count</b><small>A gentle sound for each picture. Also in the counter’s top bar.</small></span><label class="switch"><input type="checkbox" id="dhikrSound" aria-label="Sound on each count"><span></span></label></div>
         <p class="note">Each dhikr is shown with its source. A count is given only where it is narrated; elsewhere you choose your own. Your counts stay on this phone and are never compared with anyone’s.</p>
       </section>
     </div>
@@ -729,33 +726,39 @@
     <div class="overlay-card dhikr-card" id="dhikrCard">
       <div class="dhikr-top">
         <div class="dhikr-head"><p class="kicker" id="dhikrCat"></p><h2 id="dhikrTitle"></h2></div>
+        <button id="dhikrSoundToggle" class="icon-only" aria-pressed="true" aria-label="Sound on"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
         <button id="dhikrFav" class="icon-only" aria-pressed="false" aria-label="Add to favourites"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
         <button id="dhikrClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <p id="dhikrAr" class="dhikr-ar" lang="ar" dir="rtl"></p>
-      <div id="dhikrScene" class="dhikr-scene" aria-hidden="true"></div>
-      <div class="dhikr-pad">
-        <button id="dhikrUndo" class="icon-only dhikr-side" aria-label="Take back one count"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><small>Undo</small></button>
-        <button id="dhikrTap" class="dhikr-tap"><span class="dhikr-tap-face"><b id="dhikrN">0</b><span id="dhikrOf"></span><em id="dhikrExtra" hidden></em></span></button>
-        <button id="dhikrReset" class="icon-only dhikr-side" aria-label="Start again from zero"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><small>Start again</small></button>
+      <div class="dhikr-body" id="dhikrBody">
+        <p id="dhikrAr" class="dhikr-ar" lang="ar" dir="rtl"></p>
+        <ol id="dhikrSteps" class="dhikr-steps" hidden></ol>
+        <div id="dhikrScene" class="dhikr-scene" aria-hidden="true"></div>
+        <p id="dhikrTr" class="dhikr-tr"></p>
+        <p id="dhikrEn" class="dhikr-en"></p>
+        <details class="dhikr-about" id="dhikrAbout"><summary>When to say it, and its source</summary>
+          <p id="dhikrWhen" class="dhikr-when"></p>
+          <p id="dhikrVirtue" class="dhikr-virtue"></p>
+          <p id="dhikrSrc" class="note"></p>
+        </details>
       </div>
-      <p id="dhikrHint" class="dhikr-hint"></p>
-      <p id="dhikrStatus" class="visually-hidden" aria-live="polite"></p>
-      <div class="dhikr-tools">
-        <button id="dhikrPicToggle" class="chip" aria-expanded="false" aria-controls="dhikrPicWrap"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Picture</button>
-        <button id="dhikrGoalToggle" class="chip" aria-expanded="false" aria-controls="dhikrGoalWrap"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span id="dhikrGoalLabel">Count to</span></button>
-        <button id="dhikrSoundToggle" class="chip" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mute"/></svg><span>Sound</span></button>
+      <div class="dhikr-foot">
+        <div id="dhikrPicWrap" class="dhikr-panel dhikr-pics" hidden><span class="chips-label">Picture: <b id="dhikrPicName"></b></span><div id="dhikrPics" class="chips"></div></div>
+        <div id="dhikrGoalWrap" class="dhikr-panel dhikr-goal" hidden><span class="chips-label">Count to</span><div id="dhikrGoal" class="chips"></div>
+          <form id="dhikrGoalForm" class="dhikr-goal-own"><label for="dhikrGoalOwn">Your own number</label><input id="dhikrGoalOwn" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="e.g. 500"><button type="submit">Set</button></form>
+        </div>
+        <p id="dhikrHint" class="dhikr-hint"></p>
+        <p id="dhikrStatus" class="visually-hidden" aria-live="polite"></p>
+        <div class="dhikr-pad">
+          <button id="dhikrUndo" class="icon-only dhikr-side" aria-label="Take back one count"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><small>Undo</small></button>
+          <button id="dhikrTap" class="dhikr-tap"><span class="dhikr-tap-face"><b id="dhikrN">0</b><span id="dhikrOf"></span><em id="dhikrExtra" hidden></em></span></button>
+          <button id="dhikrReset" class="icon-only dhikr-side" aria-label="Start again from zero"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><small>Restart</small></button>
+        </div>
+        <div class="dhikr-tools">
+          <button id="dhikrPicToggle" class="chip" aria-expanded="false" aria-controls="dhikrPicWrap"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Picture</button>
+          <button id="dhikrGoalToggle" class="chip" aria-expanded="false" aria-controls="dhikrGoalWrap"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span id="dhikrGoalLabel">Count to</span></button>
+        </div>
       </div>
-      <div id="dhikrPicWrap" class="dhikr-pics" hidden><span class="chips-label">Picture: <b id="dhikrPicName"></b></span><div id="dhikrPics" class="chips"></div></div>
-      <div id="dhikrGoalWrap" class="dhikr-goal" hidden><span class="chips-label">Count to</span><div id="dhikrGoal" class="chips"></div>
-        <form id="dhikrGoalForm" class="dhikr-goal-own"><label for="dhikrGoalOwn">Your own number</label><input id="dhikrGoalOwn" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="e.g. 500"><button type="submit">Set</button></form>
-      </div>
-      <ol id="dhikrSteps" class="dhikr-steps" hidden></ol>
-      <p id="dhikrTr" class="dhikr-tr"></p>
-      <p id="dhikrEn" class="dhikr-en"></p>
-      <p id="dhikrWhen" class="dhikr-when"></p>
-      <p id="dhikrVirtue" class="dhikr-virtue"></p>
-      <p id="dhikrSrc" class="note"></p>
     </div>
   </div>
 
