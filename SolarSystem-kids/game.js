@@ -1,8 +1,17 @@
-// The Solar System page (from More), for kids: drag the Sun and the planets from the tray onto the board, or tap one
-// and then tap where it goes (or pick a ring from the buttons). Placed planets orbit; tapping one tells a fact.
+// Build the Solar System, for kids: drag the Sun and the planets from the tray onto the board, or tap one and then
+// tap where it goes (or pick a ring from the buttons). Placed planets orbit; tapping one tells a fact.
 import { BODIES, RINGS, ringRadius, orbitSeconds, byId, slotAt, place, complete, loadPlaced, savePlaced, shuffled } from './solar.js';
-import { celebrate } from './celebrate.js';
-import { reducedMotion } from './motion.js';
+
+const reducedMotion = () => Boolean(matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+let toastTimer = null;
+function celebrate(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  navigator.vibrate?.([18, 60, 18]);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -26,8 +35,8 @@ function bodyIcon(b, prefix) {
   return `<svg viewBox="${-s} ${-s} ${2 * s} ${2 * s}" aria-hidden="true">${bodyMarkup(b, r, prefix)}</svg>`;
 }
 
-export function initSolarPage({ recite }) {
-  const board = $('solarBoard');
+function init() {
+  const board = $('board');
   let placed = loadPlaced();
   let selected = '';
   let tray = shuffled();
@@ -40,16 +49,16 @@ export function initSolarPage({ recite }) {
     return `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${i % 7 ? 0.6 : 1.1}" fill="#fff" opacity="${0.3 + (i % 5) * 0.12}"/>`;
   }).join('');
   board.innerHTML = `<rect x="-200" y="-200" width="400" height="400" rx="24" fill="#0B1030"/>${stars}
-    <g id="solarRings">${Array.from({ length: RINGS }, (_, i) => `<circle class="solar-ring" data-ring="${i}" r="${ringRadius(i)}"/>`).join('')}
-    <circle class="solar-ring sun-slot" data-ring="sun" r="22"/></g><g id="solarBodies"></g>`;
+    <g id="rings">${Array.from({ length: RINGS }, (_, i) => `<circle class="ring" data-ring="${i}" r="${ringRadius(i)}"/>`).join('')}
+    <circle class="ring sun-slot" data-ring="sun" r="22"/></g><g id="bodies"></g>`;
 
   function renderBoard() {
-    const g = $('solarBodies');
+    const g = $('bodies');
     g.replaceChildren();
     for (const id of placed) {
       const b = byId(id);
       const item = document.createElementNS(NS, 'g');
-      item.classList.add('solar-body');
+      item.classList.add('body');
       item.setAttribute('role', 'button');
       item.setAttribute('tabindex', '0');
       item.setAttribute('aria-label', `${b.name}: tell me about it`);
@@ -57,7 +66,7 @@ export function initSolarPage({ recite }) {
         item.innerHTML = bodyMarkup(b, b.size, 'sb');
       } else {
         const start = (b.ring * 97) % 360;
-        item.innerHTML = `<g class="solar-orbit" style="animation-duration:${orbitSeconds(b.ring)}s"><g transform="rotate(${start})"><g transform="translate(${ringRadius(b.ring)} 0)">${bodyMarkup(b, b.size, 'sb')}</g></g></g>`;
+        item.innerHTML = `<g class="orbit" style="animation-duration:${orbitSeconds(b.ring)}s"><g transform="rotate(${start})"><g transform="translate(${ringRadius(b.ring)} 0)">${bodyMarkup(b, b.size, 'sb')}</g></g></g>`;
       }
       if (id === justPlaced) item.classList.add('pop');
       const tell = (e) => { e.stopPropagation(); showFact(b); };
@@ -65,7 +74,7 @@ export function initSolarPage({ recite }) {
       item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tell(e); } });
       g.append(item);
     }
-    for (const c of board.querySelectorAll('.solar-ring')) {
+    for (const c of board.querySelectorAll('.ring')) {
       const r = c.dataset.ring === 'sun' ? 'sun' : Number(c.dataset.ring);
       c.classList.toggle('filled', BODIES.some((b) => (b.ring ?? 'sun') === r && placed.includes(b.id)));
     }
@@ -74,10 +83,10 @@ export function initSolarPage({ recite }) {
 
   function renderTray() {
     const left = tray.filter((id) => !placed.includes(id));
-    $('solarTray').replaceChildren(...left.map((id) => {
+    $('tray').replaceChildren(...left.map((id) => {
       const b = byId(id);
       const btn = document.createElement('button');
-      btn.className = 'solar-pick';
+      btn.className = 'pick';
       btn.dataset.id = id;
       btn.setAttribute('aria-pressed', String(selected === id));
       btn.innerHTML = `${bodyIcon(b, 'st')}<span></span>`;
@@ -86,24 +95,24 @@ export function initSolarPage({ recite }) {
       btn.addEventListener('click', (e) => { if (e.detail === 0) select(id); }); // keyboard
       return btn;
     }));
-    $('solarTrayDone').hidden = left.length > 0;
+    $('trayDone').hidden = left.length > 0;
     const n = placed.length;
-    $('solarCount').textContent = `${n} of ${BODIES.length} in place`;
-    $('solarSlots').hidden = !selected;
-    if (selected) $('solarSlotsLabel').textContent = `Where does ${byId(selected).name} go?`;
+    $('count').textContent = `${n} of ${BODIES.length} in place`;
+    $('slots').hidden = !selected;
+    if (selected) $('slotsLabel').textContent = `Where does ${byId(selected).name} go?`;
   }
 
-  function render() { renderBoard(); renderTray(); $('solarDone').hidden = !complete(placed); }
+  function render() { renderBoard(); renderTray(); $('done').hidden = !complete(placed); }
 
   function say(text, kind = '') {
-    const m = $('solarMsg');
+    const m = $('msg');
     m.textContent = text;
-    m.className = `solar-msg ${kind}`;
+    m.className = `msg ${kind}`;
   }
   function showFact(b) {
-    $('solarFactName').textContent = b.ring === null ? 'The Sun' : `${b.name} · the ${ORDINAL[b.ring]} planet from the Sun`;
-    $('solarFactText').textContent = b.fact;
-    $('solarFact').hidden = false;
+    $('factName').textContent = b.ring === null ? 'The Sun' : `${b.name} · the ${ORDINAL[b.ring]} planet from the Sun`;
+    $('factText').textContent = b.fact;
+    $('fact').hidden = false;
   }
 
   function select(id) {
@@ -125,7 +134,7 @@ export function initSolarPage({ recite }) {
       showFact(b);
       render();
       justPlaced = '';
-      if (!was && complete(placed)) celebrate('You built the Solar System!', 'sparkle');
+      if (!was && complete(placed)) celebrate('You built the Solar System! 🎉');
       return true;
     }
     if (r.hint) { say(r.hint, 'try'); navigator.vibrate?.([10, 40, 10]); }
@@ -141,7 +150,7 @@ export function initSolarPage({ recite }) {
     return slotAt(p.x, p.y);
   }
   function hover(slot) {
-    for (const c of board.querySelectorAll('.solar-ring')) c.classList.toggle('hover', String(slot) === c.dataset.ring);
+    for (const c of board.querySelectorAll('.ring')) c.classList.toggle('hover', String(slot) === c.dataset.ring);
   }
 
   // ---- Dragging from the tray (a short press without moving selects instead) ----
@@ -155,7 +164,7 @@ export function initSolarPage({ recite }) {
       if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       if (!ghost) {
         ghost = document.createElement('div');
-        ghost.className = 'solar-ghost';
+        ghost.className = 'ghost';
         ghost.innerHTML = bodyIcon(byId(id), `sg${++ghostN}`);
         document.body.append(ghost);
         btn.classList.add('dragging');
@@ -192,7 +201,7 @@ export function initSolarPage({ recite }) {
   });
 
   // Slot buttons: the same choice without aiming, for small fingers and keyboards.
-  $('solarSlotBtns').replaceChildren(...['sun', ...Array.from({ length: RINGS }, (_, i) => i)].map((slot) => {
+  $('slotBtns').replaceChildren(...['sun', ...Array.from({ length: RINGS }, (_, i) => i)].map((slot) => {
     const b = document.createElement('button');
     b.textContent = slot === 'sun' ? 'Middle' : String(slot + 1);
     b.setAttribute('aria-label', slot === 'sun' ? 'The middle' : `Ring ${slot + 1} from the middle`);
@@ -200,16 +209,18 @@ export function initSolarPage({ recite }) {
     return b;
   }));
 
-  $('solarReset').onclick = () => {
+  $('reset').onclick = () => {
     if (placed.length && !confirm('Take everything off the board and start again?')) return;
     placed = []; selected = ''; tray = shuffled();
     savePlaced(placed);
-    $('solarFact').hidden = true;
+    $('fact').hidden = true;
     say('');
     render();
   };
-  $('solarRecite').onclick = () => recite(21, 33);
+  $('again').onclick = () => { placed = []; selected = ''; tray = shuffled(); savePlaced(placed); $('fact').hidden = true; show(); window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); };
 
   function show() { render(); if (!placed.length) say('Start with the Sun: drag it to the middle of the board.'); }
-  return { show };
+  show();
 }
+
+init();

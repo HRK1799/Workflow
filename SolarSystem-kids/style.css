@@ -1,0 +1,60 @@
+:root {
+  --bg: #0B1030; --panel: #151C45; --line: #2A3470; --text: #F2F4FF; --muted: #A9B1DA;
+  --accent: #FFC233; --good: #6FE3A0; --try: #FFB27A; --radius: 18px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% -20%, #26307A, var(--bg) 60%) no-repeat;
+  color: var(--text); font: 16px/1.45 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
+main { max-width: 34rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1rem 2rem; display: grid; gap: 1rem; }
+header { text-align: center; }
+h1 { font-size: 1.9rem; margin: 0.4rem 0 0.2rem; color: var(--accent); }
+.sub { margin: 0; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: grid; gap: 0.6rem; }
+button { font: inherit; color: var(--text); background: #1E2760; border: 1px solid var(--line); border-radius: 12px; min-height: 2.75rem; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: #2A1A00; border-color: var(--accent); font-weight: 700; padding: 0.6rem 1.4rem; justify-self: center; }
+.link { background: none; border: none; color: var(--accent); padding: 0 0.2rem; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.count { font-weight: 700; }
+.note { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+.board { width: 100%; display: block; border-radius: var(--radius); touch-action: manipulation; cursor: pointer; }
+.ring { fill: none; stroke: #fff; stroke-opacity: 0.28; stroke-width: 1.2; stroke-dasharray: 3 4; transition: stroke-opacity 0.15s, stroke-width 0.15s; }
+.ring.sun-slot { fill: #fff; fill-opacity: 0.06; }
+.ring.filled { stroke-dasharray: none; stroke-opacity: 0.16; }
+.ring.hover { stroke: #FFD66B; stroke-opacity: 0.95; stroke-width: 2.4; stroke-dasharray: none; }
+.body { cursor: pointer; outline: none; }
+.body:focus-visible circle { stroke: #FFD66B; stroke-width: 1.5; }
+.orbit { animation: spin linear infinite; }
+.board.still .orbit { animation: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.body.pop > * { animation: pop 0.45s ease-out; }
+.board.still .body.pop > * { animation: none; }
+@keyframes pop { from { opacity: 0; } }
+
+.msg { min-height: 1.4em; margin: 0; text-align: center; font-weight: 700; }
+.msg.good { color: var(--good); }
+.msg.try { color: var(--try); }
+.tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.pick { display: grid; justify-items: center; gap: 0.2rem; width: 4.7rem; padding: 0.5rem 0.2rem; touch-action: none;
+  user-select: none; -webkit-user-select: none; cursor: grab; font-size: 0.82rem; font-weight: 700; }
+.pick svg { width: 2.6rem; height: 2.6rem; pointer-events: none; }
+.pick[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: #2A3270; }
+.pick.dragging { opacity: 0.35; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 90; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+.ghost.back { transition: transform 0.25s ease-in, opacity 0.25s; opacity: 0; }
+.ghost svg { width: 100%; height: 100%; }
+.slots { text-align: center; }
+.slots p { margin: 0 0 0.4rem; font-weight: 700; }
+.slot-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.slot-btns button { min-width: 2.75rem; padding: 0.3rem 0.6rem; }
+.fact h2, .done h2 { margin: 0; font-size: 1.15rem; }
+.fact p, .done p { margin: 0; }
+.done { text-align: center; border-color: var(--accent); }
+.toast { position: fixed; left: 50%; top: 1rem; z-index: 99; transform: translate(-50%, -150%); opacity: 0; transition: transform 0.3s, opacity 0.3s;
+  background: var(--accent); color: #2A1A00; font-weight: 700; padding: 0.7rem 1.2rem; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast, .ghost.back { transition: none; } }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BODIES, RINGS, ringRadius, slotAt, place, complete, loadPlaced, savePlaced, shuffled } from '../src/solar.js';
+import { BODIES, RINGS, ringRadius, slotAt, place, complete, loadPlaced, savePlaced, shuffled } from '../solar.js';
 
 const mem = () => { let raw = null; return { getItem: () => raw, setItem: (_k, x) => { raw = x; } }; };
 

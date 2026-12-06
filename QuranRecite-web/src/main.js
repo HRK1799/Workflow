@@ -31,7 +31,6 @@ import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } fr
 import { scrollBehavior } from './motion.js';
 import { initDhikr } from './dhikrview.js';
 import { initAdhkarPage } from './adhkarpage.js';
-import { initSolarPage } from './solarview.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
@@ -329,10 +328,9 @@ let setup = null;
 const dailyGoal = () => profile?.goal() || setup?.goal() || 0;
 const dhikr = initDhikr();
 const adhkarPage = initAdhkarPage({ openDhikr: (id) => dhikr.open(id) });
-const solarPage = initSolarPage({ recite: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); } });
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'solar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'solar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 let home = null;
 function showTab(name) {
   if (name === 'today') name = 'home'; // the old Today tab is now part of Home
@@ -348,7 +346,6 @@ function showTab(name) {
   if (name === 'home') home?.render();
   if (name === 'dhikr') dhikr.show();
   if (name === 'adhkar') adhkarPage.show();
-  if (name === 'solar') solarPage.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);

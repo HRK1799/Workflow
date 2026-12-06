@@ -1,6 +1,6 @@
 // Build the Solar System, for kids: the Sun and the eight planets, each placed by the child in the middle or on one of
 // eight rings. A body that goes in the right place stays and starts to orbit; a wrong one goes back with a gentle hint.
-// This module holds the bodies and the rules; solarview.js draws them.
+// This module holds the bodies and the rules; game.js draws them.
 
 /** ring: the orbit, counted from the Sun (0 = Mercury), or null for the Sun in the middle. size: drawn radius. */
 export const BODIES = [
