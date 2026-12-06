@@ -30,6 +30,7 @@ import { initSetup } from './setupview.js';
 import { loadReading, saveReading, applyReading, stepSize, sizeLabel, SIZES } from './reading.js';
 import { scrollBehavior } from './motion.js';
 import { initDhikr } from './dhikrview.js';
+import { initAdhkarPage } from './adhkarpage.js';
 
 installIcons();
 applyLook(); // a supporter's theme and icon, before anything is drawn
@@ -326,9 +327,10 @@ let setup = null;
 /** The daily goal: the account's, else the one chosen in first-run setup on this phone. */
 const dailyGoal = () => profile?.goal() || setup?.goal() || 0;
 const dhikr = initDhikr();
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const adhkarPage = initAdhkarPage({ openDhikr: (id) => dhikr.open(id) });
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 let home = null;
 function showTab(name) {
   if (name === 'today') name = 'home'; // the old Today tab is now part of Home
@@ -343,6 +345,7 @@ function showTab(name) {
   store.set('tab', name);
   if (name === 'home') home?.render();
   if (name === 'dhikr') dhikr.show();
+  if (name === 'adhkar') adhkarPage.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
@@ -636,7 +639,7 @@ const adhkar = initAdhkar({
   beforePlay: () => stopAll(),
   onAlarmSettings: () => { showTab('reminders'); reminders.openSettings('adhkar'); },
 });
-$('featureAdhkar').onclick = () => { showTab('home'); adhkar.open(); };
+$('featureAdhkar').onclick = () => showTab('adhkar');
 const reminders = initReminders({
   dayFor: (d) => today.dayFor(d),
   onAdhkar: (set) => adhkar.open(set),

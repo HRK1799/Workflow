@@ -57,11 +57,12 @@ export function initHome({ dayFor, practice, review, goal, open, recite, onWater
     const set = setForNow(now.getTime(), dayFor(now));
     const settings = loadSettings();
     const water = waterToday();
+    // Adhkar have their own page (More → Adhkar), so Home does not list them.
     const items = dueToday({
       adhkarSet: set, adhkarDone: Boolean(read('adhkarDone', {})[`${dateKey(now)}-${set}`]),
       waterMl: water.ml, waterGoalMl: settings.water.goalMl || DEFAULT_GOAL_ML, waterOn: settings.water.on,
       reviewDue: review.due().length, takesToday: summary.today, goal: goal(),
-    });
+    }).filter((it) => it.id !== 'adhkar');
     // Everything open is done: say so, warmly, above the list.
     const allDone = items.length > 0 && items.every((it) => it.done);
     $('dashAllDone').hidden = !allDone;

@@ -61,8 +61,8 @@
           <button class="feature" data-go="recite"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span><b>Memorise & revise</b><small>Repeat ayat, bookmarks, and a revision plan from your own takes.</small></button>
           <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
           <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
-          <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, and as your lock-screen wallpaper.</small></button>
-          <button class="feature feature-wide" id="featureAdhkar" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Morning & Evening Adhkar <em class="badge">New</em></b><small>Listen to the adhkar of Hisn al-Muslim recited, follow the Arabic and meaning, and set an alarm for after Fajr and Asr.</small></button>
+          <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, to read, hear and practise.</small></button>
+          <button class="feature feature-wide" id="featureAdhkar" data-go="adhkar"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Adhkar <em class="badge">New</em></b><small>Morning and evening adhkar recited aloud, adhkar for your needs (illness, worry, travel…) with their sources, and your own from the Quran.</small></button>
         </div>
       </section>
 
@@ -265,15 +265,6 @@
         <details class="info"><summary><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>How these times are worked out</summary><p>Computed on this phone from your location, which never leaves it: no account, no server, no ads. Times can differ by a minute or two from your mosque's timetable; follow your local mosque.</p></details>
       </section>
 
-      <section class="card" id="adhkarCard">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Morning & Evening Adhkar</h2>
-        <p class="adhkar-intro">Recited aloud, one by one, with the Arabic, transliteration and meaning. From <b>Hisn al-Muslim</b>.</p>
-        <div class="adhkar-pick">
-          <button id="adhkarMorning" class="adhkar-btn morning"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg></span><b>Morning adhkar</b><small>After Fajr, before sunrise</small><small class="adhkar-done" data-set="morning"></small></button>
-          <button id="adhkarEvening" class="adhkar-btn evening"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><b>Evening adhkar</b><small>After Asr, before Maghrib</small><small class="adhkar-done" data-set="evening"></small></button>
-        </div>
-        <button id="adhkarAlarmLink" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Adhkar alarm settings</button>
-      </section>
 
       <section class="card" id="dailyCard">
         <div class="ayah-head"><h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span>Daily Ayah</h2><span id="dailyRef" class="note"></span></div>
@@ -286,25 +277,6 @@
         </div>
       </section>
 
-
-      <section class="card" id="wallpaperCard">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span>Daily Ayah wallpaper</h2>
-        <canvas id="wallPreview" class="wall-preview"></canvas>
-        <div class="row">
-          <button id="saveWallpaper" class="primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Save today's wallpaper</span></button>
-          <button id="shareWallpaper"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share it</span></button>
-        </div>
-        <p id="wallMsg" class="note" aria-live="polite"></p>
-        <details class="settings">
-          <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Set it automatically every morning (iPhone Shortcuts)</summary>
-          <ol class="steps">
-            <li>Open the <b>Shortcuts</b> app → <b>Automation</b> → <b>+</b> → <b>Time of Day</b>: 6:00, Daily → <b>Run Immediately</b> → Next.</li>
-            <li>Add <b>Get Contents of URL</b> with: <code id="wallUrl"></code></li>
-            <li>Add <b>Set Wallpaper</b> (choose Lock Screen), and turn off <b>Show Preview</b>.</li>
-            <li>Done. A new Daily Ayah wallpaper is published each night.</li>
-          </ol>
-        </details>
-      </section>
 
       <section class="card" id="reviewCard">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></span>Review today</h2>
@@ -412,7 +384,7 @@
       <nav class="card more-list" aria-label="More">
         <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
-        <button class="more-row" data-go="home" data-to="wallpaperCard"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="mr-text"><b>Daily Ayah wallpaper</b><small>For your lock screen</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="adhkar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="mr-text"><b>Adhkar</b><small>Morning & evening, for your needs, and your own from the Quran</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
       <nav class="card more-list" aria-label="Account">
         <button class="more-row" data-go="profile"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span class="mr-text"><b>Profile</b><small>Name, photo, goals and sync</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
@@ -421,6 +393,51 @@
         <button class="more-row" id="moreShare"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span class="mr-text"><b>Share the app</b><small>Send it to family and friends</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Quran Recite</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
+    </div>
+
+    <div id="tab-adhkar" class="tab" hidden>
+      <header class="page-head">
+        <p class="kicker">From the Quran and the Sunnah</p>
+        <h1>Adhkar</h1>
+      </header>
+      <section class="card" id="adhkarCard">
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span>Morning & Evening Adhkar</h2>
+        <p class="adhkar-intro">Recited aloud, one by one, with the Arabic, transliteration and meaning. From <b>Hisn al-Muslim</b>.</p>
+        <div class="adhkar-pick">
+          <button id="adhkarMorning" class="adhkar-btn morning"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg></span><b>Morning adhkar</b><small>After Fajr, before sunrise</small><small class="adhkar-done" data-set="morning"></small></button>
+          <button id="adhkarEvening" class="adhkar-btn evening"><span class="adhkar-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><b>Evening adhkar</b><small>After Asr, before Maghrib</small><small class="adhkar-done" data-set="evening"></small></button>
+        </div>
+        <button id="adhkarAlarmLink" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Adhkar alarm settings</button>
+      </section>
+
+      <section class="card" id="needsCard" aria-labelledby="needsTitle">
+        <h2 class="card-title" id="needsTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span>For your needs</h2>
+        <p class="note">Adhkar and duas for a time of need, each from the Quran or an authentic hadith, with its reference.</p>
+        <div id="needsGrid" class="needs-grid"></div>
+        <div id="needPanel" class="need-panel" hidden>
+          <div class="need-head"><h3 id="needName"></h3><button id="needClose" class="icon-only" aria-label="Close this need"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <ul id="needList" class="dhikr-list"></ul>
+        </div>
+        <p id="needsMsg" class="note" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="mineCard" aria-labelledby="mineTitle">
+        <h2 class="card-title" id="mineTitle"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>My adhkar from the Quran</h2>
+        <p class="note">Choose a surah and the ayat to repeat. They open in the counter, and stay on this phone.</p>
+        <ul id="mineList" class="dhikr-list"></ul>
+        <form id="mineForm" class="mine-form" novalidate>
+          <label class="mine-surah">Surah<select id="mineSurah" required></select></label>
+          <div class="mine-range">
+            <label>From ayah<input id="mineFrom" type="number" inputmode="numeric" min="1" value="1" required></label>
+            <label>To ayah<input id="mineTo" type="number" inputmode="numeric" min="1" value="1" required></label>
+            <label>Times<input id="mineN" type="number" inputmode="numeric" min="1" max="9999" placeholder="Any"></label>
+          </div>
+          <label class="mine-name"><span>Name <small>(optional)</small></span><input id="mineName" type="text" maxlength="60" placeholder="e.g. Ayat al-Kursi" autocomplete="off"></label>
+          <p id="mineHint" class="note"></p>
+          <div class="row"><button id="mineAdd" type="submit" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add to my adhkar</span></button></div>
+          <p id="mineMsg" class="note" aria-live="polite"></p>
+        </form>
+      </section>
     </div>
 
     <div id="tab-dhikr" class="tab" hidden>
