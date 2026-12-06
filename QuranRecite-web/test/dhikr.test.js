@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, untap, counted, fraction, loadState, saveState, record,
+import { narratedOf, validGoal, filterItems, stepsOf, needsGoal, targetsOf, totalOf, startCount, tap, untap, counted, fraction, loadState, saveState, record,
   pushRecent, toggleFav, today, streak, dayKey } from '../src/dhikr.js';
 import { SCENE_IDS, litCount } from '../src/dhikrscenes.js';
 
@@ -63,6 +63,20 @@ test('a chosen count, and counting freely', () => {
   assert.equal(fraction(c, free, 0), 7 / 33);
 });
 
+test('every one-phrase entry can count to a chosen number', () => {
+  assert.equal(narratedOf(one), 3);
+  assert.equal(narratedOf(free), null);
+  assert.equal(narratedOf(seq), null);
+  assert.deepEqual(targetsOf(one), [3], 'the narrated count by default');
+  assert.deepEqual(targetsOf(one, 100), [100], 'the chosen count when chosen');
+  assert.deepEqual(targetsOf(free), [33]);
+  assert.deepEqual(targetsOf(seq, 100), [2, 1], 'a sequence keeps its narrated counts');
+  let c = startCount();
+  for (let i = 0; i < 7; i += 1) c = tap(c, one, 7).c;
+  assert.equal(c.done, true);
+  assert.equal(validGoal(250), true); assert.equal(validGoal(10000), false); assert.equal(validGoal(-1), false);
+});
+
 test('a sequence moves step by step', () => {
   assert.equal(totalOf(seq), 3);
   let c = startCount();
@@ -80,8 +94,8 @@ test('a sequence moves step by step', () => {
 test('state: defaults, bad values, record, recent, favourites and the streak', () => {
   const m = mem();
   assert.deepEqual(loadState(m), { days: {}, goals: {}, scenes: {}, recent: [], fav: [], animations: true, haptics: true, sound: false });
-  m.setItem('dhikr', JSON.stringify({ goals: { a: 7, b: 100 }, recent: [1, 'x'], animations: false }));
-  assert.deepEqual(loadState(m).goals, { b: 100 });
+  m.setItem('dhikr', JSON.stringify({ goals: { a: 7, b: 100, c: -1, d: 1.5, e: '9', f: 10000, g: 0 }, recent: [1, 'x'], animations: false }));
+  assert.deepEqual(loadState(m).goals, { a: 7, b: 100, g: 0 });
   assert.deepEqual(loadState(m).recent, ['x']);
   assert.equal(loadState(m).animations, false);
   m.setItem('dhikr', JSON.stringify({ scenes: { a: 'fish', b: 3, c: '<x>' }, sound: true }));
