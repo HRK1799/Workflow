@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1030">
+  <title>Build the Solar System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Build the Solar System</h1>
+      <p class="sub">Put the Sun in the middle and every planet on its ring.</p>
+    </header>
+
+    <section class="panel">
+      <div class="top"><span id="count" class="count"></span><button id="reset" class="link">Start again</button></div>
+      <svg id="board" class="board" viewBox="-200 -200 400 400" role="img" aria-label="The board: the Sun goes in the middle, the planets on the rings around it"></svg>
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+      <div id="slots" class="slots" hidden>
+        <p id="slotsLabel"></p>
+        <div id="slotBtns" class="slot-btns"></div>
+      </div>
+      <div id="tray" class="tray" aria-label="The Sun and the planets"></div>
+      <p id="trayDone" class="note" hidden>Everything is on the board. Tap a planet to learn about it!</p>
+      <p class="note">Drag the Sun and each planet onto the board, or tap one and then tap where it goes.</p>
+    </section>
+
+    <section id="fact" class="panel fact" hidden aria-live="polite">
+      <h2 id="factName"></h2>
+      <p id="factText"></p>
+    </section>
+
+    <section id="done" class="panel done" hidden>
+      <h2>You built the Solar System! 🎉</h2>
+      <p>Eight planets, all going round the Sun. Tap any planet to learn more, or start again and try to be even faster.</p>
+      <button id="again" class="primary">Play again</button>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
