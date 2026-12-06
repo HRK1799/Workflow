@@ -1,5 +1,7 @@
 # Builds QuranRecite-web and publishes it to GitHub Pages (https://hrk1799.github.io/Workflow/), with today's
 # Daily Ayah wallpaper at /Workflow/wallpaper/today.png (rebuilt every night for the iPhone Shortcuts automation).
+# The standalone kids' game in SolarSystem-kids is published beside it, at /Workflow/solar-system/ (a repo has
+# one Pages site, so the two share this deploy; the game has no build step and is copied in as it is).
 # Secrets: QURANLAB_KEY (the Quran Lab production web key). Optional, for reminder notifications:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the push server in QuranRecite-push is then deployed too).
 # Optional variables: VOICE_URL (AI voice proxy), PUSH_URL (overrides the push server's address),
@@ -7,12 +9,12 @@
 # Optional, for Premium and donations (Lemon Squeezy checkout links, variables): LS_PREMIUM_MONTHLY_URL,
 # LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
 # LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
-name: Deploy Quran Recite web to Pages
+name: Deploy Quran Recite web and the Solar System game to Pages
 
 on:
   push:
     branches: [main]
-    paths: ['QuranRecite-web/**', 'QuranRecite-push/**', '.github/workflows/pages.yml']
+    paths: ['QuranRecite-web/**', 'QuranRecite-push/**', 'SolarSystem-kids/**', '.github/workflows/pages.yml']
   schedule:
     - cron: '5 19 * * *' # 00:05 in Pakistan: a new Daily Ayah wallpaper each night
   workflow_dispatch:
@@ -92,6 +94,12 @@ jobs:
           (npx vite preview --port 4173 --strictPort --base /Workflow/ > preview.log 2>&1 &)
           curl -s -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://localhost:4173/Workflow/
           node tools/render-wallpaper.mjs http://localhost:4173/Workflow dist/wallpaper/today.png
+      - name: Add the Solar System game at /solar-system/
+        working-directory: SolarSystem-kids
+        run: |
+          npm test
+          mkdir -p ../QuranRecite-web/dist/solar-system
+          cp index.html game.js solar.js style.css ../QuranRecite-web/dist/solar-system/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: QuranRecite-web/dist
