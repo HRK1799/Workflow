@@ -25,6 +25,8 @@ CATEGORIES = [
     ('prophets', 'Duas of the Prophets'),
     ('quran-duas', 'Duas from the Quran'),
     ('guidance', 'Guidance & the heart'),
+    ('healing', 'Illness & healing'),
+    ('travel', 'Travel'),
 ]
 
 D = []
@@ -446,3 +448,81 @@ add('gu-taqwa', 'guidance', 'light', 'اللَّهُمَّ آتِ نَفْسِي
     'O Allah, grant my soul its piety and purify it, for You are the best to purify it. You are its Guardian and its Master.', 'Muslim 2722')
 add('gu-ahsin', 'guidance', 'mend', 'اللَّهُمَّ كَمَا أَحْسَنْتَ خَلْقِي فَأَحْسِنْ خُلُقِي', "Allahumma kama ahsanta khalqi fa-ahsin khuluqi",
     'O Allah, as You have made my form beautiful, make my character beautiful.', 'Ahmad 3823')
+
+# ---------- Illness & healing ----------
+add('hl-pain', 'healing', 'mend', '', 'Hand on the pain',
+    'Put your hand where your body hurts and say “Bismillah” three times, then seven times: I seek refuge in Allah and His power from the evil of what I feel and what I fear.',
+    'Muslim 2202', when='When part of your body is in pain',
+    steps=[
+        dict(ar='بِسْمِ اللَّهِ', tr='Bismillah', en='In the name of Allah', n=3),
+        dict(ar='أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ', tr="A'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir",
+             en='I seek refuge in Allah and His power from the evil of what I feel and what I fear.', n=7),
+    ])
+add('hl-rabban-nas', 'healing', 'mend', 'اللَّهُمَّ رَبَّ النَّاسِ، مُذْهِبَ الْبَاسِ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
+    "Allahumma Rabban-nas, mudhhibal-ba's, ishfi antash-Shafi, la shafiya illa ant, shifa'an la yughadiru saqama",
+    'O Allah, Lord of mankind, Remover of harm, cure, for You are the Healer. There is no healer but You: a cure that leaves no illness behind.',
+    'al-Bukhari 5742', when='For yourself, or reciting over someone who is ill')
+add('hl-jibril', 'healing', 'mend', 'بِاسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِاسْمِ اللَّهِ أَرْقِيكَ',
+    "Bismillahi arqik, min kulli shay'in yu'dhik, min sharri kulli nafsin aw 'ayni hasid, Allahu yashfik, bismillahi arqik",
+    'In the name of Allah I recite over you, from everything that harms you, from the evil of every soul or envious eye. May Allah cure you. In the name of Allah I recite over you.',
+    'Muslim 2186', when='Reciting over someone who is ill; Jibril recited it over the Prophet ﷺ')
+add('hl-fatihah', 'healing', 'light', '', 'Al-Fatihah as a ruqyah',
+    'In the name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds…',
+    'Quran 1; al-Bukhari 5736', quran=[(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)], when='Recited over someone who is ill',
+    virtue='A companion recited it over a man who had been stung and he recovered; the Prophet ﷺ said: “How did you know that it is a ruqyah?” (al-Bukhari 5736)')
+add('hl-muawwidhat', 'healing', 'shield', '', 'Al-Falaq and An-Nas when ill',
+    'Say: I seek refuge in the Lord of daybreak… Say: I seek refuge in the Lord of mankind…',
+    'al-Bukhari 5016; Muslim 2192', quran=[(113, 1), (113, 2), (113, 3), (113, 4), (113, 5), (114, 1), (114, 2), (114, 3), (114, 4), (114, 5), (114, 6)],
+    when='When ill: the Prophet ﷺ recited them over himself and blew lightly into his hands, then wiped them over his body')
+add('hl-la-bas', 'healing', 'mend', 'لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ', "La ba'sa, tahurun in sha' Allah",
+    'No harm: may it be a purification, if Allah wills.', 'al-Bukhari 3616', when='Visiting someone who is ill')
+add('hl-asal', 'healing', 'mend', 'أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ', "As'alullahal-'Azim, Rabbal-'arshil-'azim, an yashfiyak",
+    'I ask Allah the Mighty, Lord of the Mighty Throne, to cure you.', 'Abu Dawud 3106; at-Tirmidhi 2083', n=7, when='Visiting someone who is ill',
+    virtue='Unless the time of his death has come, Allah will cure him of that illness. (Abu Dawud 3106)')
+add('hl-rafiq', 'healing', 'calm', 'اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ الْأَعْلَى', "Allahummaghfir li, warhamni, wa alhiqni bir-rafiqil-a'la",
+    'O Allah, forgive me, have mercy on me, and join me with the highest companions.', 'al-Bukhari 5674; Muslim 2444',
+    when='In a serious illness: among the last words of the Prophet ﷺ')
+
+# ---------- Travel ----------
+add('tr-riding', 'travel', 'cool',
+    'بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    "Bismillah, walhamdu lillah. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Alhamdulillah, Alhamdulillah, Alhamdulillah. Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanakallahumma inni zalamtu nafsi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant",
+    'In the name of Allah, and all praise is for Allah. Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. All praise is for Allah (three times). Allah is the Greatest (three times). Glory be to You, O Allah: I have wronged myself, so forgive me, for none forgives sins but You.',
+    'Abu Dawud 2602; at-Tirmidhi 3446', when='When you get on a car, train, plane or animal')
+add('tr-safar', 'travel', 'cool',
+    'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ',
+    "Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-'amali ma tarda. Allahumma hawwin 'alayna safarana hadha watwi 'anna bu'dah. Allahumma antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a'udhu bika min wa'tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahl",
+    'Allah is the Greatest (three times). Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. O Allah, we ask You on this journey for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and fold up its distance for us. O Allah, You are the Companion on the journey and the One who looks after the family. O Allah, I seek refuge in You from the hardship of travel, from a saddening sight, and from an ill return to property and family.',
+    'Muslim 1342', when='Setting out on a journey')
+add('tr-return', 'travel', 'cool', 'آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ', "Ayibuna, ta'ibuna, 'abiduna, li-Rabbina hamidun",
+    'We return, repenting, worshipping, and praising our Lord.', 'Muslim 1342', when='Returning from a journey, added to the travel dua')
+
+# ---------- More protection and guidance ----------
+add('pt-children', 'protection', 'shield', 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+    "U'idhukuma bikalimatillahit-tammah, min kulli shaytanin wa hammah, wa min kulli 'aynin lammah",
+    'I seek protection for you both in the perfect words of Allah, from every devil and every poisonous creature, and from every harmful eye.',
+    'al-Bukhari 3371', when='Over your children: the Prophet ﷺ said it over al-Hasan and al-Husayn. For one child: u‘idhuka')
+add('gu-amantu', 'guidance', 'light', 'آمَنْتُ بِاللَّهِ وَرُسُلِهِ', "Amantu billahi wa rusulih", 'I believe in Allah and His messengers.',
+    'Muslim 134', when='When whispers of doubt about faith come; seek refuge in Allah and turn away from them')
+add('gu-awwal', 'guidance', 'light', '', 'Huwal-Awwalu wal-Akhir',
+    'He is the First and the Last, the Most High and the Most Near, and He knows all things.', 'Quran 57:3; Abu Dawud 5110',
+    quran=(57, 3), when='When whispers of doubt come')
+
+# ---------- Adhkar for a need: groups of the entries above, shown on the Adhkar page ----------
+NEEDS = [
+    ('illness', 'Illness & healing', 'heart', ['hl-rabban-nas', 'hl-jibril', 'hl-fatihah', 'hl-muawwidhat', 'pq-ayyub', 'me-afiyah']),
+    ('pain', 'Pain in the body', 'drop', ['hl-pain', 'hl-rabban-nas']),
+    ('visiting', 'Visiting the sick', 'user', ['hl-la-bas', 'hl-asal', 'hl-jibril']),
+    ('serious', 'Serious illness', 'moon', ['hl-rafiq', 'ha-rahmataka']),
+    ('worry', 'Worry & grief', 'sun', ['ha-abduka', 'ha-hamm', 'ha-yunus', 'ha-rahmataka']),
+    ('distress', 'Distress & anguish', 'sun', ['ha-karb', 'ha-rabbi', 'pr-hayy', 'ha-yunus']),
+    ('loss', 'Loss & calamity', 'heart', ['ha-musibah', 'ha-qadar', 'ha-hasbuna']),
+    ('difficulty', 'Something is difficult', 'compass', ['ha-sahl', 'pq-musa-sadr', 'pr-hawqala']),
+    ('debt', 'Debt & provision', 'gift', ['pv-halal', 'ha-hamm', 'pv-musa']),
+    ('fear', 'Fear of people', 'lock', ['pt-nuhur', 'pt-ikfini', 'ha-hasbi']),
+    ('night', 'Frightened at night', 'moon', ['pt-ghadab', 'pt-kursi', 'me-kalimat']),
+    ('anger', 'Anger', 'drop', ['pt-ta-awwudh']),
+    ('doubt', 'Doubts in faith', 'compass', ['gu-amantu', 'pt-ta-awwudh', 'gu-awwal', 'gu-muqallib']),
+    ('children', 'Protecting children', 'lock', ['pt-children']),
+    ('travel', 'Travel', 'pin', ['tr-riding', 'tr-safar', 'tr-return']),
+]

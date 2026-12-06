@@ -48,6 +48,14 @@
   {
    "id": "guidance",
    "name": "Guidance & the heart"
+  },
+  {
+   "id": "healing",
+   "name": "Illness & healing"
+  },
+  {
+   "id": "travel",
+   "name": "Travel"
   }
  ],
  "items": [
@@ -1317,6 +1325,318 @@
    "tr": "Allahumma kama ahsanta khalqi fa-ahsin khuluqi",
    "en": "O Allah, as You have made my form beautiful, make my character beautiful.",
    "src": "Ahmad 3823"
+  },
+  {
+   "id": "hl-pain",
+   "cat": "healing",
+   "scene": "mend",
+   "ar": "",
+   "tr": "Hand on the pain",
+   "en": "Put your hand where your body hurts and say “Bismillah” three times, then seven times: I seek refuge in Allah and His power from the evil of what I feel and what I fear.",
+   "src": "Muslim 2202",
+   "when": "When part of your body is in pain",
+   "steps": [
+    {
+     "ar": "بِسْمِ اللَّهِ",
+     "tr": "Bismillah",
+     "en": "In the name of Allah",
+     "n": 3
+    },
+    {
+     "ar": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+     "tr": "A'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir",
+     "en": "I seek refuge in Allah and His power from the evil of what I feel and what I fear.",
+     "n": 7
+    }
+   ]
+  },
+  {
+   "id": "hl-rabban-nas",
+   "cat": "healing",
+   "scene": "mend",
+   "ar": "اللَّهُمَّ رَبَّ النَّاسِ، مُذْهِبَ الْبَاسِ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+   "tr": "Allahumma Rabban-nas, mudhhibal-ba's, ishfi antash-Shafi, la shafiya illa ant, shifa'an la yughadiru saqama",
+   "en": "O Allah, Lord of mankind, Remover of harm, cure, for You are the Healer. There is no healer but You: a cure that leaves no illness behind.",
+   "src": "al-Bukhari 5742",
+   "when": "For yourself, or reciting over someone who is ill"
+  },
+  {
+   "id": "hl-jibril",
+   "cat": "healing",
+   "scene": "mend",
+   "ar": "بِاسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِاسْمِ اللَّهِ أَرْقِيكَ",
+   "tr": "Bismillahi arqik, min kulli shay'in yu'dhik, min sharri kulli nafsin aw 'ayni hasid, Allahu yashfik, bismillahi arqik",
+   "en": "In the name of Allah I recite over you, from everything that harms you, from the evil of every soul or envious eye. May Allah cure you. In the name of Allah I recite over you.",
+   "src": "Muslim 2186",
+   "when": "Reciting over someone who is ill; Jibril recited it over the Prophet ﷺ"
+  },
+  {
+   "id": "hl-fatihah",
+   "cat": "healing",
+   "scene": "light",
+   "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿٣﴾ مَٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ﴿٦﴾ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ ﴿٧﴾",
+   "tr": "Al-Fatihah as a ruqyah",
+   "en": "In the name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds…",
+   "src": "Quran 1; al-Bukhari 5736",
+   "virtue": "A companion recited it over a man who had been stung and he recovered; the Prophet ﷺ said: “How did you know that it is a ruqyah?” (al-Bukhari 5736)",
+   "when": "Recited over someone who is ill",
+   "quran": true
+  },
+  {
+   "id": "hl-muawwidhat",
+   "cat": "healing",
+   "scene": "shield",
+   "ar": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ﴿١﴾ مَلِكِ ٱلنَّاسِ ﴿٢﴾ إِلَٰهِ ٱلنَّاسِ ﴿٣﴾ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ﴿٤﴾ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ﴿٥﴾ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ﴿٦﴾",
+   "tr": "Al-Falaq and An-Nas when ill",
+   "en": "Say: I seek refuge in the Lord of daybreak… Say: I seek refuge in the Lord of mankind…",
+   "src": "al-Bukhari 5016; Muslim 2192",
+   "when": "When ill: the Prophet ﷺ recited them over himself and blew lightly into his hands, then wiped them over his body",
+   "quran": true
+  },
+  {
+   "id": "hl-la-bas",
+   "cat": "healing",
+   "scene": "mend",
+   "ar": "لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ",
+   "tr": "La ba'sa, tahurun in sha' Allah",
+   "en": "No harm: may it be a purification, if Allah wills.",
+   "src": "al-Bukhari 3616",
+   "when": "Visiting someone who is ill"
+  },
+  {
+   "id": "hl-asal",
+   "cat": "healing",
+   "scene": "mend",
+   "ar": "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ",
+   "tr": "As'alullahal-'Azim, Rabbal-'arshil-'azim, an yashfiyak",
+   "en": "I ask Allah the Mighty, Lord of the Mighty Throne, to cure you.",
+   "src": "Abu Dawud 3106; at-Tirmidhi 2083",
+   "n": 7,
+   "virtue": "Unless the time of his death has come, Allah will cure him of that illness. (Abu Dawud 3106)",
+   "when": "Visiting someone who is ill"
+  },
+  {
+   "id": "hl-rafiq",
+   "cat": "healing",
+   "scene": "calm",
+   "ar": "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ الْأَعْلَى",
+   "tr": "Allahummaghfir li, warhamni, wa alhiqni bir-rafiqil-a'la",
+   "en": "O Allah, forgive me, have mercy on me, and join me with the highest companions.",
+   "src": "al-Bukhari 5674; Muslim 2444",
+   "when": "In a serious illness: among the last words of the Prophet ﷺ"
+  },
+  {
+   "id": "tr-riding",
+   "cat": "travel",
+   "scene": "cool",
+   "ar": "بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+   "tr": "Bismillah, walhamdu lillah. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Alhamdulillah, Alhamdulillah, Alhamdulillah. Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanakallahumma inni zalamtu nafsi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant",
+   "en": "In the name of Allah, and all praise is for Allah. Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. All praise is for Allah (three times). Allah is the Greatest (three times). Glory be to You, O Allah: I have wronged myself, so forgive me, for none forgives sins but You.",
+   "src": "Abu Dawud 2602; at-Tirmidhi 3446",
+   "when": "When you get on a car, train, plane or animal"
+  },
+  {
+   "id": "tr-safar",
+   "cat": "travel",
+   "scene": "cool",
+   "ar": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+   "tr": "Allahu Akbar, Allahu Akbar, Allahu Akbar. Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun. Allahumma inna nas'aluka fi safarina hadhal-birra wat-taqwa, wa minal-'amali ma tarda. Allahumma hawwin 'alayna safarana hadha watwi 'anna bu'dah. Allahumma antas-sahibu fis-safar, wal-khalifatu fil-ahl. Allahumma inni a'udhu bika min wa'tha'is-safar, wa ka'abatil-manzar, wa su'il-munqalabi fil-mali wal-ahl",
+   "en": "Allah is the Greatest (three times). Glory be to Him who has placed this at our service; we could not have done it ourselves, and to our Lord we will return. O Allah, we ask You on this journey for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and fold up its distance for us. O Allah, You are the Companion on the journey and the One who looks after the family. O Allah, I seek refuge in You from the hardship of travel, from a saddening sight, and from an ill return to property and family.",
+   "src": "Muslim 1342",
+   "when": "Setting out on a journey"
+  },
+  {
+   "id": "tr-return",
+   "cat": "travel",
+   "scene": "cool",
+   "ar": "آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ",
+   "tr": "Ayibuna, ta'ibuna, 'abiduna, li-Rabbina hamidun",
+   "en": "We return, repenting, worshipping, and praising our Lord.",
+   "src": "Muslim 1342",
+   "when": "Returning from a journey, added to the travel dua"
+  },
+  {
+   "id": "pt-children",
+   "cat": "protection",
+   "scene": "shield",
+   "ar": "أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ",
+   "tr": "U'idhukuma bikalimatillahit-tammah, min kulli shaytanin wa hammah, wa min kulli 'aynin lammah",
+   "en": "I seek protection for you both in the perfect words of Allah, from every devil and every poisonous creature, and from every harmful eye.",
+   "src": "al-Bukhari 3371",
+   "when": "Over your children: the Prophet ﷺ said it over al-Hasan and al-Husayn. For one child: u‘idhuka"
+  },
+  {
+   "id": "gu-amantu",
+   "cat": "guidance",
+   "scene": "light",
+   "ar": "آمَنْتُ بِاللَّهِ وَرُسُلِهِ",
+   "tr": "Amantu billahi wa rusulih",
+   "en": "I believe in Allah and His messengers.",
+   "src": "Muslim 134",
+   "when": "When whispers of doubt about faith come; seek refuge in Allah and turn away from them"
+  },
+  {
+   "id": "gu-awwal",
+   "cat": "guidance",
+   "scene": "light",
+   "ar": "هُوَ ٱلْأَوَّلُ وَٱلْءَاخِرُ وَٱلظَّٰهِرُ وَٱلْبَاطِنُ وَهُوَ بِكُلِّ شَىْءٍ عَلِيمٌ ﴿٣﴾",
+   "tr": "Huwal-Awwalu wal-Akhir",
+   "en": "He is the First and the Last, the Most High and the Most Near, and He knows all things.",
+   "src": "Quran 57:3; Abu Dawud 5110",
+   "when": "When whispers of doubt come",
+   "quran": true
+  }
+ ],
+ "needs": [
+  {
+   "id": "illness",
+   "name": "Illness & healing",
+   "icon": "heart",
+   "items": [
+    "hl-rabban-nas",
+    "hl-jibril",
+    "hl-fatihah",
+    "hl-muawwidhat",
+    "pq-ayyub",
+    "me-afiyah"
+   ]
+  },
+  {
+   "id": "pain",
+   "name": "Pain in the body",
+   "icon": "drop",
+   "items": [
+    "hl-pain",
+    "hl-rabban-nas"
+   ]
+  },
+  {
+   "id": "visiting",
+   "name": "Visiting the sick",
+   "icon": "user",
+   "items": [
+    "hl-la-bas",
+    "hl-asal",
+    "hl-jibril"
+   ]
+  },
+  {
+   "id": "serious",
+   "name": "Serious illness",
+   "icon": "moon",
+   "items": [
+    "hl-rafiq",
+    "ha-rahmataka"
+   ]
+  },
+  {
+   "id": "worry",
+   "name": "Worry & grief",
+   "icon": "sun",
+   "items": [
+    "ha-abduka",
+    "ha-hamm",
+    "ha-yunus",
+    "ha-rahmataka"
+   ]
+  },
+  {
+   "id": "distress",
+   "name": "Distress & anguish",
+   "icon": "sun",
+   "items": [
+    "ha-karb",
+    "ha-rabbi",
+    "pr-hayy",
+    "ha-yunus"
+   ]
+  },
+  {
+   "id": "loss",
+   "name": "Loss & calamity",
+   "icon": "heart",
+   "items": [
+    "ha-musibah",
+    "ha-qadar",
+    "ha-hasbuna"
+   ]
+  },
+  {
+   "id": "difficulty",
+   "name": "Something is difficult",
+   "icon": "compass",
+   "items": [
+    "ha-sahl",
+    "pq-musa-sadr",
+    "pr-hawqala"
+   ]
+  },
+  {
+   "id": "debt",
+   "name": "Debt & provision",
+   "icon": "gift",
+   "items": [
+    "pv-halal",
+    "ha-hamm",
+    "pv-musa"
+   ]
+  },
+  {
+   "id": "fear",
+   "name": "Fear of people",
+   "icon": "lock",
+   "items": [
+    "pt-nuhur",
+    "pt-ikfini",
+    "ha-hasbi"
+   ]
+  },
+  {
+   "id": "night",
+   "name": "Frightened at night",
+   "icon": "moon",
+   "items": [
+    "pt-ghadab",
+    "pt-kursi",
+    "me-kalimat"
+   ]
+  },
+  {
+   "id": "anger",
+   "name": "Anger",
+   "icon": "drop",
+   "items": [
+    "pt-ta-awwudh"
+   ]
+  },
+  {
+   "id": "doubt",
+   "name": "Doubts in faith",
+   "icon": "compass",
+   "items": [
+    "gu-amantu",
+    "pt-ta-awwudh",
+    "gu-awwal",
+    "gu-muqallib"
+   ]
+  },
+  {
+   "id": "children",
+   "name": "Protecting children",
+   "icon": "lock",
+   "items": [
+    "pt-children"
+   ]
+  },
+  {
+   "id": "travel",
+   "name": "Travel",
+   "icon": "pin",
+   "items": [
+    "tr-riding",
+    "tr-safar",
+    "tr-return"
+   ]
   }
  ]
 }

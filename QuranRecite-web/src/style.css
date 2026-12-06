@@ -301,7 +301,6 @@ fieldset.rem legend { padding: 0 0.3rem; font-weight: 700; }
 .levels label.disabled { opacity: 0.5; }
 .levels b { min-width: 4.2rem; display: inline-block; }
 .prayer-checks { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-bottom: 0.4rem; }
-.wall-preview { width: 42%; max-width: 170px; border-radius: 18px; display: block; margin: 0.25rem auto 0.9rem; box-shadow: 0 12px 30px rgba(18, 61, 39, 0.3); }
 .steps { padding-left: 1.2rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .steps code { word-break: break-all; font-size: 0.8rem; background: var(--peach-soft); padding: 0.1rem 0.3rem; border-radius: 6px; }
 
@@ -916,3 +915,28 @@ button.dhikr-q:hover:not(:disabled) { border-color: var(--sea); background: var(
 .dhikr-head h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 @media (max-width: 380px) { .dhikr-head h2 { font-size: 1.02rem; } .dhikr-q-ar { font-size: 0.98rem; } button.dhikr-q small { font-size: 0.7rem; } }
 @media (prefers-reduced-motion: reduce) { .dhikr-tap-face b.bump { animation: none; } button.dhikr-tap { transition: none; } }
+
+/* ---- Adhkar page: for your needs, and my adhkar from the Quran ---- */
+.needs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.6rem; }
+@media (min-width: 560px) { .needs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+button.need-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.15rem; text-align: left;
+  padding: 0.65rem 0.7rem; min-width: 0; border-radius: 14px; background: var(--surface); }
+button.need-btn .need-icon { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 0.25rem;
+  background: var(--peach-soft); color: var(--peach-strong); }
+button.need-btn b { font-size: 0.88rem; line-height: 1.25; }
+button.need-btn small { color: var(--muted); font-size: 0.76rem; font-weight: 400; }
+button.need-btn[aria-pressed='true'] { border-color: var(--sea); background: var(--sea-soft); }
+button.need-btn[aria-pressed='true'] .need-icon { background: var(--sea); color: #fff; }
+.need-panel { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+.need-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.need-head h3 { margin: 0; font-size: 1.05rem; }
+.dhikr-list li.with-extra { display: flex; align-items: center; }
+.dhikr-list li.with-extra > button.dhikr-row { flex: 1; min-width: 0; }
+button.mine-del { flex-shrink: 0; color: var(--muted); }
+#mineList:not([hidden]) { margin-bottom: 0.8rem; }
+.mine-form { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
+.mine-form label { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.mine-form label small { color: var(--muted); font-weight: 400; }
+.mine-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.mine-form select, .mine-form input { width: 100%; min-width: 0; }
+.mine-form .note { margin: 0; }

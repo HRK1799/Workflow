@@ -1,4 +1,4 @@
-// Reminders (salat and water, at three levels) and the Daily Ayah wallpaper card.
+// Reminders (salat and water, at three levels).
 // Easy: snooze or turn off until the next salat. Medium: salat, recite the ayah shown first; water, take a photo
 // while drinking and upload it to the water log on this phone, which stops the alarm (it is never sent to a server).
 // Hard: custom, coming later. Each glass counts as about 200 ml toward the daily water target.
@@ -8,9 +8,6 @@ import { pushState, enablePush, syncSchedule, registerWorker, isIOS } from './pu
 import { ayahAt } from './daily.js';
 import { SURAHS } from './quran.js';
 import { ayahText } from './ayahtext.js';
-import { dailyAyah } from './daily.js';
-import { drawWallpaper, canvasBlob } from './wallpaper.js';
-import { shareWallpaper } from './share.js';
 import { setIcon } from './icons.js';
 import { celebrate, reached } from './celebrate.js';
 
@@ -372,38 +369,6 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
       title: kind === 'water' ? 'Drink some water 💧' : `Time for ${prayer ?? 'salat'}`, body: '' });
     history.replaceState(null, '', location.pathname);
   }
-
-  // ---- Wallpaper ----
-  const wallUrl = new URL(`${import.meta.env.BASE_URL}wallpaper/today.png`, location.origin).href;
-  $('wallUrl').textContent = wallUrl;
-  let wallCanvas = null;
-  async function renderPreview() {
-    const { surah, ayah } = dailyAyah();
-    const t = await ayahText(surah, ayah);
-    const ratio = window.devicePixelRatio || 2;
-    const w = Math.round(screen.width * ratio), h = Math.round(screen.height * ratio);
-    wallCanvas = await drawWallpaper(document.createElement('canvas'), { ...t, ref: `${SURAHS[surah - 1][0]} ${surah}:${ayah}` }, w, h);
-    const p = $('wallPreview');
-    p.width = Math.round(w / 4); p.height = Math.round(h / 4);
-    p.getContext('2d').drawImage(wallCanvas, 0, 0, p.width, p.height);
-  }
-  $('shareWallpaper').onclick = async () => {
-    if (!wallCanvas) await renderPreview();
-    const { surah, ayah } = dailyAyah();
-    const r = await shareWallpaper(await canvasBlob(wallCanvas), `${SURAHS[surah - 1][0]} ${surah}:${ayah}`);
-    $('wallMsg').textContent = r === 'copied' ? '✓ Image saved and its message copied: paste it with the image to share.' : '';
-  };
-  $('saveWallpaper').onclick = async () => {
-    if (!wallCanvas) await renderPreview();
-    const file = new File([await canvasBlob(wallCanvas)], 'daily-ayah-wallpaper.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Daily Ayah wallpaper' }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  };
-  renderPreview().catch(() => {});
 
   registerWorker();
   renderPushState();

@@ -6,10 +6,11 @@ import { createStage, SCENE_IDS, sceneName } from './dhikrscenes.js';
 import { icon, setIcon } from './icons.js';
 import { play, unlock, ready } from './dhikrsound.js';
 import { reducedMotion } from './motion.js';
+import { loadMine } from './myadhkar.js';
 
 const $ = (id) => document.getElementById(id);
 const CAT_ICON = { 'after-salah': 'mosque', 'morning-evening': 'sunrise', praise: 'sparkle', forgiveness: 'drop', salawat: 'heart',
-  hardship: 'sun', provision: 'gift', protection: 'lock', sleep: 'moon', prophets: 'star', 'quran-duas': 'book', guidance: 'compass' };
+  hardship: 'sun', provision: 'gift', protection: 'lock', sleep: 'moon', prophets: 'star', 'quran-duas': 'book', guidance: 'compass', healing: 'heart', travel: 'pin', mine: 'book' };
 const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
 
 export function initDhikr() {
@@ -21,10 +22,12 @@ export function initDhikr() {
   const open_ = (() => { try { const o = JSON.parse(sessionStorage.getItem('dhikrNow') || '{}'); return o.day === dayKey() ? o.c || {} : {}; } catch { return {}; } })();
   const keepOpen = () => { try { sessionStorage.setItem('dhikrNow', JSON.stringify({ day: dayKey(), c: open_ })); } catch { /* fine */ } };
   const save = () => saveState(st);
-  const byId = (id) => data?.items.find((x) => x.id === id);
-  const catName = (id) => data?.categories.find((c) => c.id === id)?.name || '';
+  // Library entries, and the reciter's own adhkar from the Quran (built on the Adhkar page).
+  const byId = (id) => (id.startsWith('my-') ? loadMine().find((x) => x.id === id) : data?.items.find((x) => x.id === id));
+  const catName = (id) => (id === 'mine' ? 'My adhkar' : data?.categories.find((c) => c.id === id)?.name || '');
   // A short name: the transliteration's first phrase, cut at a word near 40 letters.
   const title = (it) => {
+    if (it.name) return it.name;
     const s = (it.tr || it.en).replace(/^[A-Z][a-z‘’']+( [A-Z][a-z‘’']+)?: /, '').split(/[.,:;(]/)[0].trim();
     if (s.length <= 42) return s;
     return `${s.slice(0, 40).replace(/\s+\S*$/, '')}…`;
@@ -228,7 +231,7 @@ export function initDhikr() {
     const it = byId(id);
     if (!it) return;
     cur.it = it;
-    cur.goal = st.goals[id] ?? null;
+    cur.goal = st.goals[id] ?? it.goal ?? null; // it.goal: the count chosen when building your own
     cur.c = open_[id] ? { ...startCount(), ...open_[id] } : startCount();
     st = pushRecent(st, id); save();
     $('dhikrCat').textContent = catName(it.cat);
