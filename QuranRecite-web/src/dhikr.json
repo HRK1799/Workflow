@@ -337,7 +337,7 @@
   {
    "id": "pr-hawqala",
    "cat": "praise",
-   "scene": "treasure",
+   "scene": "stone",
    "ar": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
    "tr": "La hawla wa la quwwata illa billah",
    "en": "There is no might nor power except with Allah.",
@@ -562,7 +562,7 @@
   {
    "id": "ha-sahl",
    "cat": "hardship",
-   "scene": "relief",
+   "scene": "stone",
    "ar": "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
    "tr": "Allahumma la sahla illa ma ja'altahu sahla, wa anta taj'alul-hazna idha shi'ta sahla",
    "en": "O Allah, nothing is easy except what You make easy, and You make the difficult easy if You will.",
@@ -603,7 +603,7 @@
   {
    "id": "ha-hasbuna",
    "cat": "hardship",
-   "scene": "cool",
+   "scene": "stone",
    "ar": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
    "tr": "Hasbunallahu wa ni'mal-wakil",
    "en": "Allah is sufficient for us, and He is the best Disposer of affairs.",
@@ -645,7 +645,7 @@
   {
    "id": "pv-halal",
    "cat": "provision",
-   "scene": "provision",
+   "scene": "fish",
    "ar": "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
    "tr": "Allahummakfini bihalalika 'an haramik, wa aghnini bifadlika 'amman siwak",
    "en": "O Allah, suffice me with what is lawful instead of what is unlawful, and make me independent by Your grace of all besides You.",
@@ -686,7 +686,7 @@
   {
    "id": "pv-musa",
    "cat": "provision",
-   "scene": "provision",
+   "scene": "fish",
    "ar": "رَبِّ إِنِّى لِمَآ أَنزَلْتَ إِلَىَّ مِنْ خَيْرٍۢ فَقِيرٌۭ ﴿٢٤﴾",
    "tr": "The dua of Musa: Rabbi inni lima anzalta ilayya min khayrin faqir",
    "en": "My Lord, I am in need of whatever good You send down to me.",

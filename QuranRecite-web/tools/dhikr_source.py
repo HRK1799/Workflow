@@ -146,7 +146,7 @@ add('pr-four', 'praise', 'garden', 'سُبْحَانَ اللَّهِ، وَال
     'SubhanAllah, walhamdulillah, wa la ilaha illallah, wallahu akbar',
     'Glory be to Allah, praise be to Allah, none has the right to be worshipped but Allah, and Allah is the Greatest.', 'Muslim 2137; at-Tirmidhi 3462',
     virtue='The most beloved words to Allah (Muslim 2137); the plants of Paradise (at-Tirmidhi 3462).')
-add('pr-hawqala', 'praise', 'treasure', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'La hawla wa la quwwata illa billah',
+add('pr-hawqala', 'praise', 'stone', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'La hawla wa la quwwata illa billah',
     'There is no might nor power except with Allah.', 'al-Bukhari 4205; Muslim 2704',
     virtue='A treasure from the treasures of Paradise. (al-Bukhari 4205)')
 add('pr-adada', 'praise', 'scale', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
@@ -224,7 +224,7 @@ add('ha-rahmataka', 'hardship', 'calm', 'اللَّهُمَّ رَحْمَتَك
     'Abu Dawud 5090', when='In distress')
 add('ha-rabbi', 'hardship', 'calm', 'اللَّهُ اللَّهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا', "Allahu Allahu Rabbi la ushriku bihi shay'a",
     'Allah, Allah is my Lord; I associate nothing with Him.', 'Abu Dawud 1525; Ibn Majah 3882', when='In distress')
-add('ha-sahl', 'hardship', 'relief', 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
+add('ha-sahl', 'hardship', 'stone', 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
     "Allahumma la sahla illa ma ja'altahu sahla, wa anta taj'alul-hazna idha shi'ta sahla",
     'O Allah, nothing is easy except what You make easy, and You make the difficult easy if You will.', 'Ibn Hibban 974', when='When something is difficult')
 add('ha-musibah', 'hardship', 'mend', 'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا',
@@ -237,7 +237,7 @@ add('ha-jabr', 'hardship', 'mend', 'اللَّهُمَّ اغْفِرْ لِي،
     "Allahummaghfir li, warhamni, wahdini, wajburni, wa 'afini, warzuqni, warfa'ni",
     'O Allah, forgive me, have mercy on me, guide me, mend me, grant me well-being, provide for me and raise me.',
     'Ibn Majah 898; at-Tirmidhi 284', when='Between the two prostrations')
-add('ha-hasbuna', 'hardship', 'cool', 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', "Hasbunallahu wa ni'mal-wakil", 'Allah is sufficient for us, and He is the best Disposer of affairs.',
+add('ha-hasbuna', 'hardship', 'stone', 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', "Hasbunallahu wa ni'mal-wakil", 'Allah is sufficient for us, and He is the best Disposer of affairs.',
     'al-Bukhari 4563; Quran 3:173', virtue='Ibrahim said it when he was thrown into the fire. (al-Bukhari 4563)')
 add('ha-hasbi', 'hardship', 'cool', 'حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ', "Hasbiyallahu wa ni'mal-wakil", 'Allah is sufficient for me, and He is the best Disposer of affairs.',
     'al-Bukhari 4564', virtue='The last words of Ibrahim when he was thrown into the fire. (al-Bukhari 4564)')
@@ -252,7 +252,7 @@ add('ha-yunus', 'hardship', 'relief', '', 'The dua of Yunus', 'There is no deity
     virtue='No Muslim calls upon Allah with it for anything except that He answers him. (at-Tirmidhi 3505)')
 
 # ---------- Provision & ease ----------
-add('pv-halal', 'provision', 'provision', 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+add('pv-halal', 'provision', 'fish', 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
     "Allahummakfini bihalalika 'an haramik, wa aghnini bifadlika 'amman siwak",
     'O Allah, suffice me with what is lawful instead of what is unlawful, and make me independent by Your grace of all besides You.',
     'at-Tirmidhi 3563', when='For debt', virtue='Even if he had a debt like a mountain, Allah would settle it for him. (at-Tirmidhi 3563)')
@@ -265,7 +265,7 @@ add('pv-hasanah', 'provision', 'provision', '', 'Rabbana atina fid-dunya hasanah
 add('pv-huda', 'provision', 'light', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',
     "Allahumma inni as'alukal-huda wat-tuqa wal-'afafa wal-ghina", 'O Allah, I ask You for guidance, piety, chastity and self-sufficiency.',
     'Muslim 2721')
-add('pv-musa', 'provision', 'provision', '', 'The dua of Musa: Rabbi inni lima anzalta ilayya min khayrin faqir',
+add('pv-musa', 'provision', 'fish', '', 'The dua of Musa: Rabbi inni lima anzalta ilayya min khayrin faqir',
     'My Lord, I am in need of whatever good You send down to me.', 'Quran 28:24', quran=(28, 24, 8, 15))
 add('pv-zidni', 'provision', 'light', '', "Rabbi zidni 'ilma", 'My Lord, increase me in knowledge.', 'Quran 20:114', quran=(20, 114, 15, 17))
 add('pv-jannah', 'provision', 'garden', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ',
