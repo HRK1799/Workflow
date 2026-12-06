@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#B3261E">
+  <title>Emergency card</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; --red: #B3261E; --red-soft: #FDECEA; --bg: #FFF9F4; --surface: #fff; --text: #1D1B1A;
+      --muted: #5F5752; --line: #EADFD5; --sea: #1F6B42; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --red: #FF8A80; --red-soft: #3A1B19; --bg: #141110; --surface: #1F1A18; --text: #F3ECE8;
+        --muted: #B5A9A2; --line: #3A322E; --sea: #6FD9A0; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+    main { max-width: 28rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08); }
+    .head { background: var(--red); color: #fff; padding: 0.9rem 1.1rem; display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.9rem; }
+    @media (prefers-color-scheme: dark) { .head { color: #2A0B08; } }
+    .head svg { width: 1.4rem; height: 1.4rem; }
+    .body { padding: 1.1rem; display: grid; gap: 0.9rem; }
+    h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .blood { display: flex; align-items: center; gap: 0.9rem; background: var(--red-soft); border-radius: 14px; padding: 0.75rem 1rem; }
+    .blood b { font-size: 2.2rem; color: var(--red); line-height: 1; }
+    .blood span { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    dl { margin: 0; display: grid; gap: 0.7rem; }
+    dt { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    dd { margin: 0.1rem 0 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    a.call { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; padding: 0.8rem 1rem;
+      border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; min-height: 2.75rem; }
+    @media (prefers-color-scheme: dark) { a.call { color: #2A0B08; } }
+    a.call.quiet { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+    .note { color: var(--muted); font-size: 0.85rem; text-align: center; margin: 1rem 0 0; }
+    .note a { color: var(--sea); }
+  </style>
+</head>
+<body>
+  <!-- An emergency card opened from its QR code. The details are in the address after "#": they are read here, on
+       the phone, and never sent to a server. -->
+  <main>
+    <article class="card" id="card" aria-live="polite">
+      <div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/><path d="M12 10v4M10 12h4"/></svg>Emergency card</div>
+      <div class="body" id="body"><p>This link has no card in it. Scan the QR code on the card again.</p></div>
+    </article>
+    <p class="note">The owner chose what this card shows. It is read from the QR code only; nothing is stored online.<br>
+      Made with <a href="./">Quran Recite</a>.</p>
+  </main>
+  <script type="module" src="/src/card.js"></script>
+</body>
+</html>
