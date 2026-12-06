@@ -96,31 +96,24 @@ export function fraction(c, it, goal, loop = 33) {
 
 // ---- Kept on this phone ----
 const KEY = 'dhikr';
-export const DEFAULT_STATE = { days: {}, goals: {}, scenes: {}, recent: [], fav: [], garden: [], animations: true, haptics: true, sound: false };
-const GARDEN_KEPT = 2000;
-const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+export const DEFAULT_STATE = { days: {}, goals: {}, scenes: {}, recent: [], fav: [], animations: true, haptics: true, sound: true, soundChosen: false };
 
 export function loadState(storage = globalThis.localStorage) {
   let s = null;
   try { s = JSON.parse(storage.getItem(KEY) ?? 'null'); } catch { /* defaults */ }
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  const days = obj(s?.days);
-  // My Garden: one plant for each dhikr finished on a day. Gardens from before it was kept are planted from the days.
-  const garden = Array.isArray(s?.garden)
-    ? s.garden.filter((e) => e && typeof e.id === 'string' && isDay(e.d)).map(({ id, d }) => ({ id, d })).slice(-GARDEN_KEPT)
-    : Object.entries(days).filter(([d]) => isDay(d)).sort(([a], [b]) => (a < b ? -1 : 1))
-      .flatMap(([d, v]) => (Array.isArray(v?.done) ? v.done.filter((id) => typeof id === 'string').map((id) => ({ id, d })) : []));
   return {
-    days,
+    days: obj(s?.days),
     goals: Object.fromEntries(Object.entries(obj(s?.goals)).filter(([, v]) => validGoal(v))),
     scenes: Object.fromEntries(Object.entries(obj(s?.scenes)).filter(([, v]) => typeof v === 'string' && /^[a-z]+$/.test(v))),
     recent: list(s?.recent).slice(0, 6),
     fav: list(s?.fav),
-    garden,
     animations: s?.animations !== false,
     haptics: s?.haptics !== false,
-    sound: s?.sound === true,
+    // Sound is on unless the reciter turned it off (before it could be chosen in the counter, it was always saved off).
+    sound: s?.soundChosen ? s.sound === true : true,
+    soundChosen: s?.soundChosen === true,
   };
 }
 
@@ -128,16 +121,14 @@ export function saveState(s, storage = globalThis.localStorage) {
   try { storage.setItem(KEY, JSON.stringify(s)); } catch { /* this visit only */ }
 }
 
-/** Adds taps (and a finished entry) to today's record, and plants the garden the first time an entry is finished in a day. Keeps the last 60 days. */
+/** Adds taps (and a finished entry) to today's record. Keeps the last 60 days. */
 export function record(s, { id, taps = 0, finished = false }, now = new Date()) {
   const k = dayKey(now);
   const day = { taps: 0, done: [], ...s.days[k] };
   day.taps = Math.max(0, day.taps + taps);
-  const planted = finished && !day.done.includes(id);
-  if (planted) day.done = [...day.done, id];
+  if (finished && !day.done.includes(id)) day.done = [...day.done, id];
   const days = Object.fromEntries(Object.entries({ ...s.days, [k]: day }).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-60));
-  const garden = planted ? [...(s.garden || []), { id, d: k }].slice(-GARDEN_KEPT) : (s.garden || []);
-  return { ...s, days, garden };
+  return { ...s, days };
 }
 
 /** Most recent first, without repeats, at most six. */

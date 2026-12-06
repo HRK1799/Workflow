@@ -1,7 +1,11 @@
 // Soft sounds for the Dhikr counter, made on the phone with Web Audio (no sound files): each picture has its own
 // gentle sound (a wooden bead click, a water drop for the fish, a soft knock on the stone, wind chimes for the
 // tree, ...), on notes of a pentatonic scale so repeated taps make a calm melody, with a light room echo. A short
-// chord when a part or the whole count is finished. Off unless chosen.
+// chord when a part or the whole count is finished.
+//
+// Phones only let a page start sound from a tap they count as the person's own (a click or the end of a touch, not
+// the start of a press), so the sound is woken up (unlock) when the counter opens and when sound is turned on; after
+// that every press plays at once.
 
 const PENTA = [0, 2, 4, 7, 9]; // semitones of a major pentatonic scale
 const hz = (base, step) => base * 2 ** ((PENTA[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
@@ -9,11 +13,11 @@ const hz = (base, step) => base * 2 ** ((PENTA[((step % 5) + 5) % 5] + 12 * Math
 let ctx = null, master = null, wet = null;
 
 function audio() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  if (ctx) { if (ctx.state !== 'running') ctx.resume?.().catch(() => {}); return ctx; }
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC) return null;
-  ctx = new AC();
-  master = ctx.createGain(); master.gain.value = 0.55;
+  ctx = new AC({ latencyHint: 'interactive' });
+  master = ctx.createGain(); master.gain.value = 0.95;
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
   master.connect(comp).connect(ctx.destination);
   // A soft room: a short reverb made from decaying noise.
@@ -55,7 +59,7 @@ function bell(f, { at = 0, decay = 1.2, gain = 0.12, ratios = [1, 2.0, 3.0] } = 
 
 // Each picture's sound for one count. n: the count, so the notes move through the scale.
 const TAP = {
-  beads: () => { noise({ type: 'bandpass', f: 2600, q: 6, dur: 0.035, gain: 0.35, echo: 0.3 }); tone(1150, { type: 'triangle', decay: 0.05, gain: 0.08, echo: 0.2 }); },
+  beads: (n) => { noise({ type: 'bandpass', f: 2400, q: 5, dur: 0.05, gain: 0.6, echo: 0.3 }); tone(hz(880, n % 5), { type: 'triangle', decay: 0.09, gain: 0.16, echo: 0.3 }); },
   fish: (n) => { tone(hz(330, n % 5), { glide: hz(330, n % 5) * 2.2, decay: 0.14, gain: 0.18 }); tone(hz(330, (n + 2) % 5) * 1.5, { at: 0.09, glide: 1400, decay: 0.08, gain: 0.07 }); },
   stone: () => { tone(140, { glide: 70, decay: 0.22, gain: 0.32, echo: 0.5 }); noise({ type: 'lowpass', f: 1400, dur: 0.12, gain: 0.22 }); },
   garden: (n) => bell(hz(880, n * 3), { decay: 1.6, gain: 0.09, ratios: [1, 2.76, 5.4] }),
@@ -72,6 +76,22 @@ const TAP = {
   shield: () => { tone(95, { glide: 60, decay: 0.2, gain: 0.3, echo: 0.4 }); noise({ type: 'lowpass', f: 500, dur: 0.12, gain: 0.18 }); },
   provision: () => noise({ type: 'bandpass', f: 3200, q: 0.9, dur: 0.22, gain: 0.08, attack: 0.03 }),
 };
+
+/**
+ * Wakes the sound up. Call it from a click (or the end of a touch): it starts the audio there and plays a moment of
+ * silence, which is what iPhones and Android phones need before a page may make sound. On iPhones it also asks for
+ * sound that plays while the ring switch is on silent, since the reciter turned sound on in the app.
+ */
+export function unlock() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    if (!audio()) return;
+    const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+  } catch { /* no sound on this browser */ }
+}
+/** Whether the sound is ready to play now. */
+export const ready = () => ctx?.state === 'running';
 
 /**
  * Plays the sound for a count. scene: the picture's id. kind: 'tap', 'step' (a part finished), 'done' (the whole

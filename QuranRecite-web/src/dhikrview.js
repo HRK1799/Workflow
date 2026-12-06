@@ -4,9 +4,7 @@ import { FREE_GOALS, validGoal, narratedOf, filterItems, stepsOf, targetsOf, tot
   saveState, record, pushRecent, toggleFav, today, streak, dayKey } from './dhikr.js';
 import { createStage, SCENE_IDS, sceneName } from './dhikrscenes.js';
 import { icon, setIcon } from './icons.js';
-import { play } from './dhikrsound.js';
-import { PLANT, PLANT_NAME, plantOf, tally, describe, hit } from './garden.js';
-import { createGarden } from './gardenview.js';
+import { play, unlock, ready } from './dhikrsound.js';
 import { reducedMotion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,44 +39,23 @@ export function initDhikr() {
     $('dhikrStreakLabel').textContent = s === 1 ? 'day in a row' : 'days in a row';
   }
 
-  // ---- My Garden ----
-  let garden = null;
-  const catOfId = (id) => byId(id)?.cat;
-  const dateWords = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  function gardenSummary() {
-    const planted = st.garden.filter((e) => catOfId(e.id));
-    if (!planted.length) return 'Finish any dhikr and the first seed is planted here.';
-    const t = tally(planted, catOfId), first = planted[0].d;
-    const todayN = planted.filter((e) => e.d === dayKey()).length;
-    return `${planted.length.toLocaleString()} planted since ${dateWords(first)}${todayN ? `, ${todayN} today` : ''}: ${describe(t.slice(0, 4))}${t.length > 4 ? ', and more' : ''}.`;
-  }
-  function renderGarden() {
-    if (!data) return;
-    garden ||= createGarden($('gardenScene'), { still: still() });
-    garden.setStill(still());
-    garden.show(st.garden, catOfId, dayKey());
-    const sum = gardenSummary();
-    $('gardenNote').textContent = sum;
-    $('gardenScene').setAttribute('aria-label', `Your garden. ${sum}`);
-    $('gardenKey').replaceChildren(...data.categories.map((c) => {
-      const li = document.createElement('li'), b = document.createElement('b');
-      const name = PLANT_NAME[PLANT[c.id]][0];
-      b.textContent = name[0].toUpperCase() + name.slice(1);
-      li.append(b, `: ${c.name}`);
-      return li;
+  // ---- Start counting: the most said adhkar, one tap away, with today's count of each ----
+  const QUICK = ['pr-subhanallah', 'pr-alhamdulillah', 'pr-allahuakbar', 'fo-astaghfirullah', 'pr-tahlil', 'sa-salli'];
+  const QUICK_NAME = { 'sa-salli': 'Salawat' };
+  function renderQuick() {
+    $('dhikrQuick').replaceChildren(...QUICK.map(byId).filter(Boolean).map((it) => {
+      const b = document.createElement('button');
+      b.className = 'dhikr-q';
+      const ar = Object.assign(document.createElement('span'), { className: 'dhikr-q-ar', lang: 'ar', dir: 'rtl', textContent: it.ar });
+      const name = Object.assign(document.createElement('small'), { textContent: QUICK_NAME[it.id] || title(it) });
+      const c = open_[it.id], n = c ? counted(c, it, st.goals[it.id] ?? null) : 0;
+      b.append(ar, name);
+      if (n) b.append(Object.assign(document.createElement('span'), { className: 'dhikr-q-count', textContent: `${n.toLocaleString()} today` }));
+      b.setAttribute('aria-label', `${title(it)}${n ? `, ${n} counted today` : ''}`);
+      b.onclick = () => open(it.id);
+      return b;
     }));
   }
-  $('gardenScene').addEventListener('click', (e) => {
-    if (!garden) return;
-    const p = garden.point(e.clientX, e.clientY, hit);
-    if (!p) { $('gardenNote').textContent = gardenSummary(); return; }
-    const it = byId(p.id), name = PLANT_NAME[p.kind][0];
-    $('gardenNote').replaceChildren(`${name[0].toUpperCase() + name.slice(1)}, planted ${p.age === 0 ? 'today' : p.age === 1 ? 'yesterday' : `on ${dateWords(p.d)}`} for `,
-      Object.assign(document.createElement('b'), { textContent: title(it) }), '. ');
-    const go = Object.assign(document.createElement('button'), { className: 'link-like', textContent: 'Open it' });
-    go.onclick = () => open(it.id);
-    $('gardenNote').append(go);
-  });
 
   // ---- Library ----
   function renderCats() {
@@ -142,16 +119,24 @@ export function initDhikr() {
     f: fraction(cur.c, cur.it, cur.goal), count: cur.c.n + (cur.c.extra || 0), done: cur.c.done, extra,
   });
 
-  // A gentle sound that suits the picture (src/dhikrsound.js). Off unless chosen.
+  // A gentle sound that suits the picture (src/dhikrsound.js), on unless turned off. Phones allow sound only after a
+  // click or the end of a touch, so it is woken up on opening the counter, on turning sound on, and at the end of a
+  // touch while it is not running yet.
   const sound = (kind) => { if (st.sound) play(sceneOf(cur.it), kind, counted(cur.c, cur.it, cur.goal)); };
   function renderSound() {
     const b = $('dhikrSoundToggle');
     b.setAttribute('aria-pressed', String(st.sound));
-    setIcon(b, st.sound ? 'volume' : 'mute', 'Sound');
-    b.setAttribute('aria-label', st.sound ? 'Sound on' : 'Sound off');
+    setIcon(b, st.sound ? 'volume' : 'mute');
+    b.setAttribute('aria-label', st.sound ? 'Sound on. Turn off' : 'Sound off. Turn on');
+    b.title = st.sound ? 'Sound on' : 'Sound off';
     $('dhikrSound').checked = st.sound;
   }
-  function setSound(on) { st = { ...st, sound: on }; save(); renderSound(); if (on) play(cur.it ? sceneOf(cur.it) : 'garden', 'tap', 0); }
+  function setSound(on) {
+    st = { ...st, sound: on, soundChosen: true }; save(); renderSound();
+    if (on) { unlock(); play(cur.it ? sceneOf(cur.it) : 'beads', 'tap', 0); }
+  }
+  const wake = () => { if (st.sound && !ready()) unlock(); };
+  for (const el of ['dhikrTap', 'dhikrScene']) { $(el).addEventListener('pointerup', wake); $(el).addEventListener('touchend', wake, { passive: true }); }
 
   function renderCount() {
     const it = cur.it, steps = stepsOf(it), targets = targetsOf(it, cur.goal);
@@ -164,7 +149,7 @@ export function initDhikr() {
     $('dhikrCard').classList.toggle('finished', cur.c.done);
     $('dhikrHint').textContent = cur.c.done
       ? (extra ? 'May Allah accept it. Keep going as long as you wish.'
-        : `Completed. May Allah accept it.${cur.planted ? ` ${cur.planted[0].toUpperCase() + cur.planted.slice(1)} was planted in your garden.` : ''}`)
+        : 'Completed. May Allah accept it. Tap on to say more.')
       : target ? 'Tap the button or the picture' : 'Counting freely: tap as many times as you wish';
     const f = fraction(cur.c, it, cur.goal);
     $('dhikrTap').style.setProperty('--p', String(cur.c.done ? 1 : f));
@@ -245,7 +230,6 @@ export function initDhikr() {
     cur.it = it;
     cur.goal = st.goals[id] ?? null;
     cur.c = open_[id] ? { ...startCount(), ...open_[id] } : startCount();
-    cur.planted = null;
     st = pushRecent(st, id); save();
     $('dhikrCat').textContent = catName(it.cat);
     $('dhikrTitle').textContent = title(it);
@@ -254,12 +238,16 @@ export function initDhikr() {
     $('dhikrVirtue').hidden = !it.virtue;
     $('dhikrVirtue').textContent = it.virtue || '';
     $('dhikrSrc').textContent = `Source: ${it.src}`;
+    $('dhikrAbout').open = false;
+    $('dhikrAbout').querySelector('summary').textContent = it.when || it.virtue ? 'When to say it, and its source' : 'Source';
+    $('dhikrBody').scrollTop = 0;
     $('dhikrPicWrap').hidden = true;
     $('dhikrPicToggle').setAttribute('aria-expanded', 'false');
     $('dhikrGoalWrap').hidden = true;
     $('dhikrGoalToggle').setAttribute('aria-expanded', 'false');
     $('dhikrGoalOwn').value = '';
     renderSound();
+    if (st.sound) unlock(); // opened by a click: sound may start here
     renderFav();
     renderGoal();
     renderCount();
@@ -275,7 +263,7 @@ export function initDhikr() {
     $('dhikrSheet').hidden = true;
     document.body.classList.remove('sheet-open');
     stage?.setStill(true);
-    renderToday(); renderCats(); renderList(); renderGarden();
+    renderToday(); renderQuick(); renderCats(); renderList();
   }
   function renderFav() {
     const on = st.fav.includes(cur.it.id);
@@ -288,12 +276,11 @@ export function initDhikr() {
     if (!cur.it) return;
     const r = tap(cur.c, cur.it, cur.goal);
     cur.c = r.c;
-    const before = st.garden.length;
-    st = record(st, { id: cur.it.id, taps: 1, finished: r.done }); save();
-    if (r.done) cur.planted = st.garden.length > before ? PLANT_NAME[plantOf(cur.it.cat)][0] : null;
-    if (st.haptics) navigator.vibrate?.(r.done ? [30, 60, 30, 60, 60] : r.stepDone ? [25, 50, 25] : 10);
+    // Sound and vibration first, so they land with the finger.
     const round = !r.done && !r.stepDone && !r.extra && !targetsOf(cur.it, cur.goal)[cur.c.step] && cur.c.n % 33 === 0;
     sound(r.done ? 'done' : r.stepDone ? 'step' : round ? 'round' : 'tap');
+    if (st.haptics) navigator.vibrate?.(r.done ? [30, 60, 30, 60, 60] : r.stepDone ? [25, 50, 25] : 10);
+    st = record(st, { id: cur.it.id, taps: 1, finished: r.done }); save();
     renderCount(); bump();
     if (r.stepDone && !r.done) stage.show(sceneOf(cur.it), info()); // the next part starts with a fresh picture
     else stage.tap(info(r.extra), at);
@@ -324,7 +311,6 @@ export function initDhikr() {
       $(w).hidden = !(show && w === wrap);
       $(b).setAttribute('aria-expanded', String(show && w === wrap));
     }
-    if (show) $(wrap).scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   };
   $('dhikrPicToggle').onclick = panel('dhikrPicToggle', 'dhikrPicWrap');
   $('dhikrGoalToggle').onclick = panel('dhikrGoalToggle', 'dhikrGoalWrap');
@@ -339,7 +325,7 @@ export function initDhikr() {
   $('dhikrGoalOwn').oninput = () => $('dhikrGoalOwn').setCustomValidity('');
   $('dhikrSoundToggle').onclick = () => setSound(!st.sound);
   $('dhikrClose').onclick = close;
-  // Tapping outside the card closes it too.
+  // On a wide screen the card floats: tapping outside it closes it.
   $('dhikrSheet').addEventListener('click', (e) => { if (e.target === $('dhikrSheet')) close(); });
   $('dhikrReset').onclick = () => { cur.c = startCount(); $('dhikrStatus').textContent = 'Started again.'; renderCount(); stage.show(sceneOf(cur.it), info()); };
   $('dhikrFav').onclick = () => { st = toggleFav(st, cur.it.id); save(); renderFav(); };
@@ -352,7 +338,7 @@ export function initDhikr() {
   // ---- Settings ----
   $('dhikrAnim').checked = st.animations;
   $('dhikrHaptic').checked = st.haptics;
-  $('dhikrAnim').onchange = () => { st = { ...st, animations: $('dhikrAnim').checked }; save(); garden?.setStill(still()); };
+  $('dhikrAnim').onchange = () => { st = { ...st, animations: $('dhikrAnim').checked }; save(); };
   $('dhikrHaptic').onchange = () => { st = { ...st, haptics: $('dhikrHaptic').checked }; save(); };
   $('dhikrHapticNote').hidden = 'vibrate' in navigator;
   $('dhikrSound').checked = st.sound;
@@ -360,11 +346,11 @@ export function initDhikr() {
 
   async function show() {
     renderToday();
-    if (data) { renderGarden(); return; }
+    if (data) return;
     $('dhikrList').setAttribute('aria-busy', 'true');
     try {
       data = (await import('./dhikr.json')).default;
-      renderCats(); renderList(); renderGarden();
+      renderQuick(); renderCats(); renderList();
     } catch {
       $('dhikrResults').textContent = 'The library could not be loaded. Check your connection and open Dhikr again.';
     }

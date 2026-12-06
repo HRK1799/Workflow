@@ -93,7 +93,7 @@ test('a sequence moves step by step', () => {
 
 test('state: defaults, bad values, record, recent, favourites and the streak', () => {
   const m = mem();
-  assert.deepEqual(loadState(m), { days: {}, goals: {}, scenes: {}, recent: [], fav: [], garden: [], animations: true, haptics: true, sound: false });
+  assert.deepEqual(loadState(m), { days: {}, goals: {}, scenes: {}, recent: [], fav: [], animations: true, haptics: true, sound: true, soundChosen: false });
   m.setItem('dhikr', JSON.stringify({ goals: { a: 7, b: 100, c: -1, d: 1.5, e: '9', f: 10000, g: 0 }, recent: [1, 'x'], animations: false }));
   assert.deepEqual(loadState(m).goals, { a: 7, b: 100, g: 0 });
   assert.deepEqual(loadState(m).recent, ['x']);
@@ -101,6 +101,10 @@ test('state: defaults, bad values, record, recent, favourites and the streak', (
   m.setItem('dhikr', JSON.stringify({ scenes: { a: 'fish', b: 3, c: '<x>' }, sound: true }));
   assert.deepEqual(loadState(m).scenes, { a: 'fish' });
   assert.equal(loadState(m).sound, true);
+  m.setItem('dhikr', JSON.stringify({ sound: false }));
+  assert.equal(loadState(m).sound, true, 'saved off before sound could be chosen: on');
+  m.setItem('dhikr', JSON.stringify({ sound: false, soundChosen: true }));
+  assert.equal(loadState(m).sound, false, 'turned off by the reciter: stays off');
 
   const d = (n) => new Date(2026, 0, n, 12);
   let s = loadState(mem());
