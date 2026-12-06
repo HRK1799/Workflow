@@ -40,5 +40,9 @@ test('signed tokens: kind, expiry and forgery', async () => {
   assert.equal(await readToken(s, t, 'session', 3000), null, 'expired');
   assert.equal(await readToken(s, t, 'challenge', 1000), null, 'other kind');
   assert.equal(await readToken(fromB64u(newSecret()), t, 'session', 1000), null, 'other key');
-  assert.equal(await readToken(s, t.replace(/.$/, 'A'), 'session', 1000), null, 'tampered');
+  // Change the signature's first letter: all six of its bits count. (The last letter of a 32-byte signature carries
+  // two unused bits, so changing it to 'A' left the signature the same about one time in sixteen.)
+  const at = t.indexOf('.') + 1;
+  const tampered = t.slice(0, at) + (t[at] === 'A' ? 'B' : 'A') + t.slice(at + 1);
+  assert.equal(await readToken(s, tampered, 'session', 1000), null, 'tampered');
 });
