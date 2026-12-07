@@ -1,5 +1,6 @@
-// Optional accounts with passkeys (Face ID / Touch ID; no password), through the app's server (QuranRecite-push).
-// The session is kept on this phone; signing out forgets it. Recordings never leave the phone.
+// Optional accounts, through the app's server (QuranRecite-push): an email and password (the address verified with a
+// 6-digit code sent by email), and passkeys (Face ID / Touch ID) for a quick sign-in. The session is kept on this
+// phone; signing out forgets it. Recordings never leave the phone.
 import { PUSH_URL } from './push.js';
 import { readSnapshot, writeSnapshot, mergeSnapshots } from './sync.js';
 
@@ -10,7 +11,8 @@ const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/'
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? 'null'); } catch { return null; } };
 const set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* this visit only */ } };
 
-export const accountsAvailable = () => Boolean(PUSH_URL) && 'credentials' in navigator && typeof PublicKeyCredential !== 'undefined';
+export const accountsAvailable = () => Boolean(PUSH_URL);
+export const passkeysAvailable = () => Boolean(PUSH_URL) && 'credentials' in navigator && typeof PublicKeyCredential !== 'undefined';
 export const signedIn = () => Boolean(get(SESSION));
 export const cachedProfile = () => get(PROFILE);
 /** The account's id (for linking a Premium purchase to it) and its Premium status, as the server last said. */
@@ -27,9 +29,10 @@ async function api(path, { method = 'GET', body } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && session) signOut();
-  if (!res.ok) throw new Error(data.error || `the server answered ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(data.error || `the server answered ${res.status}`), { status: res.status, data });
   return data;
 }
+const start = (r) => { set(SESSION, r.session); keep(r); return r.profile; };
 
 const friendly = (e) => (e?.name === 'NotAllowedError' ? new Error('The passkey request was cancelled or timed out.') : e);
 
@@ -65,6 +68,40 @@ export async function signIn() {
   } } });
   set(SESSION, r.session);
   keep(r);
+  return r.profile;
+}
+
+const credJSON = (cred) => ({
+  id: cred.id, type: cred.type,
+  response: { clientDataJSON: b64u(cred.response.clientDataJSON), attestationObject: b64u(cred.response.attestationObject) },
+});
+
+// ---- Email and password ----
+/** Creates an account; a code is emailed to verify it. Returns { pending, email }. */
+export const signUpEmail = (name, email, password) => api('/auth/email/signup', { method: 'POST', body: { name, email, password } });
+/** Checks the emailed code; then signed in. */
+export async function verifyEmail(email, code) { return start(await api('/auth/email/verify', { method: 'POST', body: { email, code } })); }
+/** Sends another code (purpose 'verify' or 'reset'). */
+export const resendCode = (email, purpose = 'verify') => api('/auth/email/resend', { method: 'POST', body: { email, purpose } });
+/** Signs in. An address not verified yet throws an error with data.needsVerify (a new code has been sent). */
+export async function signInEmail(email, password) { return start(await api('/auth/email/login', { method: 'POST', body: { email, password } })); }
+export const forgotPassword = (email) => api('/auth/password/forgot', { method: 'POST', body: { email } });
+export async function resetPassword(email, code, password) { return start(await api('/auth/password/reset', { method: 'POST', body: { email, code, password } })); }
+export async function changePassword(current, password) { const r = await api('/me/password', { method: 'POST', body: { current, password } }); set(PROFILE, r.profile); }
+/** Adds (or changes) the account's email; a passkey account also sets a password. A code is emailed to verify it. */
+export async function addEmail(email, password) { const r = await api('/me/email', { method: 'POST', body: { email, password } }); set(PROFILE, r.profile); return r; }
+/** Adds a passkey on this phone to the signed-in account (call from a tap). */
+export async function addPasskey() {
+  const { token, options } = await api('/me/passkey/options', { method: 'POST', body: {} });
+  let cred;
+  try {
+    cred = await navigator.credentials.create({ publicKey: {
+      ...options, challenge: bytes(options.challenge), user: { ...options.user, id: bytes(options.user.id) },
+      excludeCredentials: options.excludeCredentials.map((c) => ({ ...c, id: bytes(c.id) })),
+    } });
+  } catch (e) { throw friendly(e); }
+  const r = await api('/me/passkey/verify', { method: 'POST', body: { token, credential: credJSON(cred) } });
+  set(PROFILE, r.profile);
   return r.profile;
 }
 

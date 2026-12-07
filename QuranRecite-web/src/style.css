@@ -933,10 +933,132 @@ button.need-btn[aria-pressed='true'] .need-icon { background: var(--sea); color:
 .dhikr-list li.with-extra { display: flex; align-items: center; }
 .dhikr-list li.with-extra > button.dhikr-row { flex: 1; min-width: 0; }
 button.mine-del { flex-shrink: 0; color: var(--muted); }
-#mineList:not([hidden]) { margin-bottom: 0.8rem; }
+#myAdhkarList:not([hidden]) { margin-bottom: 0.8rem; }
 .mine-form { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
 .mine-form label { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .mine-form label small { color: var(--muted); font-weight: 400; }
-.mine-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.mine-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
 .mine-form select, .mine-form input { width: 100%; min-width: 0; }
 .mine-form .note { margin: 0; }
+button.need-listen { margin: 0.6rem 0 0.2rem; }
+.need-audio-note { margin: 0.2rem 0 0.4rem; font-size: 0.82rem; }
+button.mine-btn { flex-shrink: 0; color: var(--muted); }
+.mine-h { margin: 0.4rem 0 0; font-size: 1rem; }
+.mine-save { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.55rem; }
+.mine-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.mine-parts[hidden] { display: none; }
+.mine-parts li { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.2rem 0.15rem 0.75rem; border-radius: 999px;
+  background: var(--sea-soft); color: var(--text); font-size: 0.88rem; font-weight: 600; }
+.mine-parts li button.mine-btn { width: 2rem; height: 2rem; min-height: 0; padding: 0.3rem; }
+.adhkar-when { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.dhikr-list li.with-extra .dhikr-row-end { display: none; }
+.dhikr-list li.with-extra button.dhikr-row { grid-template-columns: auto minmax(0, 1fr); padding-right: 0.2rem; }
+.dhikr-list li.with-extra button.mine-btn { width: 2.5rem; height: 2.5rem; padding: 0.5rem; }
+
+/* ---------- Account: sign in, create account, verify ---------- */
+#tab-profile { display: flex; flex-direction: column; gap: 1rem; }
+#tab-profile[hidden] { display: none; }
+.profile-page { display: flex; flex-direction: column; gap: 1rem; }
+.auth-card { padding: 1.5rem 1.25rem; }
+.auth-hero { text-align: center; margin-bottom: 1.1rem; }
+.auth-hero h2 { font-family: var(--display); font-size: 1.55rem; margin: 0.6rem 0 0.25rem; }
+.auth-hero .note { margin: 0 auto; max-width: 22rem; font-size: 0.9rem; }
+.auth-logo { display: inline-flex; width: 3.5rem; height: 3.5rem; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--sea) 25%, transparent); }
+.auth-logo img { width: 100%; height: 100%; }
+.auth-logo.mail { background: var(--sea-soft); color: var(--on-soft); }
+.auth-logo.mail .i { width: 1.8rem; height: 1.8rem; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--sea-soft); border-radius: 999px; padding: 0.25rem; margin-bottom: 1rem; }
+.auth-tabs button { border: none; background: none; box-shadow: none; border-radius: 999px; min-height: 2.5rem; color: var(--on-soft); }
+.auth-tabs button[aria-selected='true'] { background: var(--surface); color: var(--text); box-shadow: 0 2px 8px rgba(23, 38, 30, 0.1); }
+.form-stack { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-stack > label, .form-stack .label { font-size: 0.85rem; font-weight: 600; margin-top: 0.45rem; }
+.form-stack > .row { margin-top: 0.7rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.two > .form-stack > label { margin-top: 0.45rem; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 3rem !important; }
+.pw-eye { position: absolute; right: 0.2rem; top: 50%; transform: translateY(-50%); border: none; background: none; box-shadow: none; color: var(--muted); }
+.pw-eye:active:not(:disabled) { transform: translateY(-50%) scale(0.95); }
+.auth-links { display: flex; justify-content: flex-end; margin: -0.2rem 0 0.2rem; }
+.auth-links .link-like { margin-right: 0; }
+button.wide { width: 100%; min-height: 3rem; }
+.auth-form-gap { height: 0.5rem; }
+#authSubmit, #verifySubmit { margin-top: 0.6rem; }
+.auth-msg { margin: 0.7rem 0 0; font-size: 0.9rem; text-align: center; }
+.auth-msg:empty { display: none; }
+.auth-msg.error { color: var(--danger); }
+.auth-msg.ok { color: var(--ok); }
+.or { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.8rem; margin: 1rem 0; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+#createAccount { margin-top: 0.5rem; }
+.center { text-align: center; justify-content: center; }
+.code-input { font-size: 1.6rem !important; letter-spacing: 0.5em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- Profile page ---------- */
+.profile-hero { position: relative; overflow: hidden; padding-top: 0; }
+.profile-cover { height: 4.5rem; margin: 0 -1.15rem; background: linear-gradient(120deg, var(--sea) 0%, var(--sea-deep) 55%, var(--peach-deep) 130%); }
+.profile-hero .profile-head { align-items: flex-start; margin: -2.75rem 0 0.9rem; }
+.avatar-edit { position: relative; cursor: pointer; flex-shrink: 0; }
+.profile-hero .avatar.big { width: 5.5rem; height: 5.5rem; border: 4px solid var(--surface); background: var(--sea-soft); }
+.avatar-cam { position: absolute; right: 0; bottom: 0.1rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--sea); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+.avatar-cam .i { width: 1rem; height: 1rem; }
+.profile-id { min-width: 0; flex: 1; padding-top: 3.1rem; }
+.profile-id h2 { margin: 0 0 0.2rem; font-family: var(--display); font-size: 1.35rem; overflow-wrap: anywhere; }
+.profile-line { margin: 0.1rem 0 0; display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+.profile-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-line .i { width: 1em; height: 1em; flex-shrink: 0; }
+.verified-badge { font-style: normal; font-size: 0.68rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 999px; white-space: nowrap;
+  background: var(--sea-soft); color: var(--on-soft); }
+.verified-badge.no { background: var(--peach-soft); color: var(--peach-strong); }
+.verified-badge:empty { display: none; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.facts:empty { display: none; }
+.fact { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.55rem 0.4rem; text-align: center; min-width: 0; }
+.fact b { display: block; font-size: 1.15rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fact.blood b { color: #C0392B; }
+.fact small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .fact.blood b { color: #FF8A80; } }
+.banner { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-sm);
+  background: var(--peach-soft); color: var(--peach-ink); font-size: 0.88rem; }
+.banner .i { color: var(--peach-strong); }
+.banner span { flex: 1; }
+.banner .link-like { margin: 0; }
+#removePhoto { margin-top: 0.25rem; }
+.blood-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.blood-chips button { min-height: 2.6rem; padding: 0; border-radius: var(--radius-sm); font-weight: 700; }
+.blood-chips button[aria-checked='true'] { background: #C0392B; border-color: #C0392B; color: #fff; }
+@media (prefers-color-scheme: dark) { .blood-chips button[aria-checked='true'] { background: #FF8A80; border-color: #FF8A80; color: #2A0B08; } }
+textarea { resize: vertical; }
+
+/* The emergency card and its QR code */
+.ice-card { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #fff; color: #1D1B1A; margin: 0.75rem 0; }
+.ice-head { background: #B3261E; color: #fff; padding: 0.55rem 0.9rem; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.45rem; }
+.ice-body { display: flex; gap: 0.75rem; padding: 0.85rem; align-items: center; }
+.ice-info { flex: 1; min-width: 0; display: grid; gap: 0.35rem; font-size: 0.85rem; }
+.ice-info .ice-name { font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+.ice-info .ice-blood { display: grid; gap: 0.15rem; }
+.ice-info .ice-blood b { font-size: 1.5rem; color: #B3261E; line-height: 1; }
+.ice-info small { color: #6B625D; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; display: block; }
+.ice-info p { margin: 0; overflow-wrap: anywhere; }
+.ice-qr { width: 7.5rem; height: 7.5rem; flex-shrink: 0; image-rendering: pixelated; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+.toggles label.check { min-height: 2.5rem; margin: 0; font-size: 0.9rem; }
+.toggles label.check.off { color: var(--muted); }
+#qrCard .row { margin-top: 0.75rem; }
+
+/* Sign-in & security */
+.sec-list { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+.sec-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.sec-list li > .i { color: var(--sea); }
+.sec-list li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sec-list small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.small-btn { min-height: 2.4rem; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+#securityCard details { margin-top: 0.5rem; }
+#securityCard details form { margin-top: 0.4rem; }
+button.logout { margin-top: 1rem; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.danger-link { color: var(--danger) !important; margin-right: 0 !important; }
+@media (max-width: 22rem) { .two { grid-template-columns: 1fr; } .toggles { grid-template-columns: 1fr; } .ice-qr { width: 6.25rem; height: 6.25rem; } }
+#profileEmailLine { flex-wrap: wrap; } #profileEmailLine span { max-width: calc(100% - 1.4rem); }

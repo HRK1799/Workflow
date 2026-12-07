@@ -327,7 +327,11 @@ let setup = null;
 /** The daily goal: the account's, else the one chosen in first-run setup on this phone. */
 const dailyGoal = () => profile?.goal() || setup?.goal() || 0;
 const dhikr = initDhikr();
-const adhkarPage = initAdhkarPage({ openDhikr: (id) => dhikr.open(id) });
+const adhkarPage = initAdhkarPage({
+  openDhikr: (id) => dhikr.open(id),
+  listen: (list, opts) => adhkar.openList(list, opts), // adhkar: the reader, set up below
+  reciter: () => $('reciter').value,
+});
 const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
 const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];

@@ -9,6 +9,8 @@
 # Optional, for Premium and donations (Lemon Squeezy checkout links, variables): LS_PREMIUM_MONTHLY_URL,
 # LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
 # LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
+# Optional, for email accounts (sign-up codes and password resets, sent with Resend): RESEND_API_KEY (secret) and
+# EMAIL_FROM (variable, e.g. "Quran Recite <no-reply@your-domain>"), given to the push server.
 name: Deploy Quran Recite web and the Solar System game to Pages
 
 on:
@@ -47,6 +49,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           LEMONSQUEEZY_WEBHOOK_SECRET: ${{ secrets.LEMONSQUEEZY_WEBHOOK_SECRET }}
           LEMONSQUEEZY_STORE_ID: ${{ vars.LEMONSQUEEZY_STORE_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "No Cloudflare secrets: reminders will show only while the app is open."
@@ -55,9 +59,12 @@ jobs:
           fi
           npm ci
           npm test
-          npx wrangler deploy ${LEMONSQUEEZY_STORE_ID:+--var LEMONSQUEEZY_STORE_ID:$LEMONSQUEEZY_STORE_ID} | tee deploy.log
+          npx wrangler deploy ${LEMONSQUEEZY_STORE_ID:+--var LEMONSQUEEZY_STORE_ID:$LEMONSQUEEZY_STORE_ID} ${EMAIL_FROM:+--var "EMAIL_FROM:$EMAIL_FROM"} | tee deploy.log
           if [ -n "$LEMONSQUEEZY_WEBHOOK_SECRET" ]; then
             printf '%s' "$LEMONSQUEEZY_WEBHOOK_SECRET" | npx wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
+          fi
+          if [ -n "$RESEND_API_KEY" ]; then
+            printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY
           fi
           echo "url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)" >> "$GITHUB_OUTPUT"
 
