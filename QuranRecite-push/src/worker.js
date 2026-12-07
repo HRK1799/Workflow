@@ -6,6 +6,7 @@ import { generateVapidKeys, sendPush, b64u, fromB64u } from './webpush.js';
 import { verifyRegistration, verifyAuthentication } from './webauthn.js';
 import { signToken, readToken, newSecret } from './tokens.js';
 import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
+import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -35,6 +36,15 @@ export function cleanSchedule(body, now = Date.now()) {
 }
 
 const MAX_PHOTO = 150_000;
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const CARD_FIELDS = ['name', 'photo', 'bloodGroup', 'age', 'phone', 'emergency', 'medical', 'place'];
+const text = (v, n) => String(v ?? '').trim().slice(0, n);
+/** A phone number as typed (+92 300 1234567), or '' for none; throws when it is not a phone number. */
+function phone(v, what = 'the phone number') {
+  const p = text(v, 24);
+  if (p && !/^\+?[0-9][0-9 ()-]{5,22}$/.test(p)) throw new Error(`${what} should be digits, with + and the country code`);
+  return p;
+}
 const MAX_SYNC = 500_000;
 
 /** Checks the editable profile fields. */
@@ -48,6 +58,31 @@ export function cleanProfile(b) {
   if (b.goals !== undefined) {
     const g = b.goals ?? {};
     out.goals = { dailyAyat: Math.max(0, Math.min(100, Math.round(Number(g.dailyAyat) || 0))), memorise: String(g.memorise ?? '').slice(0, 120), reciter: String(g.reciter ?? '').slice(0, 60) };
+  }
+  if (b.phone !== undefined) out.phone = phone(b.phone);
+  if (b.place !== undefined) out.place = text(b.place, 80);
+  if (b.bloodGroup !== undefined) {
+    if (b.bloodGroup && !BLOOD_GROUPS.includes(b.bloodGroup)) throw new Error('choose a blood group from the list');
+    out.bloodGroup = b.bloodGroup || '';
+  }
+  if (b.gender !== undefined) out.gender = ['male', 'female'].includes(b.gender) ? b.gender : '';
+  if (b.dob !== undefined) {
+    const d = text(b.dob, 10);
+    if (d) {
+      const t = Date.parse(`${d}T00:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(t < Date.now()) || t < Date.parse('1900-01-01')) throw new Error('the date of birth is not valid');
+    }
+    out.dob = d;
+  }
+  if (b.medical !== undefined) out.medical = text(b.medical, 160);
+  if (b.emergency !== undefined) {
+    const e = b.emergency ?? {};
+    const em = { name: text(e.name, 60), relation: text(e.relation, 30), phone: phone(e.phone, 'the emergency phone number') };
+    out.emergency = em.name || em.phone ? em : null;
+  }
+  if (b.card !== undefined) {
+    const c = b.card ?? {};
+    out.card = Object.fromEntries(CARD_FIELDS.map((k) => [k, Boolean(c[k])]));
   }
   if (b.location !== undefined) {
     const l = b.location;
@@ -80,6 +115,13 @@ async function billingWebhook(request, env) {
   return new Response('ok');
 }
 
+/** What the app is told about an account: the profile, and the sign-in details it shows (never the password hash). */
+export const accountView = (a) => ({
+  ...a.profile, email: a.email || '', emailVerified: Boolean(a.emailVerified), hasPassword: Boolean(a.pw),
+  passkeys: Object.keys(a.creds ?? {}).length, created: a.created,
+});
+const fail = (message, status = 400, extra = {}) => Object.assign(new Error(message), { status, extra });
+
 async function accountRoutes(request, env, path, headers) {
   const origin = request.headers.get('origin');
   const rpId = new URL(origin).hostname;
@@ -93,6 +135,115 @@ async function accountRoutes(request, env, path, headers) {
     return p.uid;
   };
   const sessionFor = (uid) => signToken(secret, { kind: 'session', uid, exp: now + 30 * 24 * 3600000 });
+  const signedIn = async (uid, account) => json({ session: await sessionFor(uid), id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
+  // Email accounts: 'email:<address>' points to its user, like 'cred:<id>' for a passkey.
+  const byEmail = async (raw) => {
+    const email = normEmail(raw);
+    if (!email) throw fail('enter a valid email address');
+    const uid = await store(`email:${email}`).get('uid');
+    const user = uid ? store(`user:${uid}`) : null;
+    const account = user ? await user.get('account') : null;
+    return { email, uid: account ? uid : null, user, account };
+  };
+  /** Sends a code (purpose 'verify' or 'reset'), at most one a minute. */
+  const sendCode = async (uid, user, account, purpose) => {
+    if (account.code?.purpose === purpose && now - account.code.sent < RESEND_GAP_MS) {
+      throw fail(`a code was just sent; you can ask for another in ${Math.ceil((RESEND_GAP_MS - (now - account.code.sent)) / 1000)} s`, 429);
+    }
+    const { code, kept } = await newCode(uid, purpose, now);
+    await sendEmail(env, account.email, codeEmail(code, purpose, account.profile?.name));
+    account.code = kept;
+    await user.put('account', account);
+  };
+  /** Checks a code; on a wrong one counts the try and says how many are left. */
+  const useCode = async (uid, user, account, purpose, code) => {
+    const r = await checkCode(account.code, uid, purpose, code, now);
+    if (r === 'ok') { delete account.code; return; }
+    if (r === 'wrong') {
+      account.code.tries += 1;
+      await user.put('account', account);
+      const left = 5 - account.code.tries;
+      throw fail(left > 0 ? `that code is not right (${left} ${left === 1 ? 'try' : 'tries'} left)` : 'that code is not right; send a new one');
+    }
+    throw fail(r === 'expired' ? 'this code has expired; send a new one' : 'send a code first');
+  };
+  const newProfile = (name) => ({ name, photo: null, goals: { dailyAyat: 0, memorise: '', reciter: '' }, location: null });
+
+  if (path === '/auth/email/signup' && request.method === 'POST') {
+    const name = text(body.name, 60);
+    if (!name) throw fail('enter your name');
+    const problem = passwordProblem(body.password);
+    if (problem) throw fail(problem);
+    let { email, uid, user, account } = await byEmail(body.email);
+    if (account?.emailVerified) throw fail('an account with this email already exists: sign in instead', 409);
+    if (!account) {
+      // A new account (or one whose earlier sign-up was never verified and has been removed).
+      uid = b64u(crypto.getRandomValues(new Uint8Array(16)));
+      user = store(`user:${uid}`);
+      account = { profile: newProfile(name), created: now, rpId, creds: {} };
+      await store(`email:${email}`).put('uid', uid);
+    }
+    account.profile.name = name;
+    account.email = email;
+    account.emailVerified = false;
+    account.pw = await hashPassword(String(body.password));
+    await user.put('account', account);
+    if (!(account.code?.purpose === 'verify' && now - account.code.sent < RESEND_GAP_MS)) await sendCode(uid, user, account, 'verify');
+    return json({ pending: true, email }, 200, headers);
+  }
+  if (path === '/auth/email/verify' && request.method === 'POST') {
+    const { uid, user, account } = await byEmail(body.email);
+    if (!account) throw fail('there is no account with this email; create one first');
+    await useCode(uid, user, account, 'verify', body.code);
+    account.emailVerified = true;
+    await user.put('account', account);
+    return signedIn(uid, account);
+  }
+  if (path === '/auth/email/resend' && request.method === 'POST') {
+    const purpose = body.purpose === 'reset' ? 'reset' : 'verify';
+    const { uid, user, account } = await byEmail(body.email);
+    if (account && !(purpose === 'verify' && account.emailVerified)) await sendCode(uid, user, account, purpose);
+    return json({ ok: true }, 200, headers);
+  }
+  if (path === '/auth/email/login' && request.method === 'POST') {
+    const { uid, user, account } = await byEmail(body.email);
+    const wrong = () => fail('the email or password is not right', 401);
+    if (!account?.pw) throw wrong();
+    if (account.lockUntil > now) throw fail(`too many tries; try again in ${Math.ceil((account.lockUntil - now) / 60000)} min, or reset your password`, 429);
+    if (!(await checkPassword(body.password, account.pw))) {
+      account.fails = (account.fails || 0) + 1;
+      if (account.fails >= LOGIN_FAILS) { account.lockUntil = now + LOCK_MS; account.fails = 0; }
+      await user.put('account', account);
+      throw wrong();
+    }
+    account.fails = 0;
+    if (!account.emailVerified) {
+      // The password is right but the address was never verified: send a code (unless one was just sent).
+      if (!(account.code?.purpose === 'verify' && now - account.code.sent < RESEND_GAP_MS)) await sendCode(uid, user, account, 'verify');
+      else await user.put('account', account);
+      throw fail('verify your email first: we sent you a code', 403, { needsVerify: true, email: account.email });
+    }
+    await user.put('account', account);
+    return signedIn(uid, account);
+  }
+  if (path === '/auth/password/forgot' && request.method === 'POST') {
+    const { uid, user, account } = await byEmail(body.email);
+    // The same answer whether or not there is an account, so the form does not tell who has one.
+    if (account) await sendCode(uid, user, account, 'reset').catch((e) => { if (e.status !== 429) throw e; });
+    return json({ ok: true }, 200, headers);
+  }
+  if (path === '/auth/password/reset' && request.method === 'POST') {
+    const problem = passwordProblem(body.password);
+    if (problem) throw fail(problem);
+    const { uid, user, account } = await byEmail(body.email);
+    if (!account) throw fail('that code is not right');
+    await useCode(uid, user, account, 'reset', body.code);
+    account.pw = await hashPassword(String(body.password));
+    account.emailVerified = true; // the code reached this inbox
+    account.fails = 0; delete account.lockUntil;
+    await user.put('account', account);
+    return signedIn(uid, account);
+  }
 
   if (path === '/auth/register/options' && request.method === 'POST') {
     const name = String(body.name ?? '').trim().slice(0, 60);
@@ -113,7 +264,7 @@ async function accountRoutes(request, env, path, headers) {
     const reg = await verifyRegistration(body.credential, { challenge: p.challenge, origin, rpId });
     await store(`cred:${reg.credentialId}`).put('uid', p.uid);
     await store(`user:${p.uid}`).put('account', { profile: { name: p.name, photo: null, goals: { dailyAyat: 0, memorise: '', reciter: '' }, location: null }, created: now, rpId, creds: { [reg.credentialId]: { publicKey: reg.publicKey, signCount: reg.signCount } } });
-    return json({ session: await sessionFor(p.uid), id: p.uid, profile: { name: p.name }, premium: { active: false } }, 200, headers);
+    return json({ session: await sessionFor(p.uid), id: p.uid, profile: { name: p.name, email: '', emailVerified: false, hasPassword: false, passkeys: 1, created: now }, premium: { active: false } }, 200, headers);
   }
   if (path === '/auth/login/options' && request.method === 'POST') {
     const challenge = b64u(crypto.getRandomValues(new Uint8Array(32)));
@@ -133,21 +284,84 @@ async function accountRoutes(request, env, path, headers) {
     const signCount = await verifyAuthentication(body.credential, { challenge: p.challenge, origin, rpId, publicKey: cred.publicKey, signCount: cred.signCount });
     account.creds[credId].signCount = signCount;
     await user.put('account', account);
-    return json({ session: await sessionFor(uid), id: uid, profile: account.profile, premium: premiumView(account.premium, now) }, 200, headers);
+    return signedIn(uid, account);
+  }
+  if (path === '/me/password' && request.method === 'POST') {
+    const uid = await session();
+    const user = store(`user:${uid}`);
+    const account = await user.get('account');
+    if (account.pw && !(await checkPassword(body.current, account.pw))) throw fail('your current password is not right');
+    const problem = passwordProblem(body.password);
+    if (problem) throw fail(problem);
+    account.pw = await hashPassword(String(body.password));
+    await user.put('account', account);
+    return json({ ok: true, profile: accountView(account) }, 200, headers);
+  }
+  if (path === '/me/email' && request.method === 'POST') {
+    // Adds or changes the account's email (a passkey account, or a new address); a code verifies it.
+    const uid = await session();
+    const user = store(`user:${uid}`);
+    const account = await user.get('account');
+    const email = normEmail(body.email);
+    if (!email) throw fail('enter a valid email address');
+    const other = await store(`email:${email}`).get('uid');
+    if (other && other !== uid) {
+      const o = await store(`user:${other}`).get('account');
+      if (o?.emailVerified) throw fail('another account already uses this email', 409);
+    }
+    if (!account.pw) {
+      const problem = passwordProblem(body.password);
+      if (problem) throw fail(problem);
+      account.pw = await hashPassword(String(body.password));
+    }
+    if (account.email && account.email !== email) await store(`email:${account.email}`).clear();
+    await store(`email:${email}`).put('uid', uid);
+    account.email = email;
+    account.emailVerified = false;
+    delete account.code;
+    await sendCode(uid, user, account, 'verify');
+    return json({ pending: true, email, profile: accountView(account) }, 200, headers);
+  }
+  if (path === '/me/passkey/options' && request.method === 'POST') {
+    const uid = await session();
+    const account = await store(`user:${uid}`).get('account');
+    const challenge = b64u(crypto.getRandomValues(new Uint8Array(32)));
+    const token = await signToken(secret, { kind: 'addkey', uid, challenge, origin, exp: now + 5 * 60000 });
+    const name = account.email || account.profile.name;
+    return json({ token, options: {
+      challenge, rp: { id: rpId, name: 'Quran Recite' }, user: { id: uid, name, displayName: account.profile.name },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
+      excludeCredentials: Object.keys(account.creds ?? {}).map((id) => ({ type: 'public-key', id })),
+      attestation: 'none', timeout: 120000,
+    } }, 200, headers);
+  }
+  if (path === '/me/passkey/verify' && request.method === 'POST') {
+    const uid = await session();
+    const p = await readToken(secret, body.token, 'addkey');
+    if (!p || p.origin !== origin || p.uid !== uid) throw fail('this request expired, please try again');
+    const reg = await verifyRegistration(body.credential, { challenge: p.challenge, origin, rpId });
+    const user = store(`user:${uid}`);
+    const account = await user.get('account');
+    account.creds = { ...account.creds, [reg.credentialId]: { publicKey: reg.publicKey, signCount: reg.signCount } };
+    await store(`cred:${reg.credentialId}`).put('uid', uid);
+    await user.put('account', account);
+    return json({ ok: true, profile: accountView(account) }, 200, headers);
   }
   if (path === '/me') {
     const uid = await session();
     const user = store(`user:${uid}`);
     const account = await user.get('account');
     if (!account) throw Object.assign(new Error('this account no longer exists'), { status: 401 });
-    if (request.method === 'GET') return json({ id: uid, profile: account.profile, premium: premiumView(account.premium, now) }, 200, headers);
+    if (request.method === 'GET') return json({ id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
     if (request.method === 'PUT') {
       account.profile = { ...account.profile, ...cleanProfile(body) };
       await user.put('account', account);
-      return json({ profile: account.profile }, 200, headers);
+      return json({ profile: accountView(account) }, 200, headers);
     }
     if (request.method === 'DELETE') {
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
+      if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
       return json({ ok: true, deleted: true }, 200, headers);
     }
@@ -175,7 +389,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
     try {
-      if (path.startsWith('/auth/') || path === '/me' || path === '/sync') {
+      if (path.startsWith('/auth/') || path === '/me' || path.startsWith('/me/') || path === '/sync') {
         const r = await accountRoutes(request, env, path, headers);
         if (r) return r;
       }
@@ -196,7 +410,7 @@ export default {
       }
       return json({ error: 'not found' }, 404, headers);
     } catch (e) {
-      return json({ error: e.message }, e.status ?? 400, headers);
+      return json({ error: e.message, ...e.extra }, e.status ?? 400, headers);
     }
   },
 };
@@ -238,7 +452,8 @@ export class Phone extends DurableObject {
   }
 }
 
-/** Accounts: one object per user ('user:<id>'), one per passkey ('cred:<id>' to its user), and 'server-secret'. */
+/** Accounts: one object per user ('user:<id>'), one per passkey ('cred:<id>' to its user), one per email address
+ * ('email:<address>' to its user), and 'server-secret'. */
 export class Account extends DurableObject {
   async get(key) { return this.ctx.storage.get(key); }
   async put(key, value) { await this.ctx.storage.put(key, value); }

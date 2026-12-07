@@ -5,10 +5,13 @@ closed. Each phone's app sends its next reminders (time, title, text) and its pu
 per phone wakes at each reminder and sends it, encrypted for that phone (RFC 8291, VAPID RFC 8292). It never
 receives a location. The VAPID key pair is made on first use and kept by the Worker.
 
-It also holds the optional **accounts**: passkey sign-up and sign-in (WebAuthn, checked here: challenge, origin,
+It also holds the optional **accounts**: sign-up with an email and password (the address is verified with a
+6-digit code sent by email; password reset the same way), and passkeys (WebAuthn, checked here: challenge, origin,
 RP ID, user presence, signature, signature counter; attestation "none"), signed 30-day sessions, the profile
-(`/me`) and synced data (`/sync`), and account deletion. One Durable Object per account and per passkey; no
-passwords are ever stored.
+(`/me`: name, photo, place, phone, blood group, date of birth, emergency contact, the emergency card's choices)
+and synced data (`/sync`), and account deletion. Passwords are kept only as a PBKDF2-SHA-256 hash (100,000
+iterations, a random salt each) and codes only as a hash, for 15 minutes and 5 tries; 10 wrong passwords lock
+sign-in for 15 minutes. One Durable Object per account, per passkey and per email address.
 
 ## Set up once (from a phone is fine)
 
@@ -25,6 +28,26 @@ On iPhone, notifications work for the app opened from the Home Screen (Safari �
 iOS 16.4 or later: then **Today → Reminders → Turn on notifications**.
 
 `npm test` checks the encryption (a simulated browser decrypts it) and the VAPID signature.
+
+## Email accounts (Resend)
+
+Sign-up codes and password resets are sent with [Resend](https://resend.com). Until it is set up, the app's
+"Create account" with email answers "email is not set up on the server yet"; passkeys work without it.
+
+1. You need a domain you own (e.g. from Cloudflare Registrar or Namecheap, about $10 a year).
+2. Create a free Resend account (3,000 emails a month), **Domains → Add domain**, and add the DNS records it shows
+   (an MX, a TXT for SPF and a TXT for DKIM) at your domain's DNS. Wait until Resend shows it **Verified**.
+3. **API Keys → Create API key**, permission "Sending access", for that domain. Copy it (it is shown once).
+4. In GitHub, **Settings → Secrets and variables → Actions**:
+   - Secret `RESEND_API_KEY`: the key.
+   - Variable `EMAIL_FROM`: the sender, e.g. `Quran Recite <no-reply@your-domain.com>` (an address on the
+     verified domain).
+5. Run the Pages workflow: it gives both to this server.
+
+To try it before a domain is verified, `EMAIL_FROM` can be `Quran Recite <onboarding@resend.dev>`: Resend then
+sends only to the email of your own Resend account.
+
+`node test/email-e2e.mjs` checks the whole flow against `wrangler dev` with a stand-in for Resend (see the file).
 
 ## Premium and donations (Lemon Squeezy)
 

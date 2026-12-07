@@ -122,39 +122,192 @@
     </div>
 
     <div id="tab-profile" class="tab" hidden>
-      <section class="card" id="signedOut">
-        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>Your profile</h2>
-        <p>Optional. Keeps your name, photo and goals, and syncs your progress to your other phones. Sign in with a <b>passkey</b> (Face ID or Touch ID), no password.</p>
+      <section class="card auth-card" id="signedOut">
+        <div class="auth-hero">
+          <span class="auth-logo"><img src="/icon.svg" alt=""></span>
+          <h2 id="authTitle">Welcome back</h2>
+          <p class="note" id="authLead">Sign in to keep your profile, goals and progress on all your phones.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account">
+          <button id="authTabIn" role="tab" aria-selected="true">Sign in</button>
+          <button id="authTabUp" role="tab" aria-selected="false">Create account</button>
+        </div>
         <p id="accountNote" class="note"></p>
-        <label for="newName" class="block-label">Your name</label>
-        <input id="newName" maxlength="60" autocomplete="name" placeholder="e.g. Haroon">
-        <div class="row"><button id="createAccount" class="primary"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Create account with a passkey</span></button></div>
-        <div class="row"><button id="signInBtn">I already have an account: sign in</button></div>
-        <p id="authMsg" aria-live="polite"></p>
-      </section>
-      <section class="card" id="signedIn" hidden>
-        <div class="profile-head">
-          <span id="avatarBig" class="avatar big"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
-          <div>
-            <h2><span id="profileName"></span> <em id="supporterBadge" class="supporter-badge" hidden><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Supporter</em></h2>
-            <label class="link-like"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Change photo<input id="photoInput" type="file" accept="image/*" hidden></label>
-            <button id="removePhoto" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button>
+        <form id="authForm" class="form-stack" novalidate>
+          <div id="authNameWrap" class="form-stack" hidden>
+            <label for="newName">Your name</label>
+            <input id="newName" maxlength="60" autocomplete="name" placeholder="e.g. Haroon Ahmed">
           </div>
-        </div>
-        <div class="grid">
-          <label for="pName">Name</label><input id="pName" maxlength="60">
-          <label for="pDaily">Daily goal</label><select id="pDaily"><option value="0">No goal</option><option value="1">1 take a day</option><option value="3">3 takes a day</option><option value="5">5 takes a day</option><option value="10">10 takes a day</option></select>
-          <label for="pMemorise">Memorising</label><input id="pMemorise" maxlength="120" placeholder="e.g. Juz 'Amma, Surah Al-Mulk">
-          <label for="pReciter">Reciter</label><select id="pReciter"></select>
-        </div>
-        <label class="check"><input type="checkbox" id="pLocation"> Save my prayer location to my profile <span class="note" id="pLocationNote"></span></label>
-        <div class="row"><button id="saveProfile" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save profile</span></button><span id="profileMsg" class="note" aria-live="polite"></span></div>
-        <div class="row"><button id="syncBtn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Sync now</span></button><span id="syncMsg" class="note"></span></div>
-        <div class="row"><button id="profilePremium" data-go="support"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium &amp; donations</span></button><span id="profilePremiumNote" class="note"></span></div>
-        <div class="row"><button id="shareAppProfile"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Invite friends: share the app</span></button><span id="shareAppMsg2" class="note"></span></div>
-        <div class="row"><button id="signOutBtn"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Sign out</span></button><button id="deleteAccountBtn" class="danger"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Delete account</span></button></div>
-        <p class="note">Recordings never leave this phone. Deleting your account erases your synced data from the server.</p>
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+          <label for="authPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" class="icon-only pw-eye" data-eye="authPassword" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+          <p id="authPwHint" class="note" hidden>At least 8 characters, with letters and a number.</p>
+          <div class="auth-links"><button type="button" id="authForgot" class="link-like">Forgot password?</button></div>
+          <button id="authSubmit" class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Sign in</span></button>
+        </form>
+        <p id="authMsg" class="auth-msg" aria-live="polite"></p>
+        <div class="or" id="passkeyOr"><span>or</span></div>
+        <button id="signInBtn" class="wide"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Sign in with a passkey</span></button>
+        <button id="createAccount" class="wide" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Create with a passkey instead</span></button>
+        <p class="note center">Optional: everything in the app works without an account. Recordings never leave your phone.</p>
       </section>
+
+      <section class="card auth-card" id="verifyCard" hidden>
+        <div class="auth-hero">
+          <span class="auth-logo mail"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span>
+          <h2 id="verifyTitle">Check your email</h2>
+          <p class="note" id="verifyText"></p>
+        </div>
+        <form id="verifyForm" class="form-stack" novalidate>
+          <label for="codeInput">6-digit code</label>
+          <input id="codeInput" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+          <div id="resetPwWrap" class="form-stack" hidden>
+            <label for="resetPassword">New password</label>
+            <div class="pw-wrap">
+              <input id="resetPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a number">
+              <button type="button" class="icon-only pw-eye" data-eye="resetPassword" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <button id="verifySubmit" class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Verify</span></button>
+        </form>
+        <p id="verifyMsg" class="auth-msg" aria-live="polite"></p>
+        <div class="row center">
+          <button id="resendBtn" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Send a new code</span></button>
+          <button id="changeEmailBtn" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><span>Back</span></button>
+        </div>
+        <p class="note center">No email? Check your spam folder. A code works for 15 minutes.</p>
+      </section>
+
+      <div id="signedIn" class="profile-page" hidden>
+        <section class="card profile-hero">
+          <div class="profile-cover" aria-hidden="true"></div>
+          <div class="profile-head">
+            <label class="avatar-edit" title="Change photo">
+              <span id="avatarBig" class="avatar big"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
+              <span class="avatar-cam"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span>
+              <input id="photoInput" type="file" accept="image/*" hidden aria-label="Change photo">
+            </label>
+            <div class="profile-id">
+              <h2><span id="profileName"></span> <em id="supporterBadge" class="supporter-badge" hidden><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Supporter</em></h2>
+              <p class="profile-line" id="profileEmailLine"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span id="profileEmail"></span><em id="emailBadge" class="verified-badge"></em></p>
+              <p class="profile-line" id="profilePlaceLine" hidden><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span id="profilePlace"></span></p>
+              <p class="profile-line" id="profileSinceLine"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><span id="profileSince"></span></p>
+            </div>
+          </div>
+          <div class="facts" id="profileFacts"></div>
+          <div id="verifyBanner" class="banner" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span>Your email is not verified yet.</span>
+            <button id="verifyNowBtn" class="link-like">Verify now</button>
+          </div>
+          <button id="removePhoto" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button>
+        </section>
+
+        <section class="card" id="personalCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>Personal details</h2>
+          <form id="personalForm" class="form-stack" novalidate>
+            <label for="pName">Full name</label><input id="pName" maxlength="60" autocomplete="name">
+            <label for="pPhone">Phone</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+92 300 1234567">
+            <label for="pPlace">City and country</label><input id="pPlace" maxlength="80" autocomplete="address-level2" placeholder="e.g. Karachi, Pakistan">
+            <div class="two">
+              <div class="form-stack"><label for="pDob">Date of birth</label><input id="pDob" type="date" min="1900-01-01" autocomplete="bday"></div>
+              <div class="form-stack"><label for="pGender">Gender</label><select id="pGender"><option value="">Not saying</option><option value="male">Male</option><option value="female">Female</option></select></div>
+            </div>
+            <span class="label" id="pBloodLabel">Blood group</span>
+            <div class="blood-chips" id="pBlood" role="radiogroup" aria-labelledby="pBloodLabel"></div>
+            <label for="pMedical">Medical notes <span class="note">(allergies, conditions, medicines)</span></label>
+            <textarea id="pMedical" maxlength="160" rows="2" placeholder="e.g. Allergic to penicillin. Diabetic."></textarea>
+            <div class="row"><button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save details</span></button><span id="personalMsg" class="note" aria-live="polite"></span></div>
+          </form>
+        </section>
+
+        <section class="card" id="emergencyCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg></span>Emergency contact</h2>
+          <form id="emergencyForm" class="form-stack" novalidate>
+            <div class="two">
+              <div class="form-stack"><label for="eName">Name</label><input id="eName" maxlength="60" placeholder="e.g. Ali Ahmed"></div>
+              <div class="form-stack"><label for="eRelation">Relation</label><input id="eRelation" maxlength="30" placeholder="e.g. Brother" list="relations"></div>
+            </div>
+            <datalist id="relations"><option value="Father"><option value="Mother"><option value="Brother"><option value="Sister"><option value="Husband"><option value="Wife"><option value="Son"><option value="Daughter"><option value="Friend"></datalist>
+            <label for="ePhone">Phone</label><input id="ePhone" type="tel" inputmode="tel" maxlength="24" placeholder="+92 321 7654321">
+            <div class="row"><button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save contact</span></button><span id="emergencyMsg" class="note" aria-live="polite"></span></div>
+          </form>
+        </section>
+
+        <section class="card" id="qrCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span>Emergency card</h2>
+          <p class="note">A card with a QR code for your wallet or Lock Screen. Anyone who scans it sees only what you choose below, without the app. The details are in the QR code itself: nothing is put online.</p>
+          <div class="ice-card" id="iceCard">
+            <div class="ice-head"><svg class="i" aria-hidden="true"><use href="#i-medical"/></svg>Emergency card</div>
+            <div class="ice-body">
+              <div class="ice-info" id="iceInfo"></div>
+              <canvas id="qrCanvas" class="ice-qr" role="img" aria-label="QR code of your emergency card"></canvas>
+            </div>
+          </div>
+          <p id="qrEmpty" class="note" hidden>Add your blood group or an emergency contact above to make the card useful.</p>
+          <h3>Show on the card</h3>
+          <div class="toggles" id="cardToggles"></div>
+          <div class="row">
+            <button id="qrSave" class="primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Save card image</span></button>
+            <button id="qrShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
+            <a id="qrOpen" class="button-like" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg><span>Preview</span></a>
+          </div>
+          <p id="qrMsg" class="note" aria-live="polite"></p>
+          <p class="note">On iPhone: save the image, then set it as your Lock Screen wallpaper so it can be seen without unlocking.</p>
+        </section>
+
+        <section class="card" id="prefsCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>Quran &amp; prayer</h2>
+          <div class="form-stack">
+            <label for="pReciter">Favourite reciter</label><select id="pReciter"></select>
+            <div class="two">
+              <div class="form-stack"><label for="pDaily">Daily goal</label><select id="pDaily"><option value="0">No goal</option><option value="1">1 take a day</option><option value="3">3 takes a day</option><option value="5">5 takes a day</option><option value="10">10 takes a day</option></select></div>
+              <div class="form-stack"><label for="pMemorise">Memorising</label><input id="pMemorise" maxlength="120" placeholder="e.g. Surah Al-Mulk"></div>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="pLocation"> Keep my prayer-time location in my profile <span class="note" id="pLocationNote"></span></label>
+          <div class="row"><button id="saveProfile" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save</span></button><span id="profileMsg" class="note" aria-live="polite"></span></div>
+        </section>
+
+        <section class="card" id="securityCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>Sign-in &amp; security</h2>
+          <ul class="sec-list">
+            <li><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span><b>Email</b><small id="secEmail"></small></span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Password</b><small id="secPassword"></small></span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span><b>Passkeys</b><small id="secPasskeys"></small></span><button id="addPasskeyBtn" class="small-btn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button></li>
+          </ul>
+          <details class="settings" id="pwDetails">
+            <summary><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span id="pwSummary">Change password</span></summary>
+            <form id="pwForm" class="form-stack" novalidate>
+              <div id="pwCurrentWrap" class="form-stack"><label for="pwCurrent">Current password</label><input id="pwCurrent" type="password" autocomplete="current-password"></div>
+              <label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a number">
+              <div class="row"><button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save password</span></button></div>
+            </form>
+          </details>
+          <details class="settings" id="emailDetails">
+            <summary><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span id="emailSummary">Change email</span></summary>
+            <form id="emailForm" class="form-stack" novalidate>
+              <label for="newEmail">New email</label><input id="newEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+              <div id="newEmailPwWrap" class="form-stack"><label for="newEmailPw">Choose a password</label><input id="newEmailPw" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a number"></div>
+              <div class="row"><button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span>Send code</span></button></div>
+            </form>
+          </details>
+          <p id="secMsg" class="note" aria-live="polite"></p>
+        </section>
+
+        <section class="card" id="accountCard">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></span>Account</h2>
+          <div class="row"><button id="syncBtn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Sync now</span></button><span id="syncMsg" class="note"></span></div>
+          <div class="row"><button id="profilePremium" data-go="support"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><span>Premium &amp; donations</span></button><span id="profilePremiumNote" class="note"></span></div>
+          <div class="row"><button id="shareAppProfile"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Invite friends: share the app</span></button><span id="shareAppMsg2" class="note"></span></div>
+          <button id="signOutBtn" class="wide logout"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Log out</span></button>
+          <div class="row center"><button id="deleteAccountBtn" class="link-like danger-link"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Delete account</button></div>
+          <p class="note center">Recordings never leave this phone. Deleting your account erases your profile and synced data from the server.</p>
+        </section>
+      </div>
     </div>
 
     <div id="tab-support" class="tab" hidden>
