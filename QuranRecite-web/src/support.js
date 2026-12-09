@@ -60,3 +60,34 @@ export function iconFiles(id) {
   if (id === 'classic' || !ICONS.some((x) => x.id === id)) return { svg: 'icon.svg', touch: 'apple-touch-icon.png', manifest: 'manifest.webmanifest' };
   return { svg: `icons/${id}.svg`, touch: `icons/${id}-180.png`, manifest: `icons/${id}.webmanifest` };
 }
+
+// ---- UPI (India): a donation goes straight from the donor's bank to the account behind the UPI ID ----
+// The ID and the name shown come from the build (GitHub variables UPI_ID and UPI_NAME). No fees and nothing to
+// confirm on a server: the app opens the donor's UPI app (or shows a QR code) and says thank you.
+export const UPI = { id: (env.VITE_UPI_ID || '').trim(), name: (env.VITE_UPI_NAME || 'Quran Recite').trim() };
+export const UPI_AMOUNTS = [51, 101, 251, 501];
+
+/** A UPI ID ("virtual payment address"): name@bank. */
+export const validUpi = (id) => /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(String(id || ''));
+
+/**
+ * The upi://pay link that UPI apps open (NPCI's linking spec): to `id`, shown as `name`, in rupees. amount: a whole
+ * number of rupees, or none to let the donor choose. '' when the ID is not a UPI ID.
+ */
+export function upiLink({ id, name, amount = null, note = 'Donation to Quran Recite' }) {
+  if (!validUpi(id)) return '';
+  const p = [['pa', id], ['pn', name || id], ['cu', 'INR'], ['tn', note]];
+  if (Number.isInteger(amount) && amount > 0 && amount <= 100000) p.splice(2, 0, ['am', `${amount}.00`]);
+  return `upi://pay?${p.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
+}
+
+/**
+ * True inside the Google Play app (a Trusted Web Activity, opened with an android-app:// referrer). Google Play
+ * asks apps that are not registered charities to take donations through its own billing, so UPI is not offered there.
+ */
+export function inPlayApp(doc = globalThis.document, storage = globalThis.sessionStorage) {
+  try {
+    if (String(doc?.referrer || '').startsWith('android-app://')) storage?.setItem('playApp', '1');
+    return storage?.getItem('playApp') === '1';
+  } catch { return false; }
+}
