@@ -1146,3 +1146,22 @@ button.pic-card[aria-pressed='true'] { border-color: var(--sea); box-shadow: 0 0
   50% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 0 0 12px rgba(255, 255, 255, 0.08); } }
 @keyframes done-glow { 0%, 100% { box-shadow: 0 0 0 6px rgba(232, 185, 73, 0.35), 0 0 30px rgba(232, 185, 73, 0.4); }
   50% { box-shadow: 0 0 0 14px rgba(232, 185, 73, 0.12), 0 0 50px rgba(232, 185, 73, 0.6); } }
+
+/* ---------- Donate with UPI ---------- */
+.upi-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem; margin: 0.6rem 0 0.8rem;
+  background: linear-gradient(160deg, var(--peach-soft), var(--surface) 70%); }
+.upi-box h3 { margin: 0 0 0.6rem; align-items: center; }
+.upi-box h3 .i { color: var(--peach-strong); }
+.upi-amounts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.upi-amounts button.chip { min-height: 2.6rem; font-weight: 700; }
+.upi-amounts button.chip[aria-checked='true'] { background: var(--sea); border-color: var(--sea); color: #fff; }
+a.upi-pay { width: 100%; justify-content: center; min-height: 3rem; box-sizing: border-box; background: var(--sea); border-color: var(--sea); color: #fff; font-weight: 700;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--sea) 30%, transparent); }
+@media (prefers-color-scheme: dark) { a.upi-pay { color: #0B1A12; } }
+.upi-qr { display: flex; gap: 0.8rem; align-items: center; margin-top: 0.8rem; }
+.upi-qr canvas { width: 9.5rem; height: 9.5rem; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--line); image-rendering: pixelated; }
+.upi-qr p { margin: 0 0 0.35rem; font-size: 0.85rem; }
+.upi-scan { color: var(--muted); }
+#upiCopy { margin: 0; gap: 0.4rem; min-height: 2.4rem; font-size: 0.85rem; word-break: break-all; text-align: left; }
+#upiCopy small { font-size: 0.72rem; background: var(--sea-soft); color: var(--on-soft); padding: 0.1rem 0.45rem; border-radius: 999px; }
+@media (max-width: 22rem) { .upi-qr { flex-direction: column; align-items: flex-start; } }

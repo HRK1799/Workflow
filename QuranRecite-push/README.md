@@ -71,3 +71,19 @@ details and email addresses stay with Lemon Squeezy. Donations need nothing here
    - Variables `LS_PREMIUM_MONTHLY_URL`, `LS_PREMIUM_YEARLY_URL`, `LS_DONATE_URL`, `LS_DONATE_MONTHLY_URL`: each
      variant's checkout link (Share → checkout URL), and `LEMONSQUEEZY_STORE_ID` (your store's number).
 5. Run the Pages workflow. Test with Lemon Squeezy's test mode first: test purchases show "(test purchase)" in the app.
+
+## Donations by UPI (India)
+
+The Donate card can also take UPI: a "Pay with a UPI app" button (Google Pay, PhonePe, Paytm, BHIM, bank apps)
+and a UPI QR code, with amounts of ₹51, ₹101, ₹251, ₹501 or any amount. The money goes straight to the bank account
+behind the UPI ID, with no fees; nothing passes through this server, and the app cannot confirm a payment.
+
+1. Use a UPI ID on an Indian bank account. For regular donations a free business UPI ID (PhonePe Business, Paytm
+   for Business, Google Pay for Business) is safer than a personal one.
+2. In GitHub, **Settings → Secrets and variables → Actions → Variables**: `UPI_ID` (e.g. `name@okhdfcbank`) and
+   `UPI_NAME` (the name donors see, e.g. `Quran Recite`).
+3. Run the Pages workflow.
+
+UPI is not shown inside the Google Play app: Google Play asks apps that are not registered charities to take
+donations through Play's own billing.
+

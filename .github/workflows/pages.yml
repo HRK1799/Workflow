@@ -7,6 +7,7 @@
 # Optional, for Premium and donations (Lemon Squeezy checkout links, variables): LS_PREMIUM_MONTHLY_URL,
 # LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
 # LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
+# Optional, for donations by UPI in India (variables): UPI_ID (e.g. name@okhdfcbank) and UPI_NAME (the name donors see).
 # Optional, for email accounts (sign-up codes and password resets, sent with Resend): RESEND_API_KEY (secret) and
 # EMAIL_FROM (variable, e.g. "Quran Recite <no-reply@your-domain>"), given to the push server.
 name: Deploy Quran Recite web to Pages
@@ -89,6 +90,8 @@ jobs:
           VITE_LS_PREMIUM_YEARLY_URL: ${{ vars.LS_PREMIUM_YEARLY_URL }}
           VITE_LS_DONATE_URL: ${{ vars.LS_DONATE_URL }}
           VITE_LS_DONATE_MONTHLY_URL: ${{ vars.LS_DONATE_MONTHLY_URL }}
+          VITE_UPI_ID: ${{ vars.UPI_ID }}
+          VITE_UPI_NAME: ${{ vars.UPI_NAME }}
           PAGES_BASE: /Workflow/
       - name: Render today's Daily Ayah wallpaper
         env:

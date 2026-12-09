@@ -352,12 +352,26 @@
       <section class="card donate-card" id="donateCard">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg></span>Donate</h2>
         <p>Help keep Quran Recite free, ad-free and growing. Choose any amount.</p>
-        <div class="row">
+        <div id="upiBox" class="upi-box" hidden>
+          <h3><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Donate with UPI <span class="note">(India)</span></h3>
+          <div class="upi-amounts" id="upiAmounts" role="radiogroup" aria-label="Amount"></div>
+          <a id="upiPay" class="button-like upi-pay"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Pay with a UPI app</span></a>
+          <div class="upi-qr">
+            <canvas id="upiQr" role="img" aria-label="UPI QR code"></canvas>
+            <div>
+              <p class="upi-scan">Or scan with Google Pay, PhonePe, Paytm, BHIM or your bank's app.</p>
+              <p class="upi-to">To <b id="upiName"></b></p>
+              <button id="upiCopy" class="link-like"><span id="upiId"></span><small>Copy</small></button>
+            </div>
+          </div>
+          <p id="upiMsg" class="note" aria-live="polite"></p>
+        </div>
+        <div class="row" id="lsDonate">
           <button id="donateOnce" class="peach"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg><span>Give once</span></button>
           <button id="donateMonthly"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span>Give monthly</span></button>
         </div>
         <p id="donateMsg" class="note" aria-live="polite"></p>
-        <p class="note">Donations cover the app's running costs. Quran Recite is not a registered charity, so they are not tax-deductible. Paid through Lemon Squeezy.</p>
+        <p class="note">Donations cover the app's running costs. Quran Recite is not a registered charity, so they are not tax-deductible.<span id="lsNote"> Card and PayPal gifts are paid through Lemon Squeezy.</span></p>
       </section>
     </div>
 

@@ -2,7 +2,8 @@
 // themes and app icons, and the supporter badge. Premium is confirmed by the server (Lemon Squeezy's webhook), never by
 // this page; without an account or a connection the app simply keeps its classic look.
 import { accountsAvailable, signedIn, accountId, cachedProfile, cachedPremium, loadProfile } from './account.js';
-import { LINKS, checkoutUrl, premiumActive, premiumSummary, THEMES, ICONS, lookFor, iconFiles } from './support.js';
+import qrcode from 'qrcode-generator';
+import { LINKS, checkoutUrl, premiumActive, premiumSummary, THEMES, ICONS, lookFor, iconFiles, UPI, UPI_AMOUNTS, validUpi, upiLink, inPlayApp } from './support.js';
 import { icon } from './icons.js';
 import { scrollBehavior } from './motion.js';
 
@@ -68,12 +69,47 @@ export function initSupport({ onChange } = {}) {
     $('iconList').replaceChildren(...ICONS.map((t) => swatch(t, look.icon === t.id, on || t.free,
       `<img src="${BASE + iconFiles(t.id).svg}" alt="">`, () => choose({ icon: t.id }))));
 
-    // Donations.
+    // Donations: UPI (India) when it is set up, and Lemon Squeezy (cards, PayPal) when that is.
+    const lemon = Boolean(LINKS.donateOnce || LINKS.donateMonthly);
+    $('upiBox').hidden = !upiOn;
+    $('lsDonate').hidden = upiOn && !lemon;
+    $('lsNote').hidden = !lemon;
     $('donateOnce').disabled = !LINKS.donateOnce;
     $('donateMonthly').disabled = !LINKS.donateMonthly;
     $('donateMonthly').hidden = !LINKS.donateMonthly && Boolean(LINKS.donateOnce);
-    $('donateMsg').textContent = LINKS.donateOnce || LINKS.donateMonthly ? '' : 'Donations are coming soon: payments are not set up on this site yet.';
+    if (!$('donateMsg').dataset.thanks) $('donateMsg').textContent = lemon || upiOn ? '' : 'Donations are coming soon: payments are not set up on this site yet.';
   }
+
+  // ---- UPI: choose an amount (or let the donor choose in their app), then the app button or the QR code ----
+  const upiOn = validUpi(UPI.id) && !inPlayApp();
+  let upiAmount = null;
+  function renderUpi() {
+    if (!upiOn) return;
+    const link = upiLink({ id: UPI.id, name: UPI.name, amount: upiAmount });
+    $('upiPay').href = link;
+    $('upiPay').querySelector('span').textContent = upiAmount ? `Pay ₹${upiAmount} with a UPI app` : 'Pay with a UPI app';
+    $('upiName').textContent = UPI.name;
+    $('upiId').textContent = UPI.id;
+    $('upiAmounts').replaceChildren(...[...UPI_AMOUNTS, null].map((a) => {
+      const b = Object.assign(document.createElement('button'), { className: 'chip', textContent: a ? `₹${a}` : 'Any amount' });
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(a === upiAmount));
+      b.onclick = () => { upiAmount = a; renderUpi(); };
+      return b;
+    }));
+    const qr = qrcode(0, 'M');
+    qr.addData(link, 'Byte'); qr.make();
+    const n = qr.getModuleCount(), px = Math.round(150 * Math.min(2, window.devicePixelRatio || 1)), cell = px / (n + 8);
+    const c = $('upiQr'); c.width = px; c.height = px;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, px, px); g.fillStyle = '#111';
+    for (let r = 0; r < n; r += 1) for (let k = 0; k < n; k += 1) if (qr.isDark(r, k)) g.fillRect(Math.floor((k + 4) * cell), Math.floor((r + 4) * cell), Math.ceil(cell), Math.ceil(cell));
+  }
+  $('upiPay').onclick = () => { $('upiMsg').textContent = 'Opening your UPI app… Jazakum Allahu khayran for your support.'; };
+  $('upiCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(UPI.id); $('upiMsg').textContent = `✓ Copied ${UPI.id}`; } catch { $('upiMsg').textContent = UPI.id; }
+  };
+  renderUpi();
 
   function swatch(t, checked, allowed, art, pick) {
     const b = document.createElement('button');
@@ -129,7 +165,7 @@ export function initSupport({ onChange } = {}) {
   const back = q.get('support');
   render();
   if (back === 'premium') { checking = true; refresh(); }
-  if (back === 'thanks') $('donateMsg').textContent = 'Thank you for your gift. Jazakum Allahu khayran.';
+  if (back === 'thanks') { $('donateMsg').dataset.thanks = '1'; $('donateMsg').textContent = 'Thank you for your gift. Jazakum Allahu khayran.'; }
   if (back) history.replaceState(null, '', location.pathname);
   return { render, refresh, fromCheckout: back === 'premium' || back === 'thanks' };
 }
