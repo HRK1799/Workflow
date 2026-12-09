@@ -2,7 +2,7 @@
 // whose picture grows as you count. Counts, favourites and the day streak stay on this phone; nothing is ranked.
 import { FREE_GOALS, validGoal, narratedOf, filterItems, stepsOf, targetsOf, totalOf, startCount, tap, untap, counted, fraction, loadState,
   saveState, record, pushRecent, toggleFav, today, streak, dayKey } from './dhikr.js';
-import { createStage, SCENE_IDS, sceneName } from './dhikrscenes.js';
+import { createStage, drawThumb, SCENE_IDS, sceneName } from './dhikrscenes.js';
 import { icon, setIcon } from './icons.js';
 import { play, unlock, ready } from './dhikrsound.js';
 import { reducedMotion } from './motion.js';
@@ -153,7 +153,7 @@ export function initDhikr() {
     $('dhikrHint').textContent = cur.c.done
       ? (extra ? 'May Allah accept it. Keep going as long as you wish.'
         : 'Completed. May Allah accept it. Tap on to say more.')
-      : target ? 'Tap the button or the picture' : 'Counting freely: tap as many times as you wish';
+      : target ? 'Tap the button, or anywhere on the picture' : 'Counting freely: tap as many times as you wish';
     const f = fraction(cur.c, it, cur.goal);
     $('dhikrTap').style.setProperty('--p', String(cur.c.done ? 1 : f));
     $('dhikrTap').setAttribute('aria-label', cur.c.done
@@ -208,13 +208,17 @@ export function initDhikr() {
     }));
   }
 
+  // The pictures, each with a small still preview (drawn once, when the chooser first opens).
+  const thumbs = {};
   function renderPictures() {
-    const it = cur.it, now = sceneOf(it);
+    const it = cur.it, now = sceneOf(it), drawn = !$('dhikrPicWrap').hidden;
     $('dhikrPics').replaceChildren(...SCENE_IDS.map((id) => {
       const b = document.createElement('button');
-      b.className = 'chip';
+      b.className = 'pic-card';
       b.setAttribute('aria-pressed', String(id === now));
-      b.textContent = sceneName(id);
+      if (drawn && !thumbs[id]) { thumbs[id] = document.createElement('canvas'); drawThumb(thumbs[id], id, 132); }
+      if (thumbs[id]) b.append(thumbs[id]); else b.append(Object.assign(document.createElement('span'), { className: 'pic-ph' }));
+      b.append(Object.assign(document.createElement('span'), { textContent: sceneName(id) }));
       b.onclick = () => {
         const scenes = { ...st.scenes };
         if (id === it.scene) delete scenes[it.id]; else scenes[it.id] = id;
@@ -257,7 +261,7 @@ export function initDhikr() {
     renderPictures();
     $('dhikrSheet').hidden = false;
     document.body.classList.add('sheet-open');
-    stage ||= createStage($('dhikrScene'), { still: still() });
+    stage ||= createStage($('dhikrScene'), { still: still(), backdrop: $('dhikrBackdrop'), onTone: (dark) => $('dhikrCard').classList.toggle('scene-dark', dark) });
     stage.setStill(still());
     stage.show(sceneOf(it), info());
     $('dhikrTap').focus({ preventScroll: true });
@@ -314,7 +318,20 @@ export function initDhikr() {
       $(w).hidden = !(show && w === wrap);
       $(b).setAttribute('aria-expanded', String(show && w === wrap));
     }
+    if (show && wrap === 'dhikrPicWrap') renderPictures(); // draws the previews the first time
   };
+  // Each panel's × closes it (the button below that opened it does too).
+  for (const x of document.querySelectorAll('#dhikrSheet [data-panel-close]')) {
+    x.onclick = () => {
+      const wrap = x.closest('.dhikr-panel');
+      wrap.hidden = true;
+      const btn = wrap.id === 'dhikrPicWrap' ? 'dhikrPicToggle' : 'dhikrGoalToggle';
+      $(btn).setAttribute('aria-expanded', 'false');
+      $(btn).focus({ preventScroll: true });
+    };
+  }
+  // The whole picture counts: a tap on the open space around the words counts too (a click, so scrolling does not).
+  $('dhikrBody').addEventListener('click', (e) => { if (e.target === $('dhikrBody')) count(stage.point(e.clientX, e.clientY)); });
   $('dhikrPicToggle').onclick = panel('dhikrPicToggle', 'dhikrPicWrap');
   $('dhikrGoalToggle').onclick = panel('dhikrGoalToggle', 'dhikrGoalWrap');
   $('dhikrGoalForm').onsubmit = (e) => {

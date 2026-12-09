@@ -1062,3 +1062,87 @@ button.logout { margin-top: 1rem; color: var(--danger); border-color: color-mix(
 .danger-link { color: var(--danger) !important; margin-right: 0 !important; }
 @media (max-width: 22rem) { .two { grid-template-columns: 1fr; } .toggles { grid-template-columns: 1fr; } .ice-qr { width: 6.25rem; height: 6.25rem; } }
 #profileEmailLine { flex-wrap: wrap; } #profileEmailLine span { max-width: calc(100% - 1.4rem); }
+
+/* ---------- The counter, full screen: the picture fills the screen behind frosted glass ---------- */
+.dhikr-card { position: relative; isolation: isolate; background: #10241C; }
+.dhikr-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.scene-canvas.scene-full { position: absolute; inset: 0; }
+.dhikr-top, .dhikr-body, .dhikr-foot { position: relative; z-index: 1; }
+.dhikr-top { background: color-mix(in srgb, var(--surface) 58%, transparent); border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+.dhikr-top button.icon-only { background: color-mix(in srgb, var(--surface) 70%, transparent); border-color: rgba(255, 255, 255, 0.4); }
+.dhikr-body { background: transparent; }
+.dhikr-foot { background: color-mix(in srgb, var(--surface) 64%, transparent); border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 26px 26px 0 0; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+.dhikr-scene { width: min(100%, 32rem, 48dvh); background: transparent; box-shadow: none; border-radius: 0; margin: 0.2rem auto; }
+.dhikr-ar { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); border-radius: 20px; }
+.dhikr-words { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px;
+  padding: 0.5rem 0.9rem 0.2rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); }
+.dhikr-steps li { background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.dhikr-tools button.chip, button.dhikr-side { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+button.dhikr-tap { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.18); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dhikr-top, .dhikr-foot, .dhikr-ar, .dhikr-words { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+}
+
+/* The panels above the count button: a title with a close button, and the pictures as previews. */
+.panel-head { display: flex; align-items: center; justify-content: center; position: relative; min-height: 2.75rem; }
+button.panel-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 2.5rem; height: 2.5rem; min-height: 2.5rem; padding: 0;
+  border-radius: 50%; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+button.panel-x:active:not(:disabled) { transform: translateY(-50%) scale(0.93); }
+.dhikr-panel { max-height: 42dvh; }
+.pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 0.55rem; padding: 0.3rem 0.1rem 0.2rem; }
+button.pic-card { flex-direction: column; gap: 0.3rem; padding: 0.3rem 0.3rem 0.45rem; border-radius: 16px; min-height: 0; font-size: 0.76rem; font-weight: 700;
+  background: color-mix(in srgb, var(--surface) 82%, transparent); line-height: 1.15; text-align: center; }
+button.pic-card canvas, .pic-ph { width: 100% !important; height: auto !important; aspect-ratio: 6 / 5; border-radius: 12px; display: block; background: var(--sea-soft); }
+button.pic-card[aria-pressed='true'] { border-color: var(--sea); box-shadow: 0 0 0 2px var(--sea); color: var(--on-soft); }
+/* Over a dark picture (night, sea, aurora…) the glass turns dark and the words light. */
+.scene-dark .dhikr-top, .scene-dark .dhikr-foot, .scene-dark .dhikr-ar, .scene-dark .dhikr-words {
+  background: rgba(6, 14, 28, 0.5); border-color: rgba(255, 255, 255, 0.16); color: #F2F5F8; }
+.scene-dark .dhikr-head h2, .scene-dark .dhikr-ar, .scene-dark .dhikr-en { color: #F7F9FB; }
+.scene-dark .dhikr-head .kicker { color: #FFC9A3; }
+.scene-dark .dhikr-tr, .scene-dark .dhikr-about summary { color: #A8EBC8; }
+.scene-dark .dhikr-hint, .scene-dark .dhikr-words .note { color: rgba(242, 245, 248, 0.75); }
+.scene-dark .dhikr-when, .scene-dark .dhikr-virtue { background: rgba(255, 255, 255, 0.1); color: #F2F5F8; }
+.scene-dark .dhikr-top button.icon-only, .scene-dark .dhikr-tools button.chip, .scene-dark button.dhikr-side, .scene-dark button.panel-x {
+  background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); color: #F2F5F8; }
+.scene-dark #dhikrClose { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.scene-dark .dhikr-steps li { background: rgba(255, 255, 255, 0.1); color: #E6ECF0; border-color: rgba(255, 255, 255, 0.2); }
+.scene-dark .dhikr-panel { border-color: rgba(255, 255, 255, 0.15); }
+.scene-dark .chips-label { color: rgba(242, 245, 248, 0.8); }
+.scene-dark .chips-label b { color: #fff; }
+.scene-dark button.pic-card { background: rgba(255, 255, 255, 0.1); color: #F2F5F8; border-color: rgba(255, 255, 255, 0.18); }
+.scene-dark .dhikr-goal button.chip { background: rgba(255, 255, 255, 0.12); color: #F2F5F8; border-color: rgba(255, 255, 255, 0.22); }
+.scene-dark .dhikr-goal button.chip[aria-pressed='true'] { background: var(--sea); color: #fff; }
+.scene-dark .dhikr-goal-own label { color: rgba(242, 245, 248, 0.8); }
+.dhikr-top, .dhikr-foot, .dhikr-ar, .dhikr-words, .dhikr-top button.icon-only { transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease; }
+.scene-dark #dhikrSoundToggle[aria-pressed='true'] { color: #A8EBC8; }
+
+/* ---------- Motion: pages glide in, cards rise one after another, sheets slide up, the count button breathes ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tab:not([hidden]) { animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .tab:not([hidden]) > .card, .tab:not([hidden]) > section, .profile-page > .card { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .tab:not([hidden]) > :nth-child(2), .profile-page > :nth-child(2) { animation-delay: 0.05s; }
+  .tab:not([hidden]) > :nth-child(3), .profile-page > :nth-child(3) { animation-delay: 0.1s; }
+  .tab:not([hidden]) > :nth-child(4), .profile-page > :nth-child(4) { animation-delay: 0.15s; }
+  .tab:not([hidden]) > :nth-child(n+5), .profile-page > :nth-child(n+5) { animation-delay: 0.2s; }
+  .overlay:not([hidden]) { animation: fade-in 0.25s ease backwards; }
+  .overlay:not([hidden]) > .overlay-card { animation: sheet-up 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  .dhikr-overlay:not([hidden]) > .dhikr-card { animation: zoom-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  .dhikr-card .dhikr-ar, .dhikr-card .dhikr-words { animation: rise 0.6s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .dhikr-card:not(.finished) button.dhikr-tap { animation: breathe 3.2s ease-in-out infinite; }
+  .finished button.dhikr-tap { animation: done-glow 1.6s ease-in-out infinite; }
+  .dhikr-panel:not([hidden]) { animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .tabbar button[aria-current='page'] .i { animation: pop 0.5s ease; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0.4; } }
+@keyframes zoom-in { from { transform: scale(1.04); opacity: 0; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.18); }
+  50% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 0 0 12px rgba(255, 255, 255, 0.08); } }
+@keyframes done-glow { 0%, 100% { box-shadow: 0 0 0 6px rgba(232, 185, 73, 0.35), 0 0 30px rgba(232, 185, 73, 0.4); }
+  50% { box-shadow: 0 0 0 14px rgba(232, 185, 73, 0.12), 0 0 50px rgba(232, 185, 73, 0.6); } }

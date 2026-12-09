@@ -216,7 +216,7 @@
               <div class="form-stack"><label for="pDob">Date of birth</label><input id="pDob" type="date" min="1900-01-01" autocomplete="bday"></div>
               <div class="form-stack"><label for="pGender">Gender</label><select id="pGender"><option value="">Not saying</option><option value="male">Male</option><option value="female">Female</option></select></div>
             </div>
-            <span class="label" id="pBloodLabel">Blood group</span>
+            <span class="label" id="pBloodLabel">Blood group <span class="note">(saved when you tap)</span></span>
             <div class="blood-chips" id="pBlood" role="radiogroup" aria-labelledby="pBloodLabel"></div>
             <label for="pMedical">Medical notes <span class="note">(allergies, conditions, medicines)</span></label>
             <textarea id="pMedical" maxlength="160" rows="2" placeholder="e.g. Allergic to penicillin. Diabetic."></textarea>
@@ -901,6 +901,7 @@
 
   <div id="dhikrSheet" class="overlay dhikr-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dhikrTitle">
     <div class="overlay-card dhikr-card" id="dhikrCard">
+      <div id="dhikrBackdrop" class="dhikr-backdrop" aria-hidden="true"></div>
       <div class="dhikr-top">
         <div class="dhikr-head"><p class="kicker" id="dhikrCat"></p><h2 id="dhikrTitle"></h2></div>
         <button id="dhikrSoundToggle" class="icon-only" aria-pressed="true" aria-label="Sound on"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
@@ -911,17 +912,22 @@
         <p id="dhikrAr" class="dhikr-ar" lang="ar" dir="rtl"></p>
         <ol id="dhikrSteps" class="dhikr-steps" hidden></ol>
         <div id="dhikrScene" class="dhikr-scene" aria-hidden="true"></div>
-        <p id="dhikrTr" class="dhikr-tr"></p>
-        <p id="dhikrEn" class="dhikr-en"></p>
-        <details class="dhikr-about" id="dhikrAbout"><summary>When to say it, and its source</summary>
-          <p id="dhikrWhen" class="dhikr-when"></p>
-          <p id="dhikrVirtue" class="dhikr-virtue"></p>
-          <p id="dhikrSrc" class="note"></p>
-        </details>
+        <div class="dhikr-words">
+          <p id="dhikrTr" class="dhikr-tr"></p>
+          <p id="dhikrEn" class="dhikr-en"></p>
+          <details class="dhikr-about" id="dhikrAbout"><summary>When to say it, and its source</summary>
+            <p id="dhikrWhen" class="dhikr-when"></p>
+            <p id="dhikrVirtue" class="dhikr-virtue"></p>
+            <p id="dhikrSrc" class="note"></p>
+          </details>
+        </div>
       </div>
       <div class="dhikr-foot">
-        <div id="dhikrPicWrap" class="dhikr-panel dhikr-pics" hidden><span class="chips-label">Picture: <b id="dhikrPicName"></b></span><div id="dhikrPics" class="chips"></div></div>
-        <div id="dhikrGoalWrap" class="dhikr-panel dhikr-goal" hidden><span class="chips-label">Count to</span><div id="dhikrGoal" class="chips"></div>
+        <div id="dhikrPicWrap" class="dhikr-panel dhikr-pics" hidden>
+          <div class="panel-head"><span class="chips-label">Picture: <b id="dhikrPicName"></b></span><button type="button" class="icon-only panel-x" data-panel-close aria-label="Close pictures"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div id="dhikrPics" class="pic-grid"></div></div>
+        <div id="dhikrGoalWrap" class="dhikr-panel dhikr-goal" hidden>
+          <div class="panel-head"><span class="chips-label">Count to</span><button type="button" class="icon-only panel-x" data-panel-close aria-label="Close count choices"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="dhikrGoal" class="chips"></div>
           <form id="dhikrGoalForm" class="dhikr-goal-own"><label for="dhikrGoalOwn">Your own number</label><input id="dhikrGoalOwn" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="e.g. 500"><button type="submit">Set</button></form>
         </div>
         <p id="dhikrHint" class="dhikr-hint"></p>
