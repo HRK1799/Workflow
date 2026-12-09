@@ -995,36 +995,465 @@ SCENES.provision = {
   },
 };
 
+// ---- Star pattern: an eight-pointed rosette of Islamic geometry, drawn line by line in gold ----
+SCENES.pattern = {
+  name: 'Star pattern', make() {
+    const cx = 150, cy = 125;
+    const at = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    const segs = [];
+    const oct = (k) => (k * TAU) / 8 - Math.PI / 2;
+    for (let k = 0; k < 8; k += 1) segs.push([at(oct(k), 34), at(oct(k + 1), 34)]); // the inner octagon
+    for (let k = 0; k < 8; k += 1) segs.push([at(oct(k), 92), at(oct(k + 3), 92)]); // the eight-pointed star {8/3}
+    for (let k = 0; k < 16; k += 1) { const a = (k * TAU) / 16 - Math.PI / 2; segs.push([at(a, k % 2 ? 72 : 106), at(a + TAU / 16, k % 2 ? 106 : 72)]); } // the outer crown
+    const N = segs.length;
+    const rand = seeded(77);
+    const dust = [...Array(40)].map(() => ({ x: rand() * W, y: rand() * H, r: 0.5 + rand(), ph: rand() * TAU }));
+    let lit = 0, drawing = [], doneAt = -9, now = 0;
+    return {
+      init(info) { lit = litCount(info.f, N); drawing = []; doneAt = info.done ? -9 : -9; },
+      tap(info, fx) {
+        const n = info.done ? N : litCount(info.f, N);
+        if (n < lit) { lit = 0; drawing = []; }
+        for (let i = lit; i < n; i += 1) { drawing.push({ i, t0: now + (i - lit) * 0.06 }); const [, [x, y]] = segs[i]; fx.burst(x, y, { n: 7, shape: 'spark', color: ['#FFE6A0', '#FFFFFF'], speed: 55, size: 1.5, gravity: 0, life: 0.5 }); }
+        lit = Math.max(lit, n);
+        if (info.done) { doneAt = now; fx.ring(cx, cy, { r: 140, color: '#FFE6A0', life: 1.2, w: 3 }); fx.burst(cx, cy, { n: 26, shape: 'star', color: ['#FFE6A0', '#FFFFFF', '#9EE6D8'], speed: 120, gravity: 0, life: 1.2 }); }
+      },
+      update(dt, t) { now = t; drawing = drawing.filter((d) => t - d.t0 < 0.45); },
+      draw(g, t) {
+        const bg = g.createRadialGradient(cx, cy, 10, cx, cy, 200); bg.addColorStop(0, '#0F4C4A'); bg.addColorStop(1, '#06222E');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        for (const d of dust) { g.fillStyle = `rgba(160,235,220,${0.12 + Math.sin(t * 1.5 + d.ph) * 0.1})`; g.beginPath(); g.arc(d.x, d.y, d.r, 0, TAU); g.fill(); }
+        const spin = Math.sin(t * 0.15) * 0.03 + (t - doneAt < 30 ? (t - doneAt) * 0.02 : 0);
+        g.save(); g.translate(cx, cy); g.rotate(spin); g.translate(-cx, -cy);
+        g.strokeStyle = 'rgba(158,230,216,0.13)'; g.lineWidth = 1; g.lineCap = 'round';
+        for (const [[x1, y1], [x2, y2]] of segs) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); } // the faint guide
+        const full = clamp(1 - (t - doneAt) / 2.5);
+        glow(g, cx, cy, 60 + lit * 2.4, '#FFD27A', 0.12 + (lit / N) * 0.2 + full * 0.3);
+        for (let i = 0; i < lit; i += 1) {
+          const d = drawing.find((x) => x.i === i);
+          const k = d ? easeOut((t - d.t0) / 0.4) : 1;
+          if (k <= 0) continue;
+          const [[x1, y1], [x2, y2]] = segs[i], x = lerp(x1, x2, k), y = lerp(y1, y2, k);
+          g.strokeStyle = 'rgba(255,210,122,0.35)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke();
+          const lg = g.createLinearGradient(x1, y1, x2, y2); lg.addColorStop(0, '#FFF1C4'); lg.addColorStop(1, '#E9B44C');
+          g.strokeStyle = lg; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke();
+          if (d && k < 1) glow(g, x, y, 10, '#FFFFFF', 0.8);
+        }
+        g.fillStyle = lit ? '#FFE6A0' : 'rgba(255,230,160,0.3)'; star4(g, cx, cy, 5 + Math.sin(t * 2) * 0.8 + full * 4);
+        g.restore();
+        shine(g, t, doneAt);
+      },
+    };
+  },
+};
+
+// ---- Northern lights: curtains of light over the mountains grow brighter with each count ----
+SCENES.aurora = {
+  name: 'Northern lights', make() {
+    const rand = seeded(91);
+    const stars = [...Array(80)].map(() => ({ x: rand() * W, y: rand() * 150, r: 0.3 + rand() * 0.9, ph: rand() * TAU }));
+    let f = 0, show = 0, pulses = [], now = 0, doneAt = -9;
+    const ribbons = [
+      { y: 70, amp: 18, k: 0.022, sp: 0.35, c1: '#5BF2B4', c2: '#3BB3FF', h: 70 },
+      { y: 92, amp: 14, k: 0.03, sp: -0.5, c1: '#8CFFC8', c2: '#B17CFF', h: 55 },
+      { y: 58, amp: 22, k: 0.017, sp: 0.25, c1: '#3EE6C4', c2: '#FF7CCB', h: 50 },
+    ];
+    const ridge = (g, base, amp, seed, color) => {
+      const r = seeded(seed); g.fillStyle = color; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 20) g.lineTo(x, base - amp * (0.3 + r()) - (x % 60 === 0 ? amp * 0.6 : 0));
+      g.lineTo(W, H); g.closePath(); g.fill();
+    };
+    return {
+      init(info) { f = info.f; show = f; pulses = []; },
+      tap(info, fx, at) {
+        f = info.done ? 1 : info.f;
+        pulses.push({ x: at ? at.x : 60 + R() * 180, t0: now });
+        fx.burst(at ? at.x : 150, at ? at.y : 80, { n: 6, shape: 'star', color: ['#C8FFE8', '#FFFFFF'], speed: 40, gravity: 0, life: 0.8 });
+        if (info.done) { doneAt = now; fx.burst(150, 70, { n: 30, shape: 'star', color: ['#8CFFC8', '#FFFFFF', '#FF9BD8'], speed: 110, gravity: 0, life: 1.4 }); }
+      },
+      update(dt, t) { now = t; show += (f - show) * Math.min(1, dt * 3); pulses = pulses.filter((p) => t - p.t0 < 2); },
+      draw(g, t) {
+        sky(g, '#030A1E', '#0D2A44');
+        for (const s of stars) { g.fillStyle = `rgba(255,255,255,${0.3 + Math.sin(t * 1.8 + s.ph) * 0.25})`; g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill(); }
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const glowAll = 0.18 + show * 0.82 + clamp(1 - (t - doneAt) / 3) * 0.4;
+        ribbons.forEach((rb, ri) => {
+          if (show < ri * 0.25) return;
+          const a = clamp((show - ri * 0.25) * 2) * glowAll;
+          for (let x = -6; x <= W + 6; x += 4) {
+            let boost = 0;
+            for (const p of pulses) { const d = Math.abs(x - p.x) - (t - p.t0) * 140; boost += Math.exp(-(d * d) / 900) * clamp(1 - (t - p.t0) / 2); }
+            const y = rb.y + Math.sin(x * rb.k + t * rb.sp + ri) * rb.amp + Math.sin(x * rb.k * 2.3 - t * 0.7) * rb.amp * 0.3;
+            const h = rb.h * (0.7 + 0.3 * Math.sin(x * 0.05 + t + ri));
+            const gr = g.createLinearGradient(0, y - h, 0, y + 8);
+            gr.addColorStop(0, rgba(rb.c2, 0)); gr.addColorStop(0.6, rgba(rb.c2, 0.18 * a * (1 + boost))); gr.addColorStop(0.92, rgba(rb.c1, 0.55 * a * (1 + boost))); gr.addColorStop(1, rgba(rb.c1, 0));
+            g.fillStyle = gr; g.fillRect(x, y - h, 4.5, h + 8);
+          }
+        });
+        g.restore();
+        ridge(g, 175, 40, 5, '#0B1B2E');
+        // Snow caps on the far range.
+        ridge(g, 200, 26, 9, '#081423');
+        const lake = g.createLinearGradient(0, 205, 0, H); lake.addColorStop(0, '#0E2A3C'); lake.addColorStop(1, '#06121F');
+        g.fillStyle = lake; g.fillRect(0, 205, W, H - 205);
+        g.globalAlpha = 0.25 * glowAll; g.fillStyle = '#5BF2B4';
+        for (let i = 0; i < 6; i += 1) { const y = 210 + i * 6; g.fillRect(30 + Math.sin(t + i) * 10, y, 240 - i * 20, 1); }
+        g.globalAlpha = 1;
+      },
+    };
+  },
+};
+
+// ---- Fireflies: each count lets a firefly rise from the grass; at the end they gather in a circle of light ----
+SCENES.fireflies = {
+  name: 'Fireflies', make() {
+    const rand = seeded(55), N = 33;
+    const blades = [...Array(70)].map(() => ({ x: rand() * W, h: 18 + rand() * 34, ph: rand() * TAU, c: rand() > 0.5 ? '#0E2A22' : '#12362A' }));
+    let flies = [], now = 0, gather = 0, doneAt = -9;
+    const spawn = (x, y, instant) => ({ x, y, vx: (R() - 0.5) * 10, vy: instant ? 0 : -26, ph: R() * TAU, hx: 30 + R() * 240, hy: 40 + R() * 120, born: instant ? -9 : now });
+    return {
+      init(info) {
+        const n = info.done ? N : litCount(info.f, N);
+        flies = [...Array(n)].map(() => { const fl = spawn(30 + R() * 240, 40 + R() * 120, true); fl.x = fl.hx; fl.y = fl.hy; return fl; });
+        gather = info.done ? 1 : 0;
+      },
+      tap(info, fx, at) {
+        const n = info.done ? N : litCount(info.f, N);
+        if (n < flies.length) flies = [];
+        while (flies.length < n) { const x = at ? at.x : 40 + R() * 220; flies.push(spawn(x, 215, false)); fx.burst(x, 214, { n: 5, shape: 'spark', color: '#E8FF9A', speed: 40, size: 1.3, gravity: -10, life: 0.5 }); }
+        if (info.done) { doneAt = now; gather = 1; }
+      },
+      update(dt, t) {
+        now = t;
+        flies.forEach((fl, i) => {
+          const a = (i / Math.max(1, flies.length)) * TAU + t * 0.3;
+          const tx = gather ? 150 + Math.cos(a) * 62 : fl.hx + Math.sin(t * 0.5 + fl.ph) * 22;
+          const ty = gather ? 110 + Math.sin(a) * 48 : fl.hy + Math.cos(t * 0.7 + fl.ph) * 14;
+          fl.vx += ((tx - fl.x) * 1.2 - fl.vx * 1.4) * dt; fl.vy += ((ty - fl.y) * 1.2 - fl.vy * 1.4) * dt;
+          fl.x += fl.vx * dt; fl.y += fl.vy * dt;
+        });
+      },
+      draw(g, t) {
+        sky(g, '#0B1D3A', '#1F4A4A');
+        glow(g, 236, 46, 60, '#F6E7B0', 0.18); g.fillStyle = '#F8EDC6'; g.beginPath(); g.arc(236, 46, 13, 0, TAU); g.fill();
+        g.fillStyle = '#123028'; g.beginPath(); g.moveTo(0, 210); g.quadraticCurveTo(80, 190, 160, 206); g.quadraticCurveTo(240, 220, W, 200); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+        g.save(); g.globalCompositeOperation = 'lighter';
+        if (gather) glow(g, 150, 110, 90, '#E8FF9A', 0.12 + 0.08 * Math.sin(t * 2) + clamp(1 - (t - doneAt) / 2) * 0.3);
+        for (const fl of flies) {
+          const b = 0.55 + 0.45 * Math.sin(t * 3.2 + fl.ph);
+          glow(g, fl.x, fl.y, 14 * b + 4, '#D9FF7A', 0.5 * b);
+          g.fillStyle = `rgba(250,255,210,${0.6 + b * 0.4})`; g.beginPath(); g.arc(fl.x, fl.y, 1.6, 0, TAU); g.fill();
+        }
+        g.restore();
+        for (const bl of blades) {
+          const sw = Math.sin(t * 1.3 + bl.ph) * 4;
+          g.strokeStyle = bl.c; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(bl.x, H); g.quadraticCurveTo(bl.x + sw * 0.4, H - bl.h * 0.6, bl.x + sw, H - bl.h); g.stroke();
+        }
+      },
+    };
+  },
+};
+
+// ---- Garden in bloom: each count opens a flower on the hill; petals drift in the breeze ----
+SCENES.bloom = {
+  name: 'Garden in bloom', make() {
+    const rand = seeded(12), N = 21;
+    const COLS = [['#FF8FB1', '#FFD6E2'], ['#FFB86B', '#FFE7C2'], ['#C79BFF', '#EEDDFF'], ['#FF6F7D', '#FFD0D4'], ['#FFE36E', '#FFF6C9']];
+    const spots = [...Array(N)].map((_, i) => {
+      const x = 22 + ((i * 97) % 256) + (rand() - 0.5) * 10, base = 205 - Math.sin((x / W) * Math.PI) * 26;
+      return { x, base, h: 32 + rand() * 50, s: 9 + rand() * 6, c: COLS[i % COLS.length], ph: rand() * TAU, petals: 5 + (i % 3) };
+    }); // in the order they open: spread along the hill
+    let open = [], drift = [], now = 0, doneAt = -9;
+    return {
+      init(info) { const n = info.done ? N : litCount(info.f, N); open = [...Array(n)].map((_, i) => ({ i, t0: -9 })); drift = []; },
+      tap(info, fx) {
+        const n = info.done ? N : litCount(info.f, N);
+        if (n < open.length) open = [];
+        for (let i = open.length; i < n; i += 1) {
+          open.push({ i, t0: now }); const s = spots[i];
+          fx.burst(s.x, s.base - s.h, { n: 8, shape: 'petal', color: s.c, speed: 60, size: 2.2, gravity: 30, life: 0.9 });
+        }
+        if (info.done) { doneAt = now; for (let k = 0; k < 30; k += 1) drift.push({ x: R() * W, y: -10 - R() * 80, c: COLS[k % 5][0], ph: R() * TAU, r: R() * TAU }); }
+      },
+      update(dt, t) {
+        now = t;
+        if (open.length && R() < dt * (0.6 + open.length * 0.08)) drift.push({ x: -10, y: 30 + R() * 150, c: COLS[Math.floor(R() * 5)][0], ph: R() * TAU, r: R() * TAU, side: true });
+        for (const d of drift) { d.x += (d.side ? 34 : 12) * dt + Math.sin(t * 2 + d.ph) * 0.3; d.y += (d.side ? 6 : 30) * dt; d.r += dt * 2; }
+        drift = drift.filter((d) => d.x < W + 20 && d.y < H + 10);
+      },
+      draw(g, t) {
+        sky(g, '#FFE3EC', '#FFF6E6');
+        glow(g, 60, 50, 90, '#FFFFFF', 0.6);
+        cloud(g, 220 + Math.sin(t * 0.1) * 10, 42, 0.9, 'rgba(255,255,255,0.8)');
+        const hill = g.createLinearGradient(0, 170, 0, H); hill.addColorStop(0, '#9ED98C'); hill.addColorStop(1, '#5DAA6A');
+        g.fillStyle = hill; g.beginPath(); g.moveTo(0, 212); g.quadraticCurveTo(150, 160, W, 212); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+        for (const o of [...open].sort((a, b) => spots[a.i].base - spots[b.i].base)) { // the far ones first
+          const s = spots[o.i], k = o.t0 < 0 ? 1 : easeOutBack((now - o.t0) / 0.7), sway = Math.sin(t * 1.4 + s.ph) * 2.5;
+          const tx = s.x + sway, ty = s.base - s.h * clamp(k * 1.4);
+          g.strokeStyle = '#3E8A4E'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(s.x, s.base); g.quadraticCurveTo(s.x + sway * 0.3, s.base - s.h * 0.5, tx, ty); g.stroke();
+          g.fillStyle = '#4FA35E'; g.beginPath(); g.ellipse(s.x + 4, s.base - s.h * 0.35, 5, 2.2, -0.5, 0, TAU); g.fill();
+          const r = s.s * clamp(k);
+          for (let p = 0; p < s.petals; p += 1) {
+            const a = (p / s.petals) * TAU + t * 0.2;
+            g.fillStyle = s.c[0]; g.beginPath(); g.ellipse(tx + Math.cos(a) * r * 0.6, ty + Math.sin(a) * r * 0.6, r * 0.62, r * 0.36, a, 0, TAU); g.fill();
+          }
+          g.fillStyle = s.c[1]; g.beginPath(); g.arc(tx, ty, r * 0.3, 0, TAU); g.fill();
+          g.fillStyle = '#FFC93C'; g.beginPath(); g.arc(tx, ty, r * 0.16, 0, TAU); g.fill();
+        }
+        for (const d of drift) { g.save(); g.translate(d.x, d.y); g.rotate(d.r); g.fillStyle = rgba(d.c, 0.85); g.beginPath(); g.ellipse(0, 0, 3.2, 1.8, 0, 0, TAU); g.fill(); g.restore(); }
+        shine(g, t, doneAt);
+      },
+    };
+  },
+};
+
+// ---- Moonrise at sea: the moon rises with the count; each count sends a ripple of light across the water ----
+SCENES.moonsea = {
+  name: 'Moonrise at sea', make() {
+    const rand = seeded(64);
+    const stars = [...Array(60)].map(() => ({ x: rand() * W, y: rand() * 120, r: 0.3 + rand() * 0.8, ph: rand() * TAU }));
+    let f = 0, shown = 0, ripples = [], now = 0, doneAt = -9;
+    const HZ = 150;
+    return {
+      init(info) { f = info.done ? 1 : info.f; shown = f; ripples = []; },
+      tap(info, fx, at) {
+        f = info.done ? 1 : info.f;
+        const x = at && at.y > HZ ? at.x : 150 + (R() - 0.5) * 80, y = at && at.y > HZ ? at.y : 190 + R() * 30;
+        ripples.push({ x, y, t0: now });
+        fx.burst(x, y, { n: 6, shape: 'spark', color: ['#FFF4D0', '#FFFFFF'], speed: 40, size: 1.2, gravity: 20, life: 0.5 });
+        if (info.done) { doneAt = now; fx.burst(150, 60, { n: 24, shape: 'star', color: ['#FFF4D0', '#FFFFFF'], speed: 100, gravity: 0, life: 1.3 }); }
+      },
+      update(dt, t) { now = t; shown += (f - shown) * Math.min(1, dt * 2.5); ripples = ripples.filter((r) => t - r.t0 < 2.4); },
+      draw(g, t) {
+        const night = shown;
+        const sg = g.createLinearGradient(0, 0, 0, HZ);
+        sg.addColorStop(0, night > 0.5 ? '#0A1433' : '#1E2A5A'); sg.addColorStop(0.7, '#4B3A78'); sg.addColorStop(1, '#F29E7E');
+        g.fillStyle = sg; g.fillRect(0, 0, W, HZ);
+        for (const s of stars) { g.fillStyle = `rgba(255,255,255,${(0.15 + night * 0.5) * (0.6 + Math.sin(t * 2 + s.ph) * 0.4)})`; g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill(); }
+        const my = lerp(HZ + 12, 46, easeOut(shown)), mr = 22;
+        glow(g, 150, my, 110, '#FFE9B8', 0.25 + shown * 0.25 + clamp(1 - (t - doneAt) / 2.5) * 0.3);
+        g.save(); g.beginPath(); g.rect(0, 0, W, HZ); g.clip();
+        const mg = g.createRadialGradient(144, my - 6, 2, 150, my, mr); mg.addColorStop(0, '#FFFBEA'); mg.addColorStop(1, '#F4D9A0');
+        g.fillStyle = mg; g.beginPath(); g.arc(150, my, mr, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(200,170,120,0.25)'; g.beginPath(); g.arc(142, my - 4, 4, 0, TAU); g.arc(158, my + 6, 3, 0, TAU); g.fill();
+        g.restore();
+        const sea = g.createLinearGradient(0, HZ, 0, H); sea.addColorStop(0, '#2E3570'); sea.addColorStop(1, '#0B1230');
+        g.fillStyle = sea; g.fillRect(0, HZ, W, H - HZ);
+        // The moon's path of light on the water.
+        for (let y = HZ + 3; y < H; y += 5) {
+          const k = (y - HZ) / (H - HZ), w = (16 + k * 70) * (0.4 + shown * 0.6) * (0.75 + 0.25 * Math.sin(t * 2.4 + y * 0.4));
+          g.fillStyle = `rgba(255,236,190,${(0.12 + shown * 0.4) * (1 - k * 0.5)})`;
+          g.fillRect(150 - w / 2 + Math.sin(t * 1.7 + y) * 4, y, w, 1.6);
+        }
+        for (const r of ripples) {
+          const k = (t - r.t0) / 2.4, rad = 4 + k * 70;
+          g.strokeStyle = `rgba(255,240,205,${0.6 * (1 - k)})`; g.lineWidth = 1.4 * (1 - k) + 0.3;
+          g.beginPath(); g.ellipse(r.x, r.y, rad, rad * 0.22, 0, 0, TAU); g.stroke();
+        }
+        g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, HZ, W, 1);
+      },
+    };
+  },
+};
+
 export const SCENE_IDS = Object.keys(SCENES);
 export const sceneName = (id) => (SCENES[id] || SCENES.beads).name;
 
-/**
- * A scene on a canvas inside `host`. still: no motion (animations off or reduced motion). Returns
- * { show(id, info), tap(info, at), setStill(on), stop() }. at: where the tap landed, in scene units ({ x, y }), or null.
- */
-export function createStage(host, { still = false } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'scene-canvas';
-  host.replaceChildren(canvas);
-  const g = canvas.getContext('2d');
-  let scene = null, fx = new FX(), raf = 0, last = 0, t = 0, scale = 1, quiet = still, lastF = 0;
-
-  function resize() {
-    const w = host.clientWidth || 300, dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-    scale = (w / W) * dpr;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round((w * H / W) * dpr);
-    canvas.style.width = `${w}px`; canvas.style.height = `${(w * H) / W}px`;
+// ---- The whole screen around the picture: light that drifts, a ripple for each tap, a celebration at the end ----
+// Drawn in screen pixels (CSS px), over a background whose colours are taken from the picture's own edges, so the
+// picture melts into the screen.
+class Ambient {
+  constructor() { this.motes = []; this.ripples = []; this.party = []; this.rays = -9; this.t = 0; }
+  fit(w, h) {
+    if (this.w === w && this.h === h) return;
+    this.w = w; this.h = h;
+    const n = Math.round(Math.min(60, (w * h) / 9000));
+    this.motes = [...Array(n)].map(() => ({ x: R() * w, y: R() * h, r: 0.6 + R() * 1.8, v: 6 + R() * 16, ph: R() * TAU, dx: (R() - 0.5) * 8 }));
   }
-  function step(dt) { t += dt; scene?.update(dt, t); fx.update(dt); }
+  /** A soft dot of light, drawn once and reused for every mote. */
+  sprite(color) {
+    if (this.spr?.color === color) return this.spr.c;
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, rgba(color, 1)); gr.addColorStop(0.18, rgba(color, 0.8)); gr.addColorStop(0.4, rgba(color, 0.25)); gr.addColorStop(1, rgba(color, 0));
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+    this.spr = { color, c };
+    return c;
+  }
+  ripple(x, y) { this.ripples.push({ x, y, t0: this.t }); if (this.ripples.length > 8) this.ripples.shift(); }
+  celebrate(cx, cy, colors) {
+    this.rays = this.t; this.cx = cx; this.cy = cy;
+    for (let i = 0; i < 90; i += 1) {
+      this.party.push({ x: R() * this.w, y: -20 - R() * this.h * 0.6, vy: 60 + R() * 90, vx: (R() - 0.5) * 30, r: 2 + R() * 3.5, rot: R() * TAU, vr: (R() - 0.5) * 6,
+        c: colors[i % colors.length], shape: i % 3 });
+    }
+  }
+  update(dt) {
+    this.t += dt;
+    for (const m of this.motes) { m.y -= m.v * dt; m.x += Math.sin(this.t * 0.6 + m.ph) * m.dx * dt; if (m.y < -10) { m.y = this.h + 10; m.x = R() * this.w; } }
+    this.ripples = this.ripples.filter((r) => this.t - r.t0 < 1.1);
+    for (const p of this.party) { p.y += p.vy * dt; p.x += p.vx * dt + Math.sin(this.t * 3 + p.rot) * 0.6; p.rot += p.vr * dt; }
+    this.party = this.party.filter((p) => p.y < this.h + 20);
+  }
+  draw(g, dark) {
+    const t = this.t;
+    const mote = dark ? '#FFF1C8' : '#FFFFFF';
+    g.save(); g.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+    const sprite = this.sprite(mote);
+    for (const m of this.motes) {
+      g.globalAlpha = (dark ? 0.7 : 0.85) * (0.5 + 0.5 * Math.sin(t * 1.5 + m.ph));
+      const r = m.r * 5; g.drawImage(sprite, m.x - r, m.y - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+    g.restore();
+    const big = Math.hypot(this.w, this.h);
+    for (const r of this.ripples) {
+      const k = (t - r.t0) / 1.1, e = easeOut(k);
+      g.strokeStyle = `rgba(255,255,255,${0.35 * (1 - k)})`; g.lineWidth = 2.5 * (1 - k) + 0.5;
+      g.beginPath(); g.arc(r.x, r.y, 10 + e * big * 0.55, 0, TAU); g.stroke();
+      glow(g, r.x, r.y, 30 + e * 120, '#FFFFFF', 0.18 * (1 - k));
+    }
+    const rk = (t - this.rays) / 3.2;
+    if (rk >= 0 && rk < 1) {
+      const a = Math.sin(rk * Math.PI) * 0.22;
+      g.save(); g.translate(this.cx, this.cy); g.rotate(t * 0.25); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i += 1) {
+        g.rotate(TAU / 14);
+        const gr = g.createLinearGradient(0, 0, big * 0.7, 0); gr.addColorStop(0, `rgba(255,230,160,${a})`); gr.addColorStop(1, 'rgba(255,230,160,0)');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(big * 0.7, -big * 0.06); g.lineTo(big * 0.7, big * 0.06); g.closePath(); g.fill();
+      }
+      g.restore();
+      glow(g, this.cx, this.cy, 160 + rk * 120, '#FFE6A0', a * 1.6);
+    }
+    for (const p of this.party) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c;
+      if (p.shape === 0) { g.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); } else if (p.shape === 1) { star4(g, 0, 0, p.r * 1.3); } else { g.beginPath(); g.arc(0, 0, p.r * 0.6, 0, TAU); g.fill(); }
+      g.restore();
+    }
+  }
+}
+
+const hex2 = (n) => Math.round(n).toString(16).padStart(2, '0');
+const toHex = ([r, gg, b]) => `#${hex2(r)}${hex2(gg)}${hex2(b)}`;
+const shade = ([r, gg, b], k) => [r * k, gg * k, b * k];
+
+/** Draws one picture, a little way into its count, on a small canvas (the picture chooser's previews). */
+export function drawThumb(canvas, id, w = 140) {
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1), h = (w * H) / W;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+  const sc = (SCENES[id] || SCENES.beads).make();
+  sc.fx = new FX();
+  sc.init({ f: 0.7, count: 23, done: false, extra: false });
+  let t = 0;
+  for (let i = 0; i < 90; i += 1) { t += 1 / 30; sc.update(1 / 30, t); }
+  const g = canvas.getContext('2d');
+  g.setTransform((w / W) * dpr, 0, 0, (w / W) * dpr, 0, 0);
+  sc.draw(g, t);
+}
+
+/**
+ * A scene on a canvas. host: the element whose place and width the picture takes. backdrop (optional): an element
+ * behind the whole screen; the canvas then fills it, the picture is drawn at host's place and blends into a
+ * background of its own colours, and taps, ripples and celebrations use the whole screen. still: no motion
+ * (animations off or reduced motion). Returns { show(id, info), tap(info, at), point(x, y), setStill(on), stop() }.
+ * at: where the tap landed, in scene units ({ x, y }, may lie outside the picture), or null.
+ */
+export function createStage(host, { still = false, backdrop = null, onTone = null } = {}) {
+  const layer = backdrop || host;
+  const canvas = document.createElement('canvas');
+  canvas.className = backdrop ? 'scene-canvas scene-full' : 'scene-canvas';
+  layer.replaceChildren(canvas);
+  const g = canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  const og = off.getContext('2d', { willReadFrequently: true });
+  const amb = new Ambient();
+  let scene = null, fx = new FX(), raf = 0, last = 0, t = 0, quiet = still, lastF = 0, wasDone = false;
+  let dpr = 1, cw = 0, ch = 0, rect = { x: 0, y: 0, w: 300, h: 250 };
+  let pal = null, want = null, sampled = -9, tone = null;
+
+  function measure() {
+    if (!backdrop) { rect = { x: 0, y: 0, w: cw, h: ch }; return; }
+    const lr = layer.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    rect = { x: hr.left - lr.left, y: hr.top - lr.top, w: hr.width, h: (hr.width * H) / W };
+  }
+  function resize() {
+    dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    cw = layer.clientWidth || 300;
+    ch = backdrop ? layer.clientHeight || 500 : (cw * H) / W;
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    canvas.style.width = `${cw}px`; canvas.style.height = `${ch}px`;
+    amb.fit(cw, ch);
+    measure();
+  }
+  /** The picture's colours down its left and right edges (5 points), to paint the screen around it. */
+  function sample() {
+    const w = off.width, h = off.height;
+    if (w < 8 || h < 8) return;
+    const ys = [2, h * 0.25, h * 0.5, h * 0.75, h - 3].map(Math.round);
+    try {
+      want = ys.map((y) => {
+        const a = og.getImageData(2, y, 1, 1).data, b = og.getImageData(w - 3, y, 1, 1).data;
+        return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      });
+      if (!pal) pal = want.map((c) => [...c]);
+      // Light or dark picture (the middle of its height), so the glass over it can follow.
+      const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+      const d = (lum(want[1]) + lum(want[2]) + lum(want[3])) / 3 < 125;
+      if (d !== tone) { tone = d; onTone?.(d); }
+    } catch { /* a canvas that cannot be read: keep the colours we have */ }
+  }
+  function step(dt) {
+    t += dt; scene?.update(dt, t); fx.update(dt); amb.update(dt);
+    if (pal && want) pal.forEach((c, i) => { for (let k = 0; k < 3; k += 1) c[k] += (want[i][k] - c[k]) * Math.min(1, dt * 3); });
+  }
+  function drawScene() {
+    const ow = Math.max(1, Math.round(rect.w * dpr)), oh = Math.max(1, Math.round(rect.h * dpr));
+    if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
+    const s = (rect.w / W) * dpr;
+    og.setTransform(s, 0, 0, s, 0, 0);
+    og.globalCompositeOperation = 'source-over';
+    scene.draw(og, t);
+    if (t - sampled > 0.4 || !pal) { sampled = t; og.setTransform(1, 0, 0, 1, 0, 0); sample(); }
+    if (backdrop) { // soften the picture's edges so it melts into the screen
+      og.setTransform(1, 0, 0, 1, 0, 0);
+      og.globalCompositeOperation = 'destination-in';
+      const hz = og.createLinearGradient(0, 0, ow, 0);
+      hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(0.14, '#000'); hz.addColorStop(0.86, '#000'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+      og.fillStyle = hz; og.fillRect(0, 0, ow, oh);
+      const vt = og.createLinearGradient(0, 0, 0, oh);
+      vt.addColorStop(0, 'rgba(0,0,0,0)'); vt.addColorStop(0.1, '#000'); vt.addColorStop(0.88, '#000'); vt.addColorStop(1, 'rgba(0,0,0,0)');
+      og.fillStyle = vt; og.fillRect(0, 0, ow, oh);
+      og.globalCompositeOperation = 'source-over';
+    }
+  }
+  const dark = () => (pal ? pal[2][0] * 0.3 + pal[2][1] * 0.59 + pal[2][2] * 0.11 < 120 : false);
   function draw() {
     if (!scene) return;
-    g.setTransform(scale, 0, 0, scale, 0, 0);
-    g.save();
-    if (fx.shake) g.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake);
-    scene.draw(g, t);
+    if (backdrop) measure();
+    drawScene();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    if (backdrop && pal) {
+      const stop = (y) => clamp(y / ch);
+      const bg = g.createLinearGradient(0, 0, 0, ch);
+      bg.addColorStop(0, toHex(shade(pal[0], 0.92)));
+      pal.forEach((c, i) => bg.addColorStop(stop(rect.y + (i / 4) * rect.h), toHex(c)));
+      bg.addColorStop(1, toHex(shade(pal[4], 0.8)));
+      g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+      // The picture's light spills over the screen.
+      glow(g, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.max(cw, ch) * 0.6, toHex(pal[2]), 0.35);
+      amb.draw(g, dark());
+    }
+    let sx = 0, sy = 0;
+    if (fx.shake) { sx = (Math.random() - 0.5) * fx.shake; sy = (Math.random() - 0.5) * fx.shake; }
+    g.drawImage(off, rect.x + sx, rect.y + sy, rect.w, rect.h);
+    const s = rect.w / W;
+    g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (rect.x + sx), dpr * (rect.y + sy));
     fx.draw(g);
-    g.restore();
-    if (fx.flash) { g.fillStyle = `rgba(255,255,255,${fx.flash * 0.5})`; g.fillRect(0, 0, W, H); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (fx.flash) { g.fillStyle = `rgba(255,255,255,${fx.flash * 0.4})`; g.fillRect(0, 0, cw, ch); }
   }
   function frame(now) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
@@ -1033,20 +1462,26 @@ export function createStage(host, { still = false } = {}) {
   }
   /** Without motion: run the scene forward until it rests, then draw it once. */
   const setFx = (f) => { fx = f; if (scene) scene.fx = f; };
-  function settle() { for (let i = 0; i < 150; i += 1) { t += 1 / 30; scene?.update(1 / 30, t); } setFx(new FX()); draw(); }
+  function settle() {
+    for (let i = 0; i < 150; i += 1) { t += 1 / 30; scene?.update(1 / 30, t); }
+    setFx(new FX()); amb.ripples = []; amb.party = []; amb.rays = -9;
+    if (scene) { drawScene(); if (want) pal = want.map((c) => [...c]); }
+    draw();
+  }
   function start() { if (!raf && !quiet) { last = 0; raf = requestAnimationFrame(frame); } }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
   const onVisible = () => { if (document.hidden) stop(); else if (scene) start(); };
   document.addEventListener('visibilitychange', onVisible);
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); draw(); }) : null;
-  ro?.observe(host);
+  ro?.observe(layer); if (backdrop) ro?.observe(host);
+  const toScreen = (at) => ({ x: rect.x + (at.x / W) * rect.w, y: rect.y + (at.y / H) * rect.h });
 
   return {
     show(id, info) {
       resize();
       scene = (SCENES[id] || SCENES.beads).make();
       setFx(new FX());
-      scene.init(info); lastF = info.f;
+      scene.init(info); lastF = info.f; wasDone = info.done; pal = null; want = null; sampled = -9;
       if (quiet) settle(); else { draw(); start(); }
     },
     tap(info, at) {
@@ -1061,10 +1496,20 @@ export function createStage(host, { still = false } = {}) {
       const x = at ? at.x : W / 2 + (Math.random() - 0.5) * 60, y = at ? at.y : H * 0.3 + (Math.random() - 0.5) * 20;
       fx.text(x, y - 14, '+1', '#FFFFFF');
       if (info.extra) fx.burst(x, y, { n: 8, shape: 'star', color: ['#FFE38A', '#FFFFFF'], speed: 70, gravity: 0, life: 0.7 });
+      if (backdrop && !quiet) {
+        const p = toScreen({ x, y });
+        amb.ripple(p.x, p.y);
+        if (info.done && !wasDone) amb.celebrate(rect.x + rect.w / 2, rect.y + rect.h / 2, ['#FFD66B', '#FFF4D0', '#FF9BB3', '#8CE6C8', '#B9A6FF']);
+      }
+      wasDone = info.done;
       if (quiet) settle();
     },
-    /** Scene units for a point on the canvas (a pointer event's clientX/clientY). */
-    point(cx, cy) { const r = canvas.getBoundingClientRect(); return { x: ((cx - r.left) / r.width) * W, y: ((cy - r.top) / r.height) * H }; },
+    /** Scene units for a point on the screen (a pointer event's clientX/clientY); it may lie outside the picture. */
+    point(cx, cy) {
+      measure();
+      const lr = layer.getBoundingClientRect();
+      return { x: ((cx - lr.left - rect.x) / rect.w) * W, y: ((cy - lr.top - rect.y) / rect.h) * H };
+    },
     setStill(on) { quiet = on; if (on) { stop(); settle(); } else start(); },
     stop() { stop(); ro?.disconnect(); document.removeEventListener('visibilitychange', onVisible); },
   };

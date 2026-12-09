@@ -19,6 +19,7 @@ import { initMasjids } from './masjidview.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
+import { initNav } from './nav.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
@@ -336,15 +337,19 @@ const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjid
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
 const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 let home = null;
-function showTab(name) {
+let nav = null; // going back (nav.js), set up once the first page is shown
+let shown = '';
+function showTab(name, { fromHistory = false } = {}) {
   if (name === 'today') name = 'home'; // the old Today tab is now part of Home
+  if (nav && !fromHistory && name !== shown) nav.pushed(name);
+  shown = name;
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
   $('progress').hidden = name !== 'recite';
   const lit = UNDER_MORE.includes(name) ? 'more' : name;
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  $('backBtn').hidden = !UNDER_MORE.includes(name);
+  $('backBtn').hidden = name === 'home'; // every page but Home has a way back
   document.body.dataset.tab = name;
   store.set('tab', name);
   if (name === 'home') home?.render();
@@ -353,7 +358,7 @@ function showTab(name) {
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
-$('backBtn').onclick = () => showTab('more');
+$('backBtn').onclick = () => nav ? nav.back(shown) : showTab(UNDER_MORE.includes(shown) ? 'more' : 'home');
 function goTo_(tab, anchor) {
   showTab(tab);
   if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
@@ -628,6 +633,8 @@ const returning = !firstVisit && !hadSetup; // used the app before first-run set
 store.set('seenLanding', '1');
 const lastTab = store.get('tab', 'home') === 'today' ? 'home' : store.get('tab', 'home');
 showTab(firstVisit ? 'welcome' : (TABS.includes(lastTab) && lastTab !== 'welcome' ? lastTab : 'home'));
+nav = initNav({ showTab, fallback: (page) => (UNDER_MORE.includes(page) ? 'more' : 'home') });
+nav.first(shown);
 today = initToday({
   openAyah: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   play: (button, surah, ayah, reciter) => playOn(button, (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done)),

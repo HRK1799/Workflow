@@ -284,7 +284,15 @@ export function initProfile({ onChange }) {
   $('pBlood').replaceChildren(...BLOOD_GROUPS.map((g) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: g });
     b.setAttribute('role', 'radio');
-    b.onclick = () => { blood = blood === g ? '' : g; paintBlood(); };
+    // Saved at once: a choice is never left waiting for "Save details" further down.
+    b.onclick = async () => {
+      const before = blood;
+      blood = blood === g ? '' : g; paintBlood();
+      say('personalMsg', 'Saving…');
+      try { await saveProfile({ bloodGroup: blood }); say('personalMsg', blood ? `✓ Blood group ${blood} saved` : '✓ Blood group cleared', 'ok'); renderFacts(); renderCard(); } catch (err) {
+        blood = before; paintBlood(); say('personalMsg', sentence(err.message), 'error');
+      }
+    };
     return b;
   }));
   const paintBlood = () => $('pBlood').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.textContent === blood)));
@@ -357,6 +365,18 @@ export function initProfile({ onChange }) {
     } catch { /* cancelled */ }
   };
 
+  function renderFacts() {
+    const p = cachedProfile();
+    if (!p) return;
+    const age = ageOf(p.dob);
+    const facts = [['blood', p.bloodGroup, 'Blood'], ['', age != null ? String(age) : '', 'Age'], ['', p.gender ? cap(p.gender) : '', 'Gender']];
+    $('profileFacts').replaceChildren(...(facts.some((f) => f[1]) ? facts.map(([cls, v, label]) => {
+      const div = Object.assign(document.createElement('div'), { className: `fact ${cls}` });
+      div.append(Object.assign(document.createElement('b'), { textContent: v || '–' }), Object.assign(document.createElement('small'), { textContent: label }));
+      return div;
+    }) : []));
+  }
+
   function render() {
     const p = cachedProfile();
     const inside = signedIn() && p;
@@ -388,13 +408,7 @@ export function initProfile({ onChange }) {
       $('profileSinceLine').hidden = !p.created;
       $('profileSince').textContent = p.created ? `Joined ${new Date(p.created).toLocaleDateString([], { month: 'short', year: 'numeric' })}` : '';
       $('verifyBanner').hidden = !(p.email && !p.emailVerified);
-      const age = ageOf(p.dob);
-      const facts = [['blood', p.bloodGroup, 'Blood'], ['', age != null ? String(age) : '', 'Age'], ['', p.gender ? cap(p.gender) : '', 'Gender']];
-      $('profileFacts').replaceChildren(...(facts.some((f) => f[1]) ? facts.map(([cls, v, label]) => {
-        const div = Object.assign(document.createElement('div'), { className: `fact ${cls}` });
-        div.append(Object.assign(document.createElement('b'), { textContent: v || '–' }), Object.assign(document.createElement('small'), { textContent: label }));
-        return div;
-      }) : []));
+      renderFacts();
       $('removePhoto').hidden = !p.photo;
       // Personal details
       $('pName').value = p.name;
