@@ -384,7 +384,14 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     changed();
   }
 
-  return { sync, open, renderWater, openSettings, apply, pushState };
+  /** For the bell: reminders of the last `pastHours` and of the next `nextHours`. */
+  function around(now = Date.now(), pastHours = 12, nextHours = 24) {
+    const days = (d) => dayFor(d) ?? { prayers: [] };
+    const past = buildSchedule(now - pastHours * 3600000, settings, days, pastHours).filter((r) => r.at <= now);
+    const next = schedule(now).filter((r) => r.at <= now + nextHours * 3600000);
+    return { past, next, any: settings.salat.on || settings.water.on || settings.adhkar?.on };
+  }
+  return { sync, open, renderWater, openSettings, apply, pushState, around };
 }
 
 export const isIPhone = isIOS;

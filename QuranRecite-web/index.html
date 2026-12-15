@@ -21,6 +21,7 @@
   <header class="topbar">
     <button id="backBtn" class="menu-btn icon-only" aria-label="Back" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
     <button id="brand" class="brand" aria-label="Quran Recite home"><img class="brand-logo" src="/icon.svg" alt=""><span>Quran Recite</span></button>
+    <button id="bellBtn" class="bell-btn icon-only" aria-label="Notifications"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><em id="bellCount" class="bell-count" hidden></em></button>
     <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span></button>
   </header>
   <main>
@@ -640,6 +641,7 @@
       <nav class="card more-list" aria-label="More">
         <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="reminders"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="mr-text"><b>Reminders</b><small>Salat, water and adhkar reminders, and phone alarms</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="ask"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Ask a Mufti</b><small>Your question, answered by a verified mufti</small></span><em id="moreAskBadge" class="drawer-badge" hidden></em><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="tafseer"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>Tafseer</b><small>Listen to the Quran with its explanation</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="adhkar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="mr-text"><b>Adhkar</b><small>Morning & evening, for your needs, and your own from the Quran</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
@@ -1050,6 +1052,14 @@
     </div>
   </div>
 
+  <div id="bellSheet" class="overlay bell-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bellTitle">
+    <div class="overlay-card bell-card">
+      <div class="sheet-top"><h2 id="bellTitle">Notifications</h2><button id="bellClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="bellBody"></div>
+      <button id="bellSettings" class="wide"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Reminder settings</span></button>
+    </div>
+  </div>
+
   <div id="askSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="askSheetTitle">
     <div class="overlay-card ask-card">
       <div class="sheet-top"><div class="ask-sheet-head"><p class="kicker" id="askSheetMeta"></p><h2 id="askSheetTitle"></h2></div><button id="askSheetClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -1119,7 +1129,7 @@
     <button data-tab="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
     <button data-tab="recite"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Quran</span></button>
     <button data-tab="dhikr"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span>Dhikr</span></button>
-    <button data-tab="reminders"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Reminders</span></button>
+    <button data-tab="ask"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg><span>Ask</span><em id="tabAskDot" class="tab-dot" hidden></em></button>
     <button data-tab="more"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>More</span></button>
   </nav>
   <script type="module" src="/src/main.js"></script>
