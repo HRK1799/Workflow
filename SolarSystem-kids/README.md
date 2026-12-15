@@ -6,6 +6,7 @@ The right place keeps the planet, and it starts going round the Sun; a wrong one
 
 Plain HTML, CSS and JavaScript modules, with no build step and no dependencies. Progress is kept in the browser.
 
+- Live: https://hrk1799.github.io/Workflow/solar-system/ (published by `.github/workflows/pages.yml` on every push to `main` that changes this folder).
 - Run: serve this folder with any static server, e.g. `npm start` or `python3 -m http.server`, and open it.
 - Test: `npm test` (the rules in `solar.js`).
 
