@@ -122,7 +122,7 @@ export function initAsk({ onBadge = () => {} } = {}) {
   function badge(list) {
     const n = list.filter((q) => q.unread).length;
     $('askNewCount').hidden = !n; $('askNewCount').textContent = String(n);
-    onBadge(n);
+    onBadge(n, list);
   }
 
   // ---- One question ----
@@ -166,8 +166,8 @@ export function initAsk({ onBadge = () => {} } = {}) {
 
   /** Checks for new answers quietly (the app opening). */
   async function check() {
-    if (!signedIn() || !accountsAvailable()) return onBadge(0);
+    if (!signedIn() || !accountsAvailable()) return onBadge(0, []);
     try { badge((await qa.mine()).questions); } catch { /* offline */ }
   }
-  return { show: () => setPane(pane), check };
+  return { show: () => setPane(pane), check, open: (id) => { setPane('mine'); openQuestion(id); } };
 }

@@ -22,6 +22,7 @@ import { initProfile } from './profileview.js';
 import { initNav } from './nav.js';
 import { initTafseer } from './tafsirview.js';
 import { initAsk } from './askview.js';
+import { initBell } from './bellview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
@@ -337,9 +338,10 @@ const adhkarPage = initAdhkarPage({
 });
 const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'ask', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'tafseer', 'ask', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'tafseer', 'reminders', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 const tafseer = initTafseer({ reciter: () => $('reciter').value });
-const ask = initAsk({ onBadge: (n) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; } });
+let bell = null; // the notifications bell, set up once reminders are
+const ask = initAsk({ onBadge: (n, list) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; $('tabAskDot').hidden = !n; bell?.setAnswers(list); } });
 let home = null;
 let nav = null; // going back (nav.js), set up once the first page is shown
 let shown = '';
@@ -674,7 +676,18 @@ profile = initProfile({
     support?.render(); home?.render(); ask.check();
   },
 });
-ask.check(); // a new answer shows on More
+bell = initBell({
+  reminders,
+  refreshAnswers: async () => { await ask.check(); return null; },
+  go: (where, detail) => {
+    if (where === 'ask') { showTab('ask'); if (detail) ask.open(detail); }
+    else if (where === 'prayer') goTo_('home', 'prayerCard');
+    else if (where === 'water') goTo_('reminders', 'waterCard');
+    else if (where === 'adhkar') showTab('adhkar');
+    else showTab('reminders');
+  },
+});
+ask.check(); // a new answer shows on the bell, the Ask tab and More
 support = initSupport({ onChange: () => profile.render() });
 home = initHome({
   dayFor: (d) => today.dayFor(d),

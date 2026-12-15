@@ -1319,3 +1319,30 @@ body.desk .topbar .link-like { margin: 0; }
 .mufti-head small + small { font-size: 0.78rem; }
 a.brand { text-decoration: none; }
 .ask-signin { margin-bottom: 0.9rem; }
+
+/* ---------- The notifications bell ---------- */
+.bell-btn { position: relative; border: none; background: none; box-shadow: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--text); }
+.bell-btn .i { width: 1.45rem; height: 1.45rem; }
+.bell-btn.has-new .i { animation: bell-ring 2.4s ease-in-out 0.6s 2; transform-origin: 50% 10%; }
+@keyframes bell-ring { 0%, 30%, 100% { transform: rotate(0); } 5% { transform: rotate(14deg); } 10% { transform: rotate(-12deg); } 15% { transform: rotate(9deg); } 20% { transform: rotate(-6deg); } 25% { transform: rotate(3deg); } }
+.bell-count { position: absolute; top: 0.25rem; right: 0.2rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px; background: var(--danger);
+  color: #fff; font: 800 0.66rem/1.15rem var(--font); font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+.bell-card { max-height: 86dvh; overflow-y: auto; }
+.bell-section h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.6rem 0 0.4rem; }
+.bell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+button.bell-row { width: 100%; justify-content: flex-start; text-align: left; gap: 0.75rem; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); border-color: transparent;
+  background: var(--bg); position: relative; }
+button.bell-row.new { background: color-mix(in srgb, var(--sea) 10%, var(--surface)); border-color: color-mix(in srgb, var(--sea) 30%, transparent); }
+button.bell-row.new::after { content: ''; position: absolute; right: 0.8rem; top: 50%; width: 0.55rem; height: 0.55rem; margin-top: -0.27rem; border-radius: 50%; background: var(--danger); }
+.bell-ic { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--sea-soft); color: var(--on-soft); }
+.kind-water .bell-ic { background: #E3F1FB; color: #1E6FA8; }
+.kind-adhkar .bell-ic { background: var(--peach-soft); color: var(--peach-strong); }
+.kind-answer .bell-ic { background: linear-gradient(135deg, var(--sea), var(--sea-deep)); color: #fff; }
+@media (prefers-color-scheme: dark) { .kind-water .bell-ic { background: #15293A; color: #8CC8F0; } }
+.bell-text { display: flex; flex-direction: column; min-width: 0; padding-right: 1rem; }
+.bell-text b { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bell-text small { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+#bellSettings { margin-top: 1rem; }
+.tabbar button { position: relative; }
+.tab-dot { position: absolute; top: 0.3rem; left: calc(50% + 0.55rem); width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
+@media (prefers-reduced-motion: reduce) { .bell-btn.has-new .i { animation: none; } }
