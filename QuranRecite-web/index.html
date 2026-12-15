@@ -62,6 +62,7 @@
           <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
           <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
           <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, to read, hear and practise.</small></button>
+          <button class="feature feature-wide" data-go="tafseer"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><b>Tafseer <em class="badge">New</em></b><small>Listen ayah by ayah with its explanation: Al-Muyassar, Al-Mukhtasar, Al-Jalalayn and more, in Arabic, English, Urdu, Hindi and Bengali.</small></button>
           <button class="feature feature-wide" id="featureAdhkar" data-go="adhkar"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Adhkar <em class="badge">New</em></b><small>Morning and evening adhkar recited aloud, adhkar for your needs (illness, worry, travel…) with their sources, and your own from the Quran.</small></button>
         </div>
       </section>
@@ -310,6 +311,36 @@
       </div>
     </div>
 
+    <div id="tab-tafseer" class="tab" hidden>
+      <header class="page-head">
+        <h1>Tafseer</h1>
+        <p class="note">Listen to the Quran ayah by ayah, with its explanation from recognised works of tafsir.</p>
+      </header>
+      <section class="card tf-controls">
+        <div class="two">
+          <div class="form-stack"><label for="tfSurah">Surah</label><select id="tfSurah"></select></div>
+          <div class="form-stack"><label for="tfFrom">From ayah</label><select id="tfFrom"></select></div>
+        </div>
+        <div class="form-stack"><label for="tfSource">Tafseer</label><select id="tfSource"></select></div>
+        <p id="tfBy" class="tf-by"></p>
+        <div class="tf-toggles">
+          <label class="check"><input type="checkbox" id="tfRecite" checked> Recitation</label>
+          <label class="check" id="tfMeaningWrap"><input type="checkbox" id="tfMeaning" checked> Meaning, read by a person</label>
+          <label class="check"><input type="checkbox" id="tfSpeak" checked> Read the tafseer aloud <span class="note">(phone's voice)</span></label>
+        </div>
+        <p id="tfVoiceNote" class="note" hidden></p>
+      </section>
+      <ol id="tfList" class="tf-list" aria-live="polite"></ol>
+      <p id="tfMsg" class="note center"></p>
+      <p id="tfCredit" class="note tf-credit"></p>
+      <div id="tfBar" class="tf-bar" hidden>
+        <button id="tfPrev" class="icon-only" aria-label="Previous ayah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <div class="tf-now"><b id="tfNowRef"></b><small id="tfNowStep"></small></div>
+        <button id="tfPlay" class="primary tf-play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button id="tfNext" class="icon-only" aria-label="Next ayah"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+
     <div id="tab-support" class="tab" hidden>
       <header class="page-head">
         <h1>Support Quran Recite</h1>
@@ -469,6 +500,7 @@
         <button id="prevAyah" class="icon-only" aria-label="Previous ayah"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
         <button id="playReciter"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear it</span></button>
         <button id="listen"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span>Listen from here</span></button>
+        <button id="openTafseer"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Tafseer</span></button>
         <button id="nextAyah" class="icon-only" aria-label="Next ayah"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </section>
@@ -551,6 +583,7 @@
       <nav class="card more-list" aria-label="More">
         <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="tafseer"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>Tafseer</b><small>Listen to the Quran with its explanation</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="adhkar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="mr-text"><b>Adhkar</b><small>Morning & evening, for your needs, and your own from the Quran</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
       <nav class="card more-list" aria-label="Account">
