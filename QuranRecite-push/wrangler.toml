@@ -14,6 +14,16 @@ class_name = "Phone"
 name = "ACCOUNTS"
 class_name = "Account"
 
+[[durable_objects.bindings]]
+name = "DESK"
+class_name = "Desk"
+
+# Voice notes and files for Ask a Mufti, in Cloudflare R2. The Pages workflow adds this binding when the
+# R2_ENABLED variable is "true" (R2 has to be turned on in the Cloudflare dashboard first):
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "quran-recite-files"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phone"]
@@ -21,3 +31,7 @@ new_sqlite_classes = ["Phone"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Account"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Desk"]

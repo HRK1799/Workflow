@@ -7,6 +7,7 @@ import { verifyRegistration, verifyAuthentication } from './webauthn.js';
 import { signToken, readToken, newSecret } from './tokens.js';
 import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
+import { qaRoutes, deskClient, DeskStore } from './qa.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -14,7 +15,7 @@ const MAX_AHEAD_MS = 7 * 24 * 3600000;
 
 function cors(origin, env) {
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
-  return allowed.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', vary: 'origin' } : null;
+  return allowed.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type, authorization, x-file-name', vary: 'origin' } : null;
 }
 const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { ...headers, 'content-type': 'application/json' } });
 
@@ -239,6 +240,7 @@ async function accountRoutes(request, env, path, headers) {
     if (!account) throw fail('that code is not right');
     await useCode(uid, user, account, 'reset', body.code);
     account.pw = await hashPassword(String(body.password));
+    account.mustChange = false;
     account.emailVerified = true; // the code reached this inbox
     account.fails = 0; delete account.lockUntil;
     await user.put('account', account);
@@ -294,6 +296,7 @@ async function accountRoutes(request, env, path, headers) {
     const problem = passwordProblem(body.password);
     if (problem) throw fail(problem);
     account.pw = await hashPassword(String(body.password));
+    account.mustChange = false; // a mufti's first password, given by the admin, is now their own
     await user.put('account', account);
     return json({ ok: true, profile: accountView(account) }, 200, headers);
   }
@@ -360,6 +363,9 @@ async function accountRoutes(request, env, path, headers) {
       return json({ profile: accountView(account) }, 200, headers);
     }
     if (request.method === 'DELETE') {
+      // Their questions and files go too (an answer to a question is the asker's to keep or delete).
+      const desk = deskClient(env);
+      if (desk) for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key);
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
@@ -384,6 +390,13 @@ async function accountRoutes(request, env, path, headers) {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/billing/webhook' && request.method === 'POST') return billingWebhook(request, env);
+    // A file of Ask a Mufti, opened by <img>, <audio> or a link (no Origin header): its signed, short-lived address
+    // is the permission, so it comes before the CORS check.
+    if (new URL(request.url).pathname === '/qa/file' && request.method === 'GET') {
+      const store = (name) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(name));
+      const secret = fromB64u(await store('server-secret').secret());
+      return (await qaRoutes({ request, env, path: '/qa/file', headers: {}, store, secret, now: Date.now(), sessionUid: async () => null }));
+    }
     const headers = cors(request.headers.get('origin') || '', env);
     if (!headers) return new Response('origin not allowed', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -391,6 +404,17 @@ export default {
     try {
       if (path.startsWith('/auth/') || path === '/me' || path.startsWith('/me/') || path === '/sync') {
         const r = await accountRoutes(request, env, path, headers);
+        if (r) return r;
+      }
+      if (path.startsWith('/qa/') || path.startsWith('/admin/')) {
+        const store = (name) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(name));
+        const secret = fromB64u(await store('server-secret').secret());
+        const sessionUid = async () => {
+          const p = await readToken(secret, (request.headers.get('authorization') || '').replace(/^Bearer /, ''), 'session');
+          if (!p) throw Object.assign(new Error('please sign in again'), { status: 401 });
+          return p.uid;
+        };
+        const r = await qaRoutes({ request, env, path, headers, store, secret, now: Date.now(), sessionUid });
         if (r) return r;
       }
       if (path === '/vapid' && request.method === 'GET') {
@@ -462,5 +486,15 @@ export class Account extends DurableObject {
     let s = await this.ctx.storage.get('secret');
     if (!s) { s = newSecret(); await this.ctx.storage.put('secret', s); }
     return s;
+  }
+}
+
+/** Ask a Mufti: the questions, their threads, the muftis and the uploads, in SQLite (see qa.js). */
+export class Desk extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.store = new DeskStore(ctx.storage.sql); }
+  /** One of DeskStore's methods: { ok } or { err, status }, as errors lose their status on the way back. */
+  run(name, args) {
+    if (typeof this.store[name] !== 'function' || ['constructor', 'all', 'one', 'sql'].includes(name)) return { err: 'no such action', status: 400 };
+    try { return { ok: this.store[name](...args) }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; }
   }
 }
