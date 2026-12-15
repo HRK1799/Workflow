@@ -87,3 +87,28 @@ behind the UPI ID, with no fees; nothing passes through this server, and the app
 UPI is not shown inside the Google Play app: Google Play asks apps that are not registered charities to take
 donations through Play's own billing.
 
+## Ask a Mufti
+
+Users ask questions (written, a voice note, photos or PDFs) and verified muftis answer them (written, a voice note,
+files). Questions are private to the asker, the muftis and the admin; an asker may share an answered question
+anonymously (the words only). The admin adds each mufti with the checks done (identity, certificate, a reference) and
+gives them a first password, which they must change when they first sign in on the Mufti desk (`mufti.html`).
+Everything about questions is in one Durable Object (`Desk`, SQLite); voice notes and files are in Cloudflare R2.
+
+1. **Choose the admin.** Sign in to the app once (passkey or email), open
+   `https://hrk1799.github.io/Workflow/mufti.html` and copy *Your account ID*. In GitHub, **Settings → Secrets and
+   variables → Actions → New repository secret**: `ADMIN_IDS` = that ID (several IDs: comma-separated).
+   (`ADMIN_EMAILS` works too, for an account whose email is verified.)
+2. **Turn on R2 for voice notes and files** (questions work as text without it): in the Cloudflare dashboard,
+   **R2 Object Storage → Purchase R2 / Get started** (the free plan is 10 GB a month; Cloudflare asks for a card).
+   Check that the API token in `CLOUDFLARE_API_TOKEN` has **Account → Workers R2 Storage → Edit** (the "Edit Cloudflare
+   Workers" template includes it). Then add the GitHub **variable** `R2_ENABLED` = `true`.
+3. Run the Pages workflow. It creates the bucket `quran-recite-files`, binds it, and deploys.
+4. On the Mufti desk, the admin adds muftis (**Muftis → Add a mufti**) and gives each the first password shown, privately.
+
+Limits: 5 questions a day per user, 5,000 characters a message, 5 files of up to 10 MB each (photos, PDFs, voice notes).
+Askers are told by email when an answer comes (only when email is set up; the email holds no words of the question).
+Deleting an account deletes its questions and files.
+
+`node test/qa-e2e.mjs` checks the whole flow against `wrangler dev` with an R2 binding and `ADMIN_EMAILS`.
+

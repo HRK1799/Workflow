@@ -20,7 +20,7 @@ export const accountId = () => (signedIn() ? get('accountId') : null);
 export const cachedPremium = () => (signedIn() ? get('premium') : null);
 const keep = (r) => { set(PROFILE, r.profile); if (r.id) set('accountId', r.id); if (r.premium) set('premium', r.premium); };
 
-async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body } = {}) {
   const session = get(SESSION);
   const res = await fetch(`${PUSH_URL}${path}`, {
     method,

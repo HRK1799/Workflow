@@ -62,6 +62,7 @@
           <button class="feature" data-go="masjids"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Masjids near you</b><small>From OpenStreetMap, and add a missing one for everyone.</small></button>
           <button class="feature" data-go="qibla"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><b>Qibla compass</b><small>Direction and distance to the Ka'bah, on your phone.</small></button>
           <button class="feature" data-go="home"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><b>Daily Ayah</b><small>A new ayah each day, to read, hear and practise.</small></button>
+          <button class="feature feature-wide" data-go="ask"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><b>Ask a Mufti <em class="badge">New</em></b><small>Write or record your question, attach a photo or document, and a verified mufti answers in writing or by voice.</small></button>
           <button class="feature feature-wide" data-go="tafseer"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><b>Tafseer <em class="badge">New</em></b><small>Listen ayah by ayah with its explanation: Al-Muyassar, Al-Mukhtasar, Al-Jalalayn and more, in Arabic, English, Urdu, Hindi and Bengali.</small></button>
           <button class="feature feature-wide" id="featureAdhkar" data-go="adhkar"><span class="f-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><b>Adhkar <em class="badge">New</em></b><small>Morning and evening adhkar recited aloud, adhkar for your needs (illness, worry, travel…) with their sources, and your own from the Quran.</small></button>
         </div>
@@ -341,6 +342,62 @@
       </div>
     </div>
 
+    <div id="tab-ask" class="tab" hidden>
+      <header class="page-head">
+        <h1>Ask a Mufti</h1>
+        <p class="note">Ask about your own situation. Verified muftis answer in writing or by voice. Your questions are private.</p>
+      </header>
+
+      <section class="card ask-signin" id="askSignedOut" hidden>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>Sign in to ask</h2>
+        <p>A free account keeps your questions private and lets the mufti's answer reach you.</p>
+        <button class="primary" data-go="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Sign in or create an account</span></button>
+      </section>
+
+      <div class="ask-tabs" role="tablist" aria-label="Ask a Mufti">
+        <button role="tab" data-ask="mine" aria-selected="true">My questions <em id="askNewCount" class="ask-dot" hidden></em></button>
+        <button role="tab" data-ask="new" aria-selected="false">Ask</button>
+        <button role="tab" data-ask="shared" aria-selected="false">Answered</button>
+        <button role="tab" data-ask="muftis" aria-selected="false">Muftis</button>
+      </div>
+
+      <section class="ask-pane" data-pane="mine">
+        <ul id="askMine" class="ask-list"></ul>
+        <div id="askEmpty" class="card ask-empty" hidden>
+          <span class="ask-empty-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span>
+          <p>You have not asked a question yet.</p>
+          <button class="primary" data-ask-go="new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Ask a question</span></button>
+        </div>
+      </section>
+
+      <section class="ask-pane card" data-pane="new" hidden>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></span>Your question</h2>
+        <div class="form-stack">
+          <label for="askTitle">In a few words <span class="note">(optional)</span></label>
+          <input id="askTitle" maxlength="120" placeholder="e.g. Zakat on jewellery I wear">
+          <div class="two">
+            <div class="form-stack"><label for="askMadhhab">School of thought</label><select id="askMadhhab"></select></div>
+            <div class="form-stack"><label for="askLang">Answer in</label><select id="askLang"></select></div>
+          </div>
+          <label>Your question</label>
+        </div>
+        <div id="askCompose"></div>
+        <label class="check ask-share"><input type="checkbox" id="askShare"><span>After it is answered, share it anonymously to help others<small class="note">The words only: never your name, voice or files.</small></span></label>
+        <p class="note">For an urgent matter of health or safety, contact the right people near you first.</p>
+      </section>
+
+      <section class="ask-pane" data-pane="shared" hidden>
+        <p class="note">Questions their askers chose to share, with the mufti's answer. Shared without names.</p>
+        <ul id="askShared" class="ask-shared"></ul>
+      </section>
+
+      <section class="ask-pane" data-pane="muftis" hidden>
+        <p class="note">Each mufti was checked by Quran Recite before being added.</p>
+        <ul id="askMuftis" class="mufti-cards"></ul>
+      </section>
+      <p id="askMsg" class="note center" aria-live="polite"></p>
+    </div>
+
     <div id="tab-support" class="tab" hidden>
       <header class="page-head">
         <h1>Support Quran Recite</h1>
@@ -583,6 +640,7 @@
       <nav class="card more-list" aria-label="More">
         <button class="more-row" data-go="masjids"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Masjids near you</b><small>Find one, or add a missing one</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="qibla"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="mr-text"><b>Qibla</b><small>Direction to the Ka'bah</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="ask"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span><span class="mr-text"><b>Ask a Mufti</b><small>Your question, answered by a verified mufti</small></span><em id="moreAskBadge" class="drawer-badge" hidden></em><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="tafseer"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>Tafseer</b><small>Listen to the Quran with its explanation</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" data-go="adhkar"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg></span><span class="mr-text"><b>Adhkar</b><small>Morning & evening, for your needs, and your own from the Quran</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
@@ -989,6 +1047,21 @@
           <button id="dhikrGoalToggle" class="chip" aria-expanded="false" aria-controls="dhikrGoalWrap"><svg class="i" aria-hidden="true"><use href="#i-beads"/></svg><span id="dhikrGoalLabel">Count to</span></button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="askSheet" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="askSheetTitle">
+    <div class="overlay-card ask-card">
+      <div class="sheet-top"><div class="ask-sheet-head"><p class="kicker" id="askSheetMeta"></p><h2 id="askSheetTitle"></h2></div><button id="askSheetClose" class="icon-only" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="askSheetStatus" class="ask-status"></p>
+      <div id="askThread" class="qa-thread"></div>
+      <div id="askFollow"></div>
+      <div class="ask-actions">
+        <label class="check"><input type="checkbox" id="askSheetShare"> Share anonymously once answered</label>
+        <button id="askSheetCloseQ" class="link-like">Mark as closed</button>
+        <button id="askSheetDelete" class="link-like danger-link"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+      </div>
+      <p id="askSheetMsg" class="note" aria-live="polite"></p>
     </div>
   </div>
 

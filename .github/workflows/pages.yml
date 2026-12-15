@@ -8,6 +8,9 @@
 # LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
 # LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
 # Optional, for donations by UPI in India (variables): UPI_ID (e.g. name@okhdfcbank) and UPI_NAME (the name donors see).
+# Ask a Mufti: ADMIN_IDS (secret: the admin's account id, shown on the Mufti desk, or several, comma-separated) or
+# ADMIN_EMAILS (secret: a verified email address), and R2_ENABLED (variable "true"
+# once R2 is turned on in Cloudflare: voice notes and files are then kept in the R2 bucket quran-recite-files).
 # Optional, for email accounts (sign-up codes and password resets, sent with Resend): RESEND_API_KEY (secret) and
 # EMAIL_FROM (variable, e.g. "Quran Recite <no-reply@your-domain>"), given to the push server.
 name: Deploy Quran Recite web to Pages
@@ -50,6 +53,9 @@ jobs:
           LEMONSQUEEZY_STORE_ID: ${{ vars.LEMONSQUEEZY_STORE_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
+          R2_ENABLED: ${{ vars.R2_ENABLED }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "No Cloudflare secrets: reminders will show only while the app is open."
@@ -58,10 +64,18 @@ jobs:
           fi
           npm ci
           npm test
+          if [ "$R2_ENABLED" = "true" ]; then
+            # Voice notes and files for Ask a Mufti: the bucket (made once) and its binding.
+            npx wrangler r2 bucket create quran-recite-files 2>&1 | grep -v "already exists" || true
+            printf '\n[[r2_buckets]]\nbinding = "FILES"\nbucket_name = "quran-recite-files"\n' >> wrangler.toml
+          fi
           npx wrangler deploy ${LEMONSQUEEZY_STORE_ID:+--var LEMONSQUEEZY_STORE_ID:$LEMONSQUEEZY_STORE_ID} ${EMAIL_FROM:+--var "EMAIL_FROM:$EMAIL_FROM"} | tee deploy.log
           if [ -n "$LEMONSQUEEZY_WEBHOOK_SECRET" ]; then
             printf '%s' "$LEMONSQUEEZY_WEBHOOK_SECRET" | npx wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
           fi
+          for name in ADMIN_EMAILS ADMIN_IDS; do
+            if [ -n "${!name}" ]; then printf '%s' "${!name}" | npx wrangler secret put "$name"; fi
+          done
           if [ -n "$RESEND_API_KEY" ]; then
             printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY
           fi

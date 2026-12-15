@@ -1,0 +1,430 @@
+// Ask a Mufti: questions from the app's users, answered by muftis whom the admin has checked and added.
+// Questions are private to the asker, the muftis and the admin; an asker may share an answered question
+// anonymously (the words only, never their name or files). Voice notes and files are kept in Cloudflare R2 (the FILES
+// binding); without it, questions and answers are text only. Everything about questions lives in one Durable Object
+// ('desk', SQLite), so taking a question is atomic: two muftis can never answer the same one at once.
+import { normEmail, hashPassword, sendEmail } from './auth.js';
+import { signToken, readToken } from './tokens.js';
+
+export const MADHHABS = ['hanafi', 'shafii', 'maliki', 'hanbali', 'ahlehadith', 'any'];
+export const LANGS = ['en', 'ur', 'ar', 'hi', 'bn'];
+export const LIMITS = { text: 5000, title: 120, files: 5, fileBytes: 10 * 1024 * 1024, perDay: 5, bio: 600 };
+export const FILE_TYPES = {
+  'audio/webm': 'audio', 'audio/ogg': 'audio', 'audio/mp4': 'audio', 'audio/mpeg': 'audio', 'audio/aac': 'audio', 'audio/x-m4a': 'audio', 'audio/wav': 'audio',
+  'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'image/heic': 'image', 'application/pdf': 'pdf',
+};
+const CHECKS = ['identity', 'certificate', 'reference'];
+const text = (v, n) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, n);
+const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const rid = (n = 12) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, n * 2);
+
+/**
+ * The admins (secrets, comma-separated): verified accounts whose email is in ADMIN_EMAILS, or accounts whose id is in
+ * ADMIN_IDS (the id the Mufti desk shows to a signed-in account; this works for a passkey account too).
+ */
+export const isAdmin = (env, account, uid = '') => Boolean(
+  (account?.emailVerified && account.email && String(env.ADMIN_EMAILS || '').split(',').map((s) => normEmail(s)).filter(Boolean).includes(account.email))
+  || (uid && String(env.ADMIN_IDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(uid)),
+);
+
+/** A new question from the app. Returns { title, text, madhhab, lang, share } or throws a message to show. */
+export function cleanQuestion(b) {
+  const body = text(b.text, LIMITS.text);
+  const audio = Boolean(b.audio);
+  if (!body && !audio) throw fail('write your question, or record it');
+  const title = text(b.title, LIMITS.title) || body.split('\n')[0].slice(0, 80) || 'Voice question';
+  const madhhab = MADHHABS.includes(b.madhhab) ? b.madhhab : 'any';
+  const lang = LANGS.includes(b.lang) ? b.lang : 'en';
+  return { title, text: body, madhhab, lang, share: Boolean(b.share) };
+}
+/** A mufti's details from the admin's form. */
+export function cleanMufti(b) {
+  const name = text(b.name, 80);
+  if (!name) throw fail('the mufti\'s name is needed');
+  const madhhab = MADHHABS.includes(b.madhhab) ? b.madhhab : 'any';
+  const langs = (Array.isArray(b.languages) ? b.languages : []).filter((l) => LANGS.includes(l));
+  if (!langs.length) throw fail('choose at least one language the mufti answers in');
+  const v = b.verification ?? {};
+  return {
+    name, title: text(b.title, 60), qualification: text(b.qualification, 160), institution: text(b.institution, 120),
+    madhhab, languages: [...new Set(langs)], bio: text(b.bio, LIMITS.bio),
+    verification: { ...Object.fromEntries(CHECKS.map((c) => [c, Boolean(v[c])])), notes: text(v.notes, 600) },
+  };
+}
+/** What anyone may see of a mufti: no email, no verification notes. */
+export const publicMufti = (m) => ({
+  uid: m.uid, name: m.name, title: m.title, qualification: m.qualification, institution: m.institution, madhhab: m.madhhab,
+  languages: m.languages, bio: m.bio, verified: CHECKS.filter((c) => m.verification?.[c]), verifiedAt: m.verifiedAt, active: m.active,
+});
+/** A password to give a new mufti once (they must change it when they first sign in). */
+export function tempPassword() {
+  const words = 'noor sabr ilm huda rahma barakah salam amanah ihsan taqwa'.split(' ');
+  const r = crypto.getRandomValues(new Uint32Array(3));
+  return `${words[r[0] % words.length]}-${words[r[1] % words.length]}-${1000 + (r[2] % 9000)}`;
+}
+/** The kind of an upload from its type, or '' when it is not accepted. */
+export const fileKind = (type) => FILE_TYPES[String(type || '').split(';')[0].trim().toLowerCase()] || '';
+
+// =====================================================================================================================
+// The desk: one Durable Object holding the questions, their messages, the muftis and the uploads.
+// =====================================================================================================================
+export const DESK_SQL = [
+  `CREATE TABLE IF NOT EXISTS q (id TEXT PRIMARY KEY, uid TEXT, title TEXT, madhhab TEXT, lang TEXT, status TEXT, mufti TEXT,
+    share INTEGER, created INTEGER, updated INTEGER, answered INTEGER, unread INTEGER DEFAULT 0, mufti_unread INTEGER DEFAULT 0)`,
+  'CREATE INDEX IF NOT EXISTS q_uid ON q (uid)',
+  'CREATE INDEX IF NOT EXISTS q_status ON q (status)',
+  'CREATE TABLE IF NOT EXISTS m (qid TEXT, n INTEGER, role TEXT, uid TEXT, at INTEGER, text TEXT, audio TEXT, files TEXT, PRIMARY KEY (qid, n))',
+  'CREATE TABLE IF NOT EXISTS mufti (uid TEXT PRIMARY KEY, active INTEGER, madhhab TEXT, data TEXT, created INTEGER)',
+  'CREATE TABLE IF NOT EXISTS up (key TEXT PRIMARY KEY, uid TEXT, qid TEXT, name TEXT, type TEXT, kind TEXT, size INTEGER, at INTEGER)',
+];
+const parse = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
+const qRow = (r) => r && ({ id: r.id, uid: r.uid, title: r.title, madhhab: r.madhhab, lang: r.lang, status: r.status, mufti: r.mufti,
+  share: Boolean(r.share), created: r.created, updated: r.updated, answered: r.answered, unread: Boolean(r.unread), muftiUnread: Boolean(r.mufti_unread) });
+const mRow = (r) => ({ n: r.n, role: r.role, uid: r.uid, at: r.at, text: r.text, audio: r.audio ? parse(r.audio, null) : null, files: parse(r.files, []) });
+const muftiRow = (r) => r && { ...parse(r.data, {}), uid: r.uid, active: Boolean(r.active), madhhab: r.madhhab, created: r.created };
+
+/** The desk's work, on a SQL handle (the Durable Object's, or a test double with the same exec()). */
+export class DeskStore {
+  constructor(sql) { this.sql = sql; for (const s of DESK_SQL) sql.exec(s); }
+  all(q, ...args) { return [...this.sql.exec(q, ...args)]; }
+  one(q, ...args) { return this.all(q, ...args)[0] ?? null; }
+
+  // ---- Uploads: a file belongs to its uploader until it is attached to one of their messages ----
+  addUpload(u) { this.sql.exec('INSERT INTO up (key, uid, qid, name, type, kind, size, at) VALUES (?, ?, NULL, ?, ?, ?, ?, ?)', u.key, u.uid, u.name, u.type, u.kind, u.size, u.at); }
+  /** Takes the uploads `keys` of `uid` (not yet attached) for question `qid`. Throws when one is not theirs or used. */
+  claim(uid, qid, keys) {
+    const files = [];
+    for (const key of keys) {
+      const u = this.one('SELECT * FROM up WHERE key = ?', key);
+      if (!u || u.uid !== uid || u.qid) throw fail('a file could not be attached; upload it again');
+      files.push({ key, name: u.name, type: u.type, kind: u.kind, size: u.size });
+    }
+    for (const f of files) this.sql.exec('UPDATE up SET qid = ? WHERE key = ?', qid, f.key);
+    return files;
+  }
+  /** The question a file belongs to (for deciding who may open it). */
+  uploadOf(key) { return this.one('SELECT * FROM up WHERE key = ?', key); }
+
+  // ---- Questions ----
+  countSince(uid, since) { return this.one('SELECT COUNT(*) AS n FROM q WHERE uid = ? AND created > ?', uid, since).n; }
+  create(uid, qn, msg, now) {
+    const id = `q${now.toString(36)}${rid(3)}`;
+    const audio = msg.audio ? this.claim(uid, id, [msg.audio])[0] : null;
+    if (audio && audio.kind !== 'audio') throw fail('the recording is not an audio file');
+    const files = this.claim(uid, id, msg.files);
+    this.sql.exec('INSERT INTO q (id, uid, title, madhhab, lang, status, mufti, share, created, updated, answered, unread, mufti_unread) VALUES (?, ?, ?, ?, ?, \'open\', NULL, ?, ?, ?, NULL, 0, 0)',
+      id, uid, qn.title, qn.madhhab, qn.lang, qn.share ? 1 : 0, now, now);
+    this.sql.exec('INSERT INTO m (qid, n, role, uid, at, text, audio, files) VALUES (?, 0, \'asker\', ?, ?, ?, ?, ?)', id, uid, now, qn.text, audio ? JSON.stringify(audio) : null, JSON.stringify(files));
+    return this.question(id);
+  }
+  question(id) { return qRow(this.one('SELECT * FROM q WHERE id = ?', id)); }
+  messages(id) { return this.all('SELECT * FROM m WHERE qid = ? ORDER BY n', id).map(mRow); }
+  mine(uid) { return this.all('SELECT * FROM q WHERE uid = ? ORDER BY updated DESC LIMIT 200', uid).map(qRow); }
+  /** Open questions a mufti can take: their school (or any) and their languages. */
+  open(m) {
+    const rows = this.all('SELECT * FROM q WHERE status = \'open\' ORDER BY created LIMIT 300').map(qRow);
+    return rows.filter((q) => (q.madhhab === 'any' || m.madhhab === 'any' || q.madhhab === m.madhhab) && m.languages.includes(q.lang));
+  }
+  assigned(muftiUid) { return this.all('SELECT * FROM q WHERE mufti = ? ORDER BY updated DESC LIMIT 300', muftiUid).map(qRow); }
+  everything(status) {
+    return (status ? this.all('SELECT * FROM q WHERE status = ? ORDER BY updated DESC LIMIT 500', status) : this.all('SELECT * FROM q ORDER BY updated DESC LIMIT 500')).map(qRow);
+  }
+  shared() { return this.all('SELECT * FROM q WHERE share = 1 AND answered IS NOT NULL ORDER BY answered DESC LIMIT 200').map(qRow); }
+  /** A mufti takes an open question (or the admin gives it to one). Atomic: only an open question can be taken. */
+  take(id, muftiUid, { force = false } = {}) {
+    const q = this.question(id);
+    if (!q) throw fail('this question no longer exists', 404);
+    if (!force && q.status !== 'open') throw fail(q.mufti === muftiUid ? 'you have already taken this question' : 'another mufti has already taken this question', 409);
+    if (q.status === 'closed') throw fail('this question is closed', 409);
+    this.sql.exec('UPDATE q SET status = CASE WHEN status = \'answered\' THEN \'answered\' ELSE \'taken\' END, mufti = ?, updated = updated WHERE id = ?', muftiUid, id);
+    return this.question(id);
+  }
+  release(id, muftiUid) {
+    const q = this.question(id);
+    if (!q || q.mufti !== muftiUid || q.status !== 'taken') throw fail('only a question you have taken and not answered can be handed back', 409);
+    this.sql.exec('UPDATE q SET status = \'open\', mufti = NULL WHERE id = ?', id);
+    return this.question(id);
+  }
+  /** A message in a question's thread: the asker's follow-up or the mufti's answer. */
+  reply(id, role, uid, msg, now) {
+    const q = this.question(id);
+    if (!q) throw fail('this question no longer exists', 404);
+    if (q.status === 'closed') throw fail('this question is closed', 409);
+    const audio = msg.audio ? this.claim(uid, id, [msg.audio])[0] : null;
+    if (audio && audio.kind !== 'audio') throw fail('the recording is not an audio file');
+    const files = this.claim(uid, id, msg.files);
+    const n = this.one('SELECT COALESCE(MAX(n), -1) + 1 AS n FROM m WHERE qid = ?', id).n;
+    this.sql.exec('INSERT INTO m (qid, n, role, uid, at, text, audio, files) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, n, role, uid, now, msg.text, audio ? JSON.stringify(audio) : null, JSON.stringify(files));
+    if (role === 'mufti') this.sql.exec('UPDATE q SET status = \'answered\', answered = COALESCE(answered, ?), updated = ?, unread = 1, mufti_unread = 0 WHERE id = ?', now, now, id);
+    else this.sql.exec('UPDATE q SET status = CASE WHEN mufti IS NULL THEN \'open\' ELSE \'taken\' END, updated = ?, mufti_unread = 1 WHERE id = ?', now, id);
+    return this.question(id);
+  }
+  seen(id, role) { this.sql.exec(role === 'asker' ? 'UPDATE q SET unread = 0 WHERE id = ?' : 'UPDATE q SET mufti_unread = 0 WHERE id = ?', id); }
+  setShare(id, share) { this.sql.exec('UPDATE q SET share = ? WHERE id = ?', share ? 1 : 0, id); return this.question(id); }
+  close(id) { this.sql.exec('UPDATE q SET status = \'closed\' WHERE id = ?', id); return this.question(id); }
+  /** Deletes a question; returns the file keys to delete from storage. */
+  remove(id) {
+    const keys = this.all('SELECT key FROM up WHERE qid = ?', id).map((r) => r.key);
+    this.sql.exec('DELETE FROM m WHERE qid = ?', id);
+    this.sql.exec('DELETE FROM up WHERE qid = ?', id);
+    this.sql.exec('DELETE FROM q WHERE id = ?', id);
+    return keys;
+  }
+  /** Everything of a user (when they delete their account): their questions and uploads. Returns file keys. */
+  removeUser(uid) {
+    const keys = this.all('SELECT key FROM up WHERE uid = ?', uid).map((r) => r.key);
+    for (const { id } of this.all('SELECT id FROM q WHERE uid = ?', uid)) this.remove(id);
+    this.sql.exec('DELETE FROM up WHERE uid = ?', uid);
+    return keys;
+  }
+
+  // ---- Muftis ----
+  saveMufti(uid, data, active, now) {
+    const was = muftiRow(this.one('SELECT * FROM mufti WHERE uid = ?', uid));
+    this.sql.exec('INSERT OR REPLACE INTO mufti (uid, active, madhhab, data, created) VALUES (?, ?, ?, ?, ?)', uid, active ? 1 : 0, data.madhhab, JSON.stringify(data), was?.created ?? now);
+    return this.mufti(uid);
+  }
+  mufti(uid) { return muftiRow(this.one('SELECT * FROM mufti WHERE uid = ?', uid)); }
+  muftis({ activeOnly = false } = {}) {
+    return this.all(`SELECT * FROM mufti ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY created`).map(muftiRow);
+  }
+}
+
+/**
+ * The desk object's methods, called from the Worker. Errors inside a Durable Object lose their status on the way
+ * back, so the object answers { ok } or { err, status } (see Desk.run) and this turns them back into errors.
+ */
+export function deskClient(env) {
+  if (!env.DESK) return null;
+  const stub = env.DESK.get(env.DESK.idFromName('desk'));
+  return new Proxy({}, { get: (_, name) => async (...args) => {
+    const r = await stub.run(String(name), args);
+    if (r && 'err' in r) throw fail(r.err, r.status ?? 400);
+    return r?.ok;
+  } });
+}
+
+// =====================================================================================================================
+// Routes: /qa/… for askers and muftis, /admin/… for the admin.
+// =====================================================================================================================
+const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { ...headers, 'content-type': 'application/json' } });
+
+/**
+ * h: { request, env, path, headers, store(name), secret, now, sessionUid() }. Returns a Response, or null when the
+ * path is not one of these.
+ */
+export async function qaRoutes(h) {
+  const { request, env, path, headers, store, secret, now } = h;
+  const method = request.method;
+  const desk = deskClient(env);
+  if (!desk) throw fail('questions are not set up on this server', 503);
+  const files = env.FILES ?? null;
+
+  // The file link: signed and short-lived, so <audio> and <img> can open it without a header.
+  if (path === '/qa/file' && method === 'GET') {
+    const u = new URL(request.url);
+    const p = await readToken(secret, u.searchParams.get('t') || '', 'file');
+    if (!p || !files) return new Response('not found', { status: 404, headers });
+    const obj = await files.get(p.key);
+    if (!obj) return new Response('not found', { status: 404, headers });
+    return new Response(obj.body, { headers: { ...headers, 'content-type': p.type || 'application/octet-stream', 'cache-control': 'private, max-age=3600',
+      'content-disposition': `${p.kind === 'pdf' ? 'inline' : 'inline'}; filename*=UTF-8''${encodeURIComponent(p.name || 'file')}`, 'x-content-type-options': 'nosniff' } });
+  }
+  // Answered questions that their askers chose to share: the words only, no names, no files.
+  if (path === '/qa/shared' && method === 'GET') {
+    const list = await desk.shared();
+    const ms = Object.fromEntries((await desk.muftis({})).map((m) => [m.uid, publicMufti(m)]));
+    const out = [];
+    for (const q of list.slice(0, 100)) {
+      const msgs = (await desk.messages(q.id)).map((m) => ({ role: m.role, at: m.at, text: m.text }));
+      out.push({ id: q.id, title: q.title, madhhab: q.madhhab, lang: q.lang, answered: q.answered, mufti: ms[q.mufti] ? { name: ms[q.mufti].name, title: ms[q.mufti].title } : null, messages: msgs });
+    }
+    return json({ questions: out }, 200, headers);
+  }
+  if (path === '/qa/muftis' && method === 'GET') {
+    return json({ muftis: (await desk.muftis({ activeOnly: true })).map(publicMufti), files: Boolean(files) }, 200, headers);
+  }
+
+  // Everything below needs a signed-in account.
+  const uid = await h.sessionUid();
+  const user = store(`user:${uid}`);
+  const account = await user.get('account');
+  if (!account) throw fail('this account no longer exists', 401);
+  const admin = isAdmin(env, account, uid);
+  const me = await desk.mufti(uid);
+  const mufti = me?.active ? me : null;
+  const body = method === 'POST' || method === 'PUT' ? (path === '/qa/upload' ? null : await request.json().catch(() => ({}))) : {};
+
+  // A link to each file for this viewer, for an hour.
+  const link = async (f) => (f && files ? { ...f, url: `${new URL(request.url).origin}/qa/file?t=${encodeURIComponent(await signToken(secret, { kind: 'file', key: f.key, type: f.type, name: f.name, exp: now + 3600000 }))}` } : f);
+  const thread = async (q, role) => {
+    const msgs = await desk.messages(q.id);
+    const ms = {};
+    for (const m of msgs) {
+      if (m.role === 'mufti' && !ms[m.uid]) { const x = await desk.mufti(m.uid); ms[m.uid] = x ? publicMufti(x) : { name: 'Mufti' }; }
+    }
+    const out = [];
+    for (const m of msgs) {
+      out.push({ ...m, uid: undefined, mufti: m.role === 'mufti' ? { name: ms[m.uid]?.name, title: ms[m.uid]?.title } : undefined,
+        audio: await link(m.audio), files: await Promise.all(m.files.map(link)) });
+    }
+    const assigned = q.mufti ? await desk.mufti(q.mufti) : null;
+    const asker = role === 'asker' ? null : await store(`user:${q.uid}`).get('account');
+    return json({ question: { ...q, uid: undefined, askerName: role === 'asker' ? undefined : asker?.profile?.name || 'A user', mufti: assigned ? publicMufti(assigned) : null },
+      messages: out, role, files: Boolean(files) }, 200, headers);
+  };
+  const cleanMsg = (b) => {
+    const files_ = (Array.isArray(b.files) ? b.files : []).map(String).slice(0, LIMITS.files);
+    if (files_.length && !files) throw fail('attachments are not set up on this server yet');
+    return { text: text(b.text, LIMITS.text), audio: b.audio ? String(b.audio) : null, files: files_ };
+  };
+  // Who may see a question: its asker, the mufti it is with, any mufti while it is open and theirs to take, the admin.
+  const roleIn = (q) => {
+    if (q.uid === uid) return 'asker';
+    if (mufti && (q.mufti === uid || q.status === 'open')) return 'mufti';
+    if (admin) return 'admin';
+    return null;
+  };
+
+  if (path === '/qa/me' && method === 'GET') {
+    return json({ id: uid, admin, mufti: me ? { ...publicMufti(me), verification: me.verification } : null, mustChange: Boolean(account.mustChange), name: account.profile?.name, email: account.email || '', files: Boolean(files) }, 200, headers);
+  }
+  if (path === '/qa/upload' && method === 'POST') {
+    if (!files) throw fail('attachments are not set up on this server yet', 503);
+    const type = String(request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const kind = fileKind(type);
+    if (!kind) throw fail('this kind of file cannot be attached: use a photo, a PDF or a voice note');
+    const size = Number(request.headers.get('content-length') || 0);
+    if (size > LIMITS.fileBytes) throw fail('the file is too large (10 MB at most)', 413);
+    const data = await request.arrayBuffer();
+    if (data.byteLength > LIMITS.fileBytes) throw fail('the file is too large (10 MB at most)', 413);
+    if (!data.byteLength) throw fail('the file is empty');
+    const name = text(decodeURIComponent(request.headers.get('x-file-name') || 'file'), 120).replace(/[\\/]/g, '_') || 'file';
+    const key = `qa/${uid}/${now.toString(36)}-${rid(6)}`;
+    await files.put(key, data, { httpMetadata: { contentType: type } });
+    await desk.addUpload({ key, uid, name, type, kind, size: data.byteLength, at: now });
+    return json({ key, name, type, kind, size: data.byteLength }, 200, headers);
+  }
+  if (path === '/qa/questions' && method === 'POST') {
+    const qn = cleanQuestion(body);
+    if ((await desk.countSince(uid, now - 24 * 3600000)) >= LIMITS.perDay) throw fail(`you can ask ${LIMITS.perDay} questions a day; please wait for the answers`, 429);
+    const msg = cleanMsg(body);
+    const q = await desk.create(uid, qn, { ...msg, text: qn.text }, now);
+    return json({ question: { ...q, uid: undefined } }, 200, headers);
+  }
+  if (path === '/qa/mine' && method === 'GET') {
+    return json({ questions: (await desk.mine(uid)).map((q) => ({ ...q, uid: undefined })) }, 200, headers);
+  }
+  if (path === '/qa/inbox' && method === 'GET') {
+    if (!mufti) throw fail('only muftis can see this', 403);
+    const strip = (q) => ({ ...q, uid: undefined });
+    return json({ open: (await desk.open(mufti)).map(strip), mine: (await desk.assigned(uid)).map(strip) }, 200, headers);
+  }
+  const qm = path.match(/^\/qa\/questions\/([a-z0-9]+)(?:\/(take|release|reply|share|close|assign|seen))?$/);
+  if (qm) {
+    const [, id, action] = qm;
+    const q = await desk.question(id);
+    if (!q) throw fail('this question no longer exists', 404);
+    const role = roleIn(q);
+    if (!role) throw fail('this question is not yours to see', 403);
+    if (!action && method === 'GET') {
+      if (role === 'asker' && q.unread) await desk.seen(id, 'asker');
+      if (role === 'mufti' && q.mufti === uid && q.muftiUnread) await desk.seen(id, 'mufti');
+      return thread(q, role);
+    }
+    if (!action && method === 'DELETE') {
+      if (role !== 'asker' && role !== 'admin') throw fail('only the asker can delete a question', 403);
+      for (const key of await desk.remove(id)) await files?.delete(key);
+      return json({ ok: true }, 200, headers);
+    }
+    if (action === 'take' && method === 'POST') { if (!mufti) throw fail('only muftis can take questions', 403); await desk.take(id, uid); return thread(await desk.question(id), 'mufti'); }
+    if (action === 'release' && method === 'POST') { await desk.release(id, uid); return json({ ok: true }, 200, headers); }
+    if (action === 'assign' && method === 'POST') {
+      if (!admin) throw fail('only the admin can assign questions', 403);
+      const to = await desk.mufti(String(body.mufti || ''));
+      if (!to?.active) throw fail('choose an active mufti');
+      await desk.take(id, to.uid, { force: true });
+      return json({ question: await desk.question(id) }, 200, headers);
+    }
+    if (action === 'reply' && method === 'POST') {
+      const msg = cleanMsg(body);
+      if (!msg.text && !msg.audio) throw fail('write your answer, or record it');
+      if (role === 'asker') { await desk.reply(id, 'asker', uid, msg, now); return thread(await desk.question(id), 'asker'); }
+      if (role !== 'mufti' || q.mufti !== uid) throw fail(q.status === 'open' ? 'take the question first, so no one else answers it at the same time' : 'this question is with another mufti', 409);
+      const after = await desk.reply(id, 'mufti', uid, msg, now);
+      // Tell the asker by email (no words of the question or answer in it), when email is set up.
+      const asker = await store(`user:${q.uid}`).get('account');
+      if (asker?.email && asker.emailVerified && env.RESEND_API_KEY) {
+        await sendEmail(env, asker.email, {
+          subject: 'Your question has been answered · Quran Recite',
+          text: `Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name}` : ''},\n\nA mufti has answered your question "${after.title}". Open Quran Recite › Ask a Mufti to read or hear the answer.\n\nQuran Recite`,
+          html: `<p>Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name.replace(/[<>&"]/g, '')}` : ''},</p><p>A mufti has answered your question. Open <b>Quran Recite › Ask a Mufti</b> to read or hear the answer.</p><p>Quran Recite</p>`,
+        }).catch(() => {});
+      }
+      return thread(after, 'mufti');
+    }
+    if (action === 'share' && method === 'POST') {
+      if (role !== 'asker') throw fail('only the asker can choose this', 403);
+      return json({ question: { ...(await desk.setShare(id, Boolean(body.share))), uid: undefined } }, 200, headers);
+    }
+    if (action === 'close' && method === 'POST') {
+      if (role !== 'asker' && role !== 'admin') throw fail('only the asker can close a question', 403);
+      return json({ question: { ...(await desk.close(id)), uid: undefined } }, 200, headers);
+    }
+  }
+
+  // ---- Admin: muftis and all questions ----
+  if (path.startsWith('/admin/')) {
+    if (!admin) throw fail('only the admin can do this', 403);
+    if (path === '/admin/muftis' && method === 'GET') {
+      const list = [];
+      for (const m of await desk.muftis({})) { const a = await store(`user:${m.uid}`).get('account'); list.push({ ...m, email: a?.email || '' }); }
+      return json({ muftis: list }, 200, headers);
+    }
+    if (path === '/admin/muftis' && method === 'POST') {
+      const email = normEmail(body.email);
+      if (!email) throw fail('enter the mufti\'s email address');
+      const data = cleanMufti(body);
+      let muftiUid = await store(`email:${email}`).get('uid');
+      let existing = Boolean(muftiUid && (await store(`user:${muftiUid}`).get('account')));
+      let password = null;
+      if (!existing) { // a new account, with a password to give the mufti once
+        muftiUid = rid(16);
+        password = tempPassword();
+        await store(`user:${muftiUid}`).put('account', {
+          email, emailVerified: true, pw: await hashPassword(password), mustChange: true, creds: {}, created: now,
+          profile: { name: data.name, photo: null, goals: { dailyAyat: 0, memorise: '', reciter: '' }, location: null },
+        });
+        await store(`email:${email}`).put('uid', muftiUid);
+      } else if (await desk.mufti(muftiUid)) throw fail('this email is already a mufti; edit them in the list', 409);
+      const m = await desk.saveMufti(muftiUid, { ...data, verifiedBy: account.email, verifiedAt: now }, true, now);
+      return json({ mufti: { ...m, email }, existing, password }, 200, headers);
+    }
+    const mm = path.match(/^\/admin\/muftis\/([A-Za-z0-9_-]+)(?:\/(password))?$/);
+    if (mm) {
+      const [, muftiUid, action] = mm;
+      const m = await desk.mufti(muftiUid);
+      if (!m) throw fail('no such mufti', 404);
+      if (!action && method === 'PUT') {
+        const data = body.name !== undefined ? cleanMufti(body) : m;
+        const saved = await desk.saveMufti(muftiUid, { ...m, ...data, verifiedBy: account.email, verifiedAt: now, uid: undefined, active: undefined, created: undefined },
+          body.active !== undefined ? Boolean(body.active) : m.active, now);
+        return json({ mufti: saved }, 200, headers);
+      }
+      if (action === 'password' && method === 'POST') {
+        const u = store(`user:${muftiUid}`);
+        const a = await u.get('account');
+        if (!a) throw fail('this account no longer exists', 404);
+        const password = tempPassword();
+        a.pw = await hashPassword(password); a.mustChange = true; delete a.lockUntil; a.fails = 0;
+        await u.put('account', a);
+        return json({ password }, 200, headers);
+      }
+    }
+    if (path === '/admin/questions' && method === 'GET') {
+      const status = new URL(request.url).searchParams.get('status') || '';
+      return json({ questions: await desk.everything(['open', 'taken', 'answered', 'closed'].includes(status) ? status : '') }, 200, headers);
+    }
+  }
+  return null;
+}

@@ -21,6 +21,7 @@ import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
 import { initNav } from './nav.js';
 import { initTafseer } from './tafsirview.js';
+import { initAsk } from './askview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
@@ -334,10 +335,11 @@ const adhkarPage = initAdhkarPage({
   listen: (list, opts) => adhkar.openList(list, opts), // adhkar: the reader, set up below
   reciter: () => $('reciter').value,
 });
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'ask', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'tafseer', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'tafseer', 'ask', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 const tafseer = initTafseer({ reciter: () => $('reciter').value });
+const ask = initAsk({ onBadge: (n) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; } });
 let home = null;
 let nav = null; // going back (nav.js), set up once the first page is shown
 let shown = '';
@@ -358,6 +360,7 @@ function showTab(name, { fromHistory = false } = {}) {
   if (name === 'dhikr') dhikr.show();
   if (name === 'adhkar') adhkarPage.show();
   if (name === 'tafseer') tafseer.show();
+  if (name === 'ask') ask.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
@@ -668,9 +671,10 @@ profile = initProfile({
     // Synced data or a new profile: refresh everything that reads it.
     if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
-    support?.render(); home?.render();
+    support?.render(); home?.render(); ask.check();
   },
 });
+ask.check(); // a new answer shows on More
 support = initSupport({ onChange: () => profile.render() });
 home = initHome({
   dayFor: (d) => today.dayFor(d),
