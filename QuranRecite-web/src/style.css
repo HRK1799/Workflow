@@ -726,8 +726,8 @@ button.size-btn small { font-size: 0.8em; margin-left: 1px; }
 @media (prefers-reduced-motion: reduce) { .follow-ayah { transition: none; } }
 .ayah-card .ayah-nav button:not(.icon-only) { min-width: 0; white-space: normal; line-height: 1.15; }
 /* Previous · Hear it · Next, then Listen from here across the card: fits a small phone and large text. */
-.ayah-card .ayah-nav { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; grid-template-areas: 'prev hear next' 'listen listen listen'; gap: 0.5rem; }
-#prevAyah { grid-area: prev; } #playReciter { grid-area: hear; } #nextAyah { grid-area: next; } #listen { grid-area: listen; }
+.ayah-card .ayah-nav { display: grid; grid-template-columns: 2.75rem 1fr 1fr 2.75rem; grid-template-areas: 'prev hear hear next' 'listen listen tafsir tafsir'; gap: 0.5rem; }
+#prevAyah { grid-area: prev; } #playReciter { grid-area: hear; } #nextAyah { grid-area: next; } #listen { grid-area: listen; } #openTafseer { grid-area: tafsir; }
 .size-preview { line-height: 2.4; padding: 0 0.5rem; }
 
 /* ---- First-run setup ---- */
@@ -1165,3 +1165,41 @@ a.upi-pay { width: 100%; justify-content: center; min-height: 3rem; box-sizing: 
 #upiCopy { margin: 0; gap: 0.4rem; min-height: 2.4rem; font-size: 0.85rem; word-break: break-all; text-align: left; }
 #upiCopy small { font-size: 0.72rem; background: var(--sea-soft); color: var(--on-soft); padding: 0.1rem 0.45rem; border-radius: 999px; }
 @media (max-width: 22rem) { .upi-qr { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- Tafseer ---------- */
+#tab-tafseer { padding-bottom: 5.5rem; }
+.tf-controls .two { margin-bottom: 0.2rem; }
+.tf-by { font-size: 0.82rem; color: var(--muted); margin: 0.4rem 0 0.2rem; }
+.tf-toggles { display: flex; flex-direction: column; }
+.tf-toggles label.check { min-height: 2.5rem; margin: 0; }
+.tf-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.tf-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; box-shadow: var(--shadow);
+  scroll-margin-top: 5rem; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.tf-item.now { border-color: var(--sea); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sea) 35%, transparent), var(--shadow); }
+.tf-head { display: flex; align-items: center; justify-content: space-between; }
+.tf-num { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.4rem; border-radius: 999px;
+  background: var(--sea-soft); color: var(--on-soft); font-weight: 800; font-size: 0.85rem; }
+.tf-go { margin: 0; }
+.tf-ar { font: 400 calc(1.55rem * var(--quran-scale, 1))/2.2 var(--quran); text-align: right; margin: 0.3rem 0 0.5rem; color: var(--text); }
+.tf-text { border-top: 1px dashed var(--line); padding-top: 0.5rem; position: relative; }
+.tf-text p { margin: 0 0 0.4rem; line-height: 1.65; }
+.tf-text.rtl { text-align: right; }
+.tf-text.rtl p, .tf-text.rtl li { font-family: var(--arabic); font-size: 1.08rem; line-height: 2; }
+.tf-text[lang='ur'] p, .tf-text[lang='ur'] li { font-family: 'Noto Nastaliq Urdu', var(--arabic); }
+.tf-label { font-size: 0.72rem !important; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--peach-strong); margin: 0.2rem 0 0.15rem !important;
+  font-family: var(--font) !important; line-height: 1.3 !important; }
+.tf-notes { margin: 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
+.tf-notes li { margin-bottom: 0.3rem; white-space: pre-line; }
+.tf-text.folded { max-height: 15rem; overflow: hidden; }
+.tf-text.folded::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4rem; background: linear-gradient(transparent, var(--surface)); }
+.tf-more { margin: 0.2rem 0 0; }
+.tf-credit { margin-top: 0.4rem; }
+.tf-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.4rem + env(safe-area-inset-bottom)); z-index: 15; width: min(calc(100% - 1.5rem), 30rem);
+  display: grid; grid-template-columns: 2.75rem 1fr auto 2.75rem; align-items: center; gap: 0.4rem; padding: 0.45rem 0.55rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(18, 61, 39, 0.18);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+body:not([data-tab='tafseer']) .tf-bar { display: none; }
+.tf-now { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; padding-left: 0.2rem; }
+.tf-now b { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tf-now small { font-size: 0.75rem; color: var(--muted); }
+button.tf-play { width: 3rem; height: 3rem; border-radius: 50%; padding: 0; }

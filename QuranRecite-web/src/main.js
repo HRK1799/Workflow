@@ -20,6 +20,7 @@ import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
 import { initNav } from './nav.js';
+import { initTafseer } from './tafsirview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
@@ -333,9 +334,10 @@ const adhkarPage = initAdhkarPage({
   listen: (list, opts) => adhkar.openList(list, opts), // adhkar: the reader, set up below
   reciter: () => $('reciter').value,
 });
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'tafseer', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const tafseer = initTafseer({ reciter: () => $('reciter').value });
 let home = null;
 let nav = null; // going back (nav.js), set up once the first page is shown
 let shown = '';
@@ -355,6 +357,7 @@ function showTab(name, { fromHistory = false } = {}) {
   if (name === 'home') home?.render();
   if (name === 'dhikr') dhikr.show();
   if (name === 'adhkar') adhkarPage.show();
+  if (name === 'tafseer') tafseer.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
@@ -367,6 +370,7 @@ for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(
 $('moreShare').onclick = () => shareApp();
 $('brand').onclick = () => showTab('home');
 $('profileBtn').onclick = () => showTab('profile');
+$('openTafseer').onclick = () => { const c = chosen(); tafseer.open(c.surah, c.ayah); showTab('tafseer'); };
 
 /** Moves to an ayah (surah and ayah numbers). */
 function goTo(surah, ayah) {
