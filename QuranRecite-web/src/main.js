@@ -336,9 +336,9 @@ const adhkarPage = initAdhkarPage({
   listen: (list, opts) => adhkar.openList(list, opts), // adhkar: the reader, set up below
   reciter: () => $('reciter').value,
 });
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'ask', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'ask', 'prayer', 'settings', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'tafseer', 'reminders', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'tafseer', 'reminders', 'settings', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
 const tafseer = initTafseer({ reciter: () => $('reciter').value });
 let bell = null; // the notifications bell, set up once reminders are
 const ask = initAsk({ onBadge: (n, list) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; $('tabAskDot').hidden = !n; bell?.setAnswers(list); } });
@@ -351,7 +351,7 @@ function showTab(name, { fromHistory = false } = {}) {
   shown = name;
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
   $('progress').hidden = name !== 'recite';
-  const lit = UNDER_MORE.includes(name) ? 'more' : name;
+  const lit = UNDER_MORE.includes(name) ? 'more' : name === 'prayer' ? 'home' : name;
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
@@ -375,6 +375,13 @@ for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(
 $('moreShare').onclick = () => shareApp();
 $('brand').onclick = () => showTab('home');
 $('profileBtn').onclick = () => showTab('profile');
+// The Daily Ayah, from the top bar: a sheet over the page; going on to practise it closes the sheet.
+const closeDaily = () => { $('dailySheet').hidden = true; document.body.classList.remove('sheet-open'); };
+$('dailyBtn').onclick = () => { $('dailySheet').hidden = false; document.body.classList.add('sheet-open'); };
+$('dailyClose').onclick = closeDaily;
+$('dailySheet').addEventListener('click', (e) => { if (e.target === $('dailySheet')) closeDaily(); });
+$('dailyPractise').addEventListener('click', closeDaily);
+$('settingsReading').onclick = () => { showTab('recite'); $('readingBtn').click(); };
 $('openTafseer').onclick = () => { const c = chosen(); tafseer.open(c.surah, c.ayah); showTab('tafseer'); };
 
 /** Moves to an ayah (surah and ayah numbers). */
@@ -681,7 +688,7 @@ bell = initBell({
   refreshAnswers: async () => { await ask.check(); return null; },
   go: (where, detail) => {
     if (where === 'ask') { showTab('ask'); if (detail) ask.open(detail); }
-    else if (where === 'prayer') goTo_('home', 'prayerCard');
+    else if (where === 'prayer') showTab('prayer');
     else if (where === 'water') goTo_('reminders', 'waterCard');
     else if (where === 'adhkar') showTab('adhkar');
     else showTab('reminders');
@@ -697,12 +704,13 @@ home = initHome({
   recite: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   open: (id, set) => {
     if (id === 'adhkar') adhkar.open(set);
-    else if (id === 'review') goTo_('home', 'reviewCard');
+    else if (id === 'review') goTo_('recite', 'reviewCard');
     else if (id === 'goal') showTab('recite');
     else if (id === 'water') goTo_('reminders', 'waterCard');
   },
   onWater: () => reminders.renderWater?.(),
-  onLocation: () => { goTo_('home', 'prayerCard'); $('useLocation').click(); },
+  onLocation: () => { showTab('settings'); $('useLocation').click(); },
+  onPrayer: () => showTab('prayer'),
 });
 onLocation(() => home.render());
 setup = initSetup({

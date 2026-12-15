@@ -1,25 +1,23 @@
-// The Home dashboard: a greeting with today's dates, the next prayer with a live countdown, "continue reciting",
-// and what is due today (adhkar, revision, the daily goal, water), each one tap away. Below it sit the full cards.
-import { prayerNow, countdown, hijriDate, dueToday, continueAt } from './home.js';
-import { setForNow } from './adhkar.js';
+// The Home dashboard, kept short: a greeting with today's dates, the next prayer with a live countdown (tap: the
+// prayer times), "continue reciting", and today at a glance: the streak, recitation against the daily goal, ayat to
+// revise and water, each one tap from where it is worked on.
+import { prayerNow, countdown, hijriDate, continueAt } from './home.js';
 import { loadSettings } from './reminders.js';
 import { today as waterToday, logGlass, DEFAULT_GOAL_ML } from './water.js';
 import { SURAHS } from './quran.js';
 import { cachedProfile, signedIn } from './account.js';
 import { icon, setIcon } from './icons.js';
-import { scrollBehavior } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const time = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const dateKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 /**
  * dayFor(date): prayer day or null. practice, review: the progress and revision stores. goal(): the daily goal.
  * open(id): act on a due item ('adhkar', 'review', 'goal', 'water'); recite(surah, ayah): open Recite there;
  * onWater(): after a glass is added here.
  */
-export function initHome({ dayFor, practice, review, goal, open, recite, onWater, onLocation }) {
+export function initHome({ dayFor, practice, review, goal, open, recite, onWater, onLocation, onPrayer }) {
   function renderPrayer() {
     const now = Date.now();
     const p = prayerNow(now, dayFor);
@@ -54,42 +52,47 @@ export function initHome({ dayFor, practice, review, goal, open, recite, onWater
     $('dashContinueRef').textContent = `${SURAHS[c.surah - 1][0]} · ${c.surah}:${c.ayah}`;
     $('dashContinue').onclick = () => recite(c.surah, c.ayah);
 
-    const set = setForNow(now.getTime(), dayFor(now));
+    // Today at a glance: four facts, each one tap from where it is worked on.
     const settings = loadSettings();
     const water = waterToday();
-    // Adhkar have their own page (More → Adhkar), so Home does not list them.
-    const items = dueToday({
-      adhkarSet: set, adhkarDone: Boolean(read('adhkarDone', {})[`${dateKey(now)}-${set}`]),
-      waterMl: water.ml, waterGoalMl: settings.water.goalMl || DEFAULT_GOAL_ML, waterOn: settings.water.on,
-      reviewDue: review.due().length, takesToday: summary.today, goal: goal(),
-    }).filter((it) => it.id !== 'adhkar');
-    // Everything open is done: say so, warmly, above the list.
-    const allDone = items.length > 0 && items.every((it) => it.done);
-    $('dashAllDone').hidden = !allDone;
-    $('dashDue').replaceChildren(...items.map((it) => {
-      const li = document.createElement('li');
-      li.className = it.done ? 'done' : '';
+    const g = goal(), due = review.due().length;
+    const waterGoal = settings.water.goalMl || DEFAULT_GOAL_ML;
+    const litres = (ml) => (ml / 1000).toLocaleString('en', { maximumFractionDigits: 1 });
+    const facts = [
+      { id: 'streak', icon: 'flame', value: String(summary.streak), label: summary.streak === 1 ? 'day streak' : 'day streak', tone: 'peach', done: summary.streak > 0 },
+      { id: 'goal', icon: 'mic', value: g ? `${Math.min(summary.today, g)}/${g}` : String(summary.today), label: 'recited today', tone: 'sea',
+        progress: g ? Math.min(1, summary.today / g) : undefined, done: g ? summary.today >= g : summary.today > 0 },
+      { id: 'review', icon: 'repeat', value: String(due), label: due === 1 ? 'ayah to revise' : 'ayat to revise', tone: 'violet', done: due === 0 },
+      { id: 'water', icon: 'drop', value: `${litres(water.ml)}`, unit: `/ ${litres(waterGoal)} L`, label: 'water', tone: 'blue',
+        progress: Math.min(1, water.ml / waterGoal), done: water.ml >= waterGoal, add: true },
+    ];
+    $('dashAllDone').hidden = !(facts[1].done && facts[2].done && (facts[3].done || !settings.water.on));
+    $('dashFacts').replaceChildren(...facts.map((f) => {
+      const tile = document.createElement('div');
+      tile.className = `fact-tile tone-${f.tone}${f.done ? ' is-done' : ''}`;
       const b = document.createElement('button');
-      b.className = 'due-row';
-      b.innerHTML = `<span class="due-icon">${icon(it.done ? 'check' : it.icon)}</span><span class="due-text"><b></b><small></small></span>${it.progress !== undefined ? '<span class="due-bar"><i></i></span>' : ''}${icon('right')}`;
-      b.querySelector('b').textContent = it.title;
-      b.querySelector('small').textContent = it.detail;
-      if (it.progress !== undefined) b.querySelector('.due-bar i').style.width = `${it.progress * 100}%`;
-      b.onclick = () => open(it.id, set);
-      li.append(b);
-      if (it.id === 'water' && !it.done) {
+      b.className = 'fact-main';
+      b.innerHTML = `<span class="fact-ic">${icon(f.done && f.id !== 'streak' ? 'check' : f.icon)}</span><span class="fact-val"><b></b><small></small></span><span class="fact-label"></span>${f.progress !== undefined ? '<span class="fact-bar"><i></i></span>' : ''}`;
+      b.querySelector('b').textContent = f.value;
+      b.querySelector('small').textContent = f.unit || '';
+      b.querySelector('.fact-label').textContent = f.label;
+      if (f.progress !== undefined) b.querySelector('.fact-bar i').style.width = `${f.progress * 100}%`;
+      b.setAttribute('aria-label', `${f.value}${f.unit ? ` ${f.unit}` : ''} ${f.label}`);
+      b.onclick = () => open(f.id === 'streak' ? 'goal' : f.id);
+      tile.append(b);
+      if (f.add && !f.done) {
         const add = document.createElement('button');
-        add.className = 'due-add';
-        setIcon(add, 'plus', '200 ml');
+        add.className = 'fact-add icon-only';
+        setIcon(add, 'plus');
         add.setAttribute('aria-label', 'Add a glass of water (200 ml)');
         add.onclick = () => { logGlass({ via: 'home' }); navigator.vibrate?.(15); render(); onWater?.(); };
-        li.append(add);
+        tile.append(add);
       }
-      return li;
+      return tile;
     }));
   }
 
-  $('dashPrayer').onclick = () => { if ($('dashPrayer').classList.contains('no-location')) onLocation(); else $('prayerCard').scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); };
+  $('dashPrayer').onclick = () => { if ($('dashPrayer').classList.contains('no-location')) onLocation(); else onPrayer(); };
   setInterval(renderPrayer, 20000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
   render();
