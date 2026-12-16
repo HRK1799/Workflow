@@ -4,7 +4,7 @@
 // first password, and sees and assigns every question.
 import { installIcons, icon } from './icons.js';
 import { signedIn, signInEmail, signIn, signOut, changePassword, passkeysAvailable, accountsAvailable } from './account.js';
-import { qa, MADHHABS, LANGS, CHECKS, madhhabName, langName, statusOf, when, renderThread, composer } from './qa.js';
+import { qa, MADHHABS, LANGS, CHECKS, madhhabName, langName, statusOf, when, renderThread, composer, saveFile, sizeText } from './qa.js';
 
 installIcons();
 const $ = (id) => document.getElementById(id);
@@ -46,7 +46,7 @@ async function start() {
   $('dAvatar').textContent = ($('dHello').textContent.trim()[0] || 'A').toUpperCase();
   $('dRole').textContent = [me.admin ? 'Admin' : '', me.mufti?.active ? `${madhhabName(me.mufti.madhhab)} · ${me.mufti.languages.map(langName).join(', ')}` : ''].filter(Boolean).join(' · ');
   for (const b of document.querySelectorAll('[data-d]')) {
-    const adminOnly = b.dataset.d === 'all' || b.dataset.d === 'muftis', muftiOnly = b.dataset.d === 'open' || b.dataset.d === 'mine';
+    const adminOnly = ['all', 'muftis', 'users', 'backups'].includes(b.dataset.d), muftiOnly = b.dataset.d === 'open' || b.dataset.d === 'mine';
     b.hidden = (adminOnly && !me.admin) || (muftiOnly && !me.mufti?.active);
   }
   if (!me.mufti?.active && (tab === 'open' || tab === 'mine')) tab = 'all';
@@ -57,11 +57,11 @@ async function start() {
 function setTab(t) {
   tab = t;
   for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-selected', String(b.dataset.d === t));
-  for (const p of document.querySelectorAll('.desk-pane')) p.hidden = p.dataset.p !== (t === 'muftis' ? 'muftis' : 'list');
+  for (const p of document.querySelectorAll('.desk-pane')) p.hidden = p.dataset.p !== (['muftis', 'users', 'backups'].includes(t) ? t : 'list');
   $('dFilterWrap').hidden = t !== 'all';
   current = null;
   $('dMsg').textContent = '';
-  if (t === 'muftis') loadMuftis(); else loadList();
+  if (t === 'muftis') loadMuftis(); else if (t === 'users') loadUsers(true); else if (t === 'backups') loadBackups(); else loadList();
 }
 for (const b of document.querySelectorAll('[data-d]')) b.onclick = () => setTab(b.dataset.d);
 $('dFilter').onchange = () => loadList();
@@ -218,6 +218,91 @@ $('dMuftiForm').onsubmit = async (e) => {
     }
     loadMuftis();
   } catch (err) { $('mMsg').textContent = `${cap(err.message)}.`; }
+};
+
+// ---- Admin: the users ----
+let uOffset = 0, uQuery = '';
+const ago = (t) => { const d = Math.round((Date.now() - t) / 86400000); return d < 1 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+function userRow(u) {
+  const li = el('li', `user-row${u.disabled ? ' off' : ''}`);
+  const head = el('div', 'user-head');
+  head.append(el('span', 'mufti-avatar small-av', (u.name || '?').trim()[0]?.toUpperCase() || '?'));
+  const id = el('div');
+  id.append(el('b', '', `${u.name || 'No name'}${u.disabled ? ' · disabled' : ''}`), el('small', '', u.email || 'Passkey account (no email)'),
+    el('small', 'note', `Joined ${when(u.created)} · last seen ${ago(u.seen)}`));
+  head.append(id);
+  const actions = el('div', 'row');
+  const exp = el('button', '', 'Export data');
+  exp.onclick = async () => {
+    try { const data = await qa.exportUser(u.uid); saveFile(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `quran-recite-user-${u.uid}.json`); }
+    catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
+  };
+  const tog = el('button', u.disabled ? '' : 'danger', u.disabled ? 'Enable' : 'Disable');
+  tog.onclick = async () => {
+    if (!u.disabled && !confirm(`Disable ${u.name || 'this account'}? They are signed out at once and cannot sign in until you enable them.`)) return;
+    try { const r = await qa.disableUser(u.uid, !u.disabled); Object.assign(u, r.user); li.replaceWith(userRow(u)); } catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
+  };
+  if (u.uid === me.id) tog.hidden = true;
+  actions.append(exp, tog);
+  li.append(head, actions);
+  return li;
+}
+async function loadUsers(fresh) {
+  if (fresh) { uOffset = 0; $('uList').replaceChildren(el('li', 'note', 'Loading…')); }
+  try {
+    const r = await qa.users(uQuery, uOffset);
+    const s = r.stats;
+    $('uStats').replaceChildren(...[[s.users, 'users'], [s.activeWeek, 'active this week'], [s.disabled, 'disabled']].map(([n, l]) => {
+      const d = el('div', 'desk-stat'); d.append(el('b', '', String(n)), el('small', '', l)); return d;
+    }));
+    if (fresh) $('uList').replaceChildren();
+    $('uList').append(...r.users.map(userRow));
+    if (fresh && !r.users.length) $('uList').replaceChildren(el('li', 'note', uQuery ? 'No one matches.' : 'No accounts listed yet.'));
+    uOffset += r.users.length;
+    $('uMore').hidden = uOffset >= r.total;
+  } catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
+}
+$('uGo').onclick = () => { uQuery = $('uSearch').value.trim(); loadUsers(true); };
+$('uSearch').onkeydown = (e) => { if (e.key === 'Enter') $('uGo').click(); };
+$('uMore').onclick = () => loadUsers(false);
+
+// ---- Admin: the backups ----
+function backupRow(b) {
+  const li = el('li', 'backup-row');
+  const t = el('div');
+  t.append(el('b', '', new Date(b.uploaded).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })), el('small', '', `${b.accounts} accounts · ${sizeText(b.size)}`));
+  const dl = el('button', '', 'Download');
+  dl.onclick = async () => { try { saveFile(await qa.backupFile(b.name), `quran-recite-${b.name}`); } catch (err) { $('bMsg').textContent = `${cap(err.message)}.`; } };
+  const rs = el('button', '', 'Restore missing');
+  rs.onclick = async () => {
+    if (prompt(`Put back what is missing from the backup of ${new Date(b.uploaded).toLocaleDateString()}? Nothing that is there now is changed. Type RESTORE to go on.`) !== 'RESTORE') return;
+    $('bMsg').textContent = 'Restoring…';
+    try {
+      const r = (await qa.restore(b.name)).restored;
+      $('bMsg').textContent = `✓ Put back ${r.accounts} account${r.accounts === 1 ? '' : 's'}, ${r.q} question${r.q === 1 ? '' : 's'} and ${r.m} message${r.m === 1 ? '' : 's'}.`;
+    } catch (err) { $('bMsg').textContent = `${cap(err.message)}.`; }
+  };
+  const row = el('div', 'row'); row.append(dl, rs);
+  li.append(t, row);
+  return li;
+}
+async function loadBackups() {
+  $('bList').replaceChildren(el('li', 'note', 'Loading…'));
+  try {
+    const r = await qa.backups();
+    const l = r.last;
+    $('bLast').className = `backup-last ${l ? (l.ok ? 'ok' : 'bad') : ''}`;
+    $('bLast').textContent = !r.r2 ? 'R2 is not switched on yet, so backups cannot be made. Turn it on in Cloudflare and set R2_ENABLED (see the README).'
+      : !l ? 'No backup yet: the first is made tonight, or tap “Back up now”.'
+        : l.ok ? `✓ Last backup ${when(l.at)}: ${l.accounts} accounts, ${l.questions} questions.` : `✗ The last backup failed ${when(l.at)}: ${l.error}`;
+    $('bNow').disabled = !r.r2;
+    $('bList').replaceChildren(...r.backups.map(backupRow));
+  } catch (err) { $('bList').replaceChildren(); $('bMsg').textContent = `${cap(err.message)}.`; }
+}
+$('bNow').onclick = async () => {
+  $('bMsg').textContent = 'Backing up…'; $('bNow').disabled = true;
+  try { const r = await qa.backupNow(); $('bMsg').textContent = `✓ Saved: ${r.accounts} accounts, ${sizeText(r.size)}.`; loadBackups(); } catch (err) { $('bMsg').textContent = `${cap(err.message)}.`; }
+  $('bNow').disabled = false;
 };
 
 start();

@@ -112,3 +112,20 @@ Deleting an account deletes its questions and files.
 
 `node test/qa-e2e.mjs` checks the whole flow against `wrangler dev` with an R2 binding and `ADMIN_EMAILS`.
 
+## Users and backups (the admin, on the Mufti desk)
+
+- **Users**: every account, with counts (users, active this week, disabled), search by name, email or ID, **Export
+  data** (everything the server keeps about one person, as JSON, for their request; never the password hash) and
+  **Disable** (they are signed out at once and cannot sign in until enabled again). An account is listed once it
+  signs in or opens the app.
+- **Backups**: every night at 21:17 UTC (02:17 in Pakistan; the cron in `wrangler.toml`) all accounts with their
+  synced data and every table of the desk are saved to R2 as `backups/YYYY-MM-DD.json.gz`; 30 days are kept. The
+  desk shows the last outcome, makes one now, downloads one, and **restores what is missing** from one (a deleted
+  account, a lost question) without changing anything that is there now. Needs R2 (`R2_ENABLED`). Voice notes and
+  files are already in R2 and are not copied.
+
+No separate database server is needed: accounts are Durable Objects, questions are the desk's SQLite.
+
+`node test/backup-e2e.mjs` checks the list, export, disabling, the nightly job, download and restore against
+`wrangler dev --test-scheduled` with an R2 binding.
+

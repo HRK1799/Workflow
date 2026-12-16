@@ -1391,3 +1391,27 @@ button.fact-add { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.3rem;
 /* A narrow phone with the back button: the logo alone, so the bar stays on one line. */
 @media (max-width: 440px) { .topbar:has(#backBtn:not([hidden])) .brand span { display: none; } }
 #tab-prayer { padding-top: 0.25rem; }
+
+/* The desk: users and backups */
+.desk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
+.desk-stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.6rem; text-align: center; box-shadow: var(--shadow); }
+.desk-stat b { display: block; font: 700 1.5rem/1.1 var(--display); }
+.desk-stat small { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+.desk-search { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; }
+.desk-search input { flex: 1; min-width: 0; }
+.user-list, .backup-list { list-style: none; padding: 0; margin: 0 0 0.7rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.user-row, .backup-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; box-shadow: var(--shadow); }
+.user-row.off { opacity: 0.7; border-style: dashed; }
+.user-head { display: flex; gap: 0.6rem; align-items: center; }
+.user-head > div { display: flex; flex-direction: column; min-width: 0; }
+.user-head small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-head small.note { margin: 0; }
+.mufti-avatar.small-av { width: 2.4rem; height: 2.4rem; font-size: 1rem; }
+.user-row .row, .backup-row .row { margin-top: 0.5rem; }
+.user-row .row button, .backup-row .row button { min-height: 2.4rem; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+.backup-row > div:first-child { display: flex; flex-direction: column; }
+.backup-row small { color: var(--muted); }
+.backup-last { font-weight: 700; font-size: 0.9rem; }
+.backup-last.ok { color: var(--ok); }
+.backup-last.bad { color: var(--danger); }
+#uMore { margin-bottom: 0.6rem; }
