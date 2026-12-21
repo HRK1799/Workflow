@@ -118,7 +118,7 @@ Deleting an account deletes its questions and files.
   data** (everything the server keeps about one person, as JSON, for their request; never the password hash) and
   **Disable** (they are signed out at once and cannot sign in until enabled again). An account is listed once it
   signs in or opens the app.
-- **Backups**: every night at 21:17 UTC (02:17 in Pakistan; the cron in `wrangler.toml`) all accounts with their
+- **Backups**: every night at 20:47 UTC (02:17 India time; the cron in `wrangler.toml`) all accounts with their
   synced data and every table of the desk are saved to R2 as `backups/YYYY-MM-DD.json.gz`; 30 days are kept. The
   desk shows the last outcome, makes one now, downloads one, and **restores what is missing** from one (a deleted
   account, a lost question) without changing anything that is there now. Needs R2 (`R2_ENABLED`). Voice notes and

@@ -3,7 +3,7 @@
 # Secrets: QURANLAB_KEY (the Quran Lab production web key). Optional, for reminder notifications:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the push server in QuranRecite-push is then deployed too).
 # Optional variables: VOICE_URL (AI voice proxy), PUSH_URL (overrides the push server's address),
-# WALLPAPER_TZ (the time zone whose date picks the Daily Ayah; default Asia/Karachi).
+# WALLPAPER_TZ (the time zone whose date picks the Daily Ayah; default Asia/Kolkata).
 # Optional, for Premium and donations (Lemon Squeezy checkout links, variables): LS_PREMIUM_MONTHLY_URL,
 # LS_PREMIUM_YEARLY_URL, LS_DONATE_URL, LS_DONATE_MONTHLY_URL; LEMONSQUEEZY_STORE_ID (variable) and
 # LEMONSQUEEZY_WEBHOOK_SECRET (secret), given to the push server, which turns Premium on from Lemon Squeezy's webhook.
@@ -20,7 +20,7 @@ on:
     branches: [main]
     paths: ['QuranRecite-web/**', 'QuranRecite-push/**', '.github/workflows/pages.yml']
   schedule:
-    - cron: '5 19 * * *' # 00:05 in Pakistan: a new Daily Ayah wallpaper each night
+    - cron: '35 18 * * *' # 00:05 India time (IST): a new Daily Ayah wallpaper each night
   workflow_dispatch:
 
 permissions:
@@ -109,7 +109,7 @@ jobs:
           PAGES_BASE: /Workflow/
       - name: Render today's Daily Ayah wallpaper
         env:
-          WALLPAPER_TZ: ${{ vars.WALLPAPER_TZ || 'Asia/Karachi' }}
+          WALLPAPER_TZ: ${{ vars.WALLPAPER_TZ || 'Asia/Kolkata' }}
         run: |
           npx playwright install --with-deps chromium
           mkdir -p dist/wallpaper
