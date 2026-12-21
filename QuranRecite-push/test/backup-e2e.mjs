@@ -20,7 +20,7 @@ const admin = (await call('/auth/email/login', { body: { email: 'admin@example.c
 const email = `zainab${stamp}@example.com`;
 const user = await account(email, 'Zainab Ahmed');
 const me = await call('/me', { method: 'GET', session: user });
-await call('/me', { method: 'PUT', session: user, body: { bloodGroup: 'B+', phone: '+92 300 1112222' } });
+await call('/me', { method: 'PUT', session: user, body: { bloodGroup: 'B+', phone: '+91 98111 22233' } });
 const q = (await call('/qa/questions', { session: user, body: { text: 'A question to keep safe', madhhab: 'hanafi', lang: 'en' } })).question;
 
 // The list.
@@ -42,7 +42,7 @@ await call(`/admin/users/${me.id}/disable`, { session: admin, body: { disabled: 
 ok('enabled again', (await call('/me', { method: 'GET', session: user })).status === 200);
 
 // The nightly backup (the cron), then the admin's list of backups.
-const cron = await fetch(`${API}/__scheduled?cron=${encodeURIComponent('17 21 * * *')}`);
+const cron = await fetch(`${API}/__scheduled?cron=${encodeURIComponent('47 20 * * *')}`);
 ok('the nightly job runs', cron.status === 200);
 await new Promise((r) => setTimeout(r, 1500));
 const bk = await call('/admin/backups', { method: 'GET', session: admin });

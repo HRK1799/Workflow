@@ -41,7 +41,7 @@ const MAX_PHOTO = 150_000;
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const CARD_FIELDS = ['name', 'photo', 'bloodGroup', 'age', 'phone', 'emergency', 'medical', 'place'];
 const text = (v, n) => String(v ?? '').trim().slice(0, n);
-/** A phone number as typed (+92 300 1234567), or '' for none; throws when it is not a phone number. */
+/** A phone number as typed (+91 98765 43210), or '' for none; throws when it is not a phone number. */
 function phone(v, what = 'the phone number') {
   const p = text(v, 24);
   if (p && !/^\+?[0-9][0-9 ()-]{5,22}$/.test(p)) throw new Error(`${what} should be digits, with + and the country code`);

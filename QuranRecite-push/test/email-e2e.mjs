@@ -24,7 +24,7 @@ show('code used twice', await call('/auth/email/verify', { body: { email, code: 
 show('sign up again, same email', await call('/auth/email/signup', { body: { name: 'X', email, password: 'quran2026' } }));
 show('wrong password', await call('/auth/email/login', { body: { email, password: 'quran2027' } }));
 show('sign in (any case)', await call('/auth/email/login', { body: { email: email.toUpperCase(), password: 'quran2026' } }));
-const put = await call('/me', { method: 'PUT', session: v.session, body: { phone: '+92 300 1234567', bloodGroup: 'O+', dob: '1995-04-12', gender: 'male', place: 'Karachi, Pakistan', medical: 'Allergic to penicillin', emergency: { name: 'Ali', relation: 'Brother', phone: '+92 321 7654321' }, card: { name: true, bloodGroup: true, emergency: true, medical: true, hack: true } } });
+const put = await call('/me', { method: 'PUT', session: v.session, body: { phone: '+91 98765 43210', bloodGroup: 'O+', dob: '1995-04-12', gender: 'male', place: 'Mumbai, India', medical: 'Allergic to penicillin', emergency: { name: 'Ali', relation: 'Brother', phone: '+91 91234 56789' }, card: { name: true, bloodGroup: true, emergency: true, medical: true, hack: true } } });
 console.log('profile saved'.padEnd(34), put.status, JSON.stringify(put.profile));
 show('bad blood group', await call('/me', { method: 'PUT', session: v.session, body: { bloodGroup: 'Z+' } }));
 show('bad phone', await call('/me', { method: 'PUT', session: v.session, body: { phone: 'call me' } }));
