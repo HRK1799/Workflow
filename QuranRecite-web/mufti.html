@@ -64,6 +64,8 @@
         <button role="tab" data-d="mine" aria-selected="false">Mine <em id="dMineN" class="ask-dot" hidden></em></button>
         <button role="tab" data-d="all" aria-selected="false" hidden>All</button>
         <button role="tab" data-d="muftis" aria-selected="false" hidden>Muftis</button>
+        <button role="tab" data-d="users" aria-selected="false" hidden>Users</button>
+        <button role="tab" data-d="backups" aria-selected="false" hidden>Backups</button>
       </div>
 
       <section class="desk-pane" data-p="list">
@@ -91,6 +93,26 @@
           </div>
           <p id="dQMsg" class="note" aria-live="polite"></p>
         </div>
+      </section>
+
+      <section class="desk-pane" data-p="users" hidden>
+        <div class="desk-stats" id="uStats"></div>
+        <div class="desk-search"><input id="uSearch" type="search" placeholder="Search by name, email or ID" autocomplete="off"><button id="uGo">Search</button></div>
+        <ul id="uList" class="user-list"></ul>
+        <button id="uMore" class="link-like" hidden>Show more</button>
+        <p class="note">Each account is listed once it signs in or opens the app. Export gives everything the server keeps about a person (for their request); disabling stops them signing in or using their account at once.</p>
+      </section>
+
+      <section class="desk-pane" data-p="backups" hidden>
+        <div class="card">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>Backups</h2>
+          <p class="note">Every night at about 02:15 (Pakistan time), all accounts and questions are saved as one compressed file in your Cloudflare R2. The last 30 days are kept. Voice notes and files are in R2 already.</p>
+          <p id="bLast" class="backup-last"></p>
+          <button id="bNow" class="primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Back up now</span></button>
+          <p id="bMsg" class="note" aria-live="polite"></p>
+        </div>
+        <ul id="bList" class="backup-list"></ul>
+        <p class="note"><b>Restore</b> puts back what is missing from a backup (a deleted account, a lost question). It never changes or removes anything that is there now.</p>
       </section>
 
       <section class="desk-pane" data-p="muftis" hidden>

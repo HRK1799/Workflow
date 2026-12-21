@@ -5,6 +5,7 @@
 // ('desk', SQLite), so taking a question is atomic: two muftis can never answer the same one at once.
 import { normEmail, hashPassword, sendEmail } from './auth.js';
 import { signToken, readToken } from './tokens.js';
+import { runBackup, listBackups, restoreBackup, exportUser, PREFIX } from './backup.js';
 
 export const MADHHABS = ['hanafi', 'shafii', 'maliki', 'hanbali', 'ahlehadith', 'any'];
 export const LANGS = ['en', 'ur', 'ar', 'hi', 'bn'];
@@ -76,7 +77,11 @@ export const DESK_SQL = [
   'CREATE TABLE IF NOT EXISTS m (qid TEXT, n INTEGER, role TEXT, uid TEXT, at INTEGER, text TEXT, audio TEXT, files TEXT, PRIMARY KEY (qid, n))',
   'CREATE TABLE IF NOT EXISTS mufti (uid TEXT PRIMARY KEY, active INTEGER, madhhab TEXT, data TEXT, created INTEGER)',
   'CREATE TABLE IF NOT EXISTS up (key TEXT PRIMARY KEY, uid TEXT, qid TEXT, name TEXT, type TEXT, kind TEXT, size INTEGER, at INTEGER)',
+  // Every account, for the admin's list and the backups (kept up to date when someone signs in or opens the app).
+  'CREATE TABLE IF NOT EXISTS users (uid TEXT PRIMARY KEY, name TEXT, email TEXT, kind TEXT, created INTEGER, seen INTEGER, disabled INTEGER DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)',
 ];
+const TABLES = ['q', 'm', 'mufti', 'up', 'users'];
 const parse = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const qRow = (r) => r && ({ id: r.id, uid: r.uid, title: r.title, madhhab: r.madhhab, lang: r.lang, status: r.status, mufti: r.mufti,
   share: Boolean(r.share), created: r.created, updated: r.updated, answered: r.answered, unread: Boolean(r.unread), muftiUnread: Boolean(r.mufti_unread) });
@@ -177,6 +182,50 @@ export class DeskStore {
     this.sql.exec('DELETE FROM up WHERE uid = ?', uid);
     return keys;
   }
+
+  // ---- Users (the admin's list) ----
+  touchUser(u) {
+    this.sql.exec(`INSERT INTO users (uid, name, email, kind, created, seen, disabled) VALUES (?, ?, ?, ?, ?, ?, 0)
+      ON CONFLICT(uid) DO UPDATE SET name = excluded.name, email = excluded.email, kind = excluded.kind, seen = excluded.seen`,
+    u.uid, u.name || '', u.email || '', u.kind || '', u.created || u.seen, u.seen);
+  }
+  dropUser(uid) { this.sql.exec('DELETE FROM users WHERE uid = ?', uid); }
+  /** The users matching `q` (name, email or id), newest first, a page at a time; and how many there are. */
+  users({ q = '', offset = 0, limit = 50 } = {}) {
+    const like = `%${String(q).toLowerCase().replace(/[%_]/g, '')}%`;
+    const where = q ? 'WHERE lower(name) LIKE ? OR lower(email) LIKE ? OR uid LIKE ?' : '';
+    const args = q ? [like, like, like] : [];
+    const total = this.one(`SELECT COUNT(*) AS n FROM users ${where}`, ...args).n;
+    const rows = this.all(`SELECT * FROM users ${where} ORDER BY created DESC LIMIT ? OFFSET ?`, ...args, Math.min(200, limit), Math.max(0, offset));
+    const stats = this.one(`SELECT COUNT(*) AS all_, SUM(CASE WHEN seen > ? THEN 1 ELSE 0 END) AS week, SUM(disabled) AS off FROM users`, Date.now() - 7 * 86400000);
+    return { total, users: rows.map((r) => ({ ...r, disabled: Boolean(r.disabled) })), stats: { users: stats.all_, activeWeek: stats.week || 0, disabled: stats.off || 0 } };
+  }
+  user(uid) { const r = this.one('SELECT * FROM users WHERE uid = ?', uid); return r && { ...r, disabled: Boolean(r.disabled) }; }
+  setDisabled(uid, off) { this.sql.exec('UPDATE users SET disabled = ? WHERE uid = ?', off ? 1 : 0, uid); return this.user(uid); }
+  /** A user's questions with their conversations (for exporting their data). */
+  exportUser(uid) { return this.mine(uid).map((q) => ({ ...q, messages: this.messages(q.id) })); }
+
+  // ---- Backups ----
+  /** Every row of every table. */
+  dump() { return Object.fromEntries(TABLES.map((t) => [t, this.all(`SELECT * FROM ${t}`)])); }
+  /** Puts back the rows of a dump that are missing (rows already here are kept as they are). Returns counts. */
+  restore(d) {
+    const out = {};
+    for (const t of TABLES) {
+      let n = 0;
+      for (const row of d?.[t] ?? []) {
+        const cols = Object.keys(row).filter((c) => /^[a-z_]+$/.test(c));
+        if (!cols.length) continue;
+        const before = this.one(`SELECT COUNT(*) AS n FROM ${t}`).n;
+        this.sql.exec(`INSERT OR IGNORE INTO ${t} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, ...cols.map((c) => row[c] ?? null));
+        if (this.one(`SELECT COUNT(*) AS n FROM ${t}`).n > before) n += 1;
+      }
+      out[t] = n;
+    }
+    return out;
+  }
+  getMeta(k) { const r = this.one('SELECT v FROM meta WHERE k = ?', k); return r ? parse(r.v, null) : null; }
+  setMeta(k, v) { this.sql.exec('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
 
   // ---- Muftis ----
   saveMufti(uid, data, active, now) {
@@ -420,6 +469,49 @@ export async function qaRoutes(h) {
         await u.put('account', a);
         return json({ password }, 200, headers);
       }
+    }
+    // Users: the list, one user's data (for their request), disabling an account.
+    if (path === '/admin/users' && method === 'GET') {
+      const u = new URL(request.url).searchParams;
+      return json(await desk.users({ q: u.get('q') || '', offset: Number(u.get('offset')) || 0 }), 200, headers);
+    }
+    const um = path.match(/^\/admin\/users\/([A-Za-z0-9_-]+)(?:\/(disable))?$/);
+    if (um) {
+      const [, who, action] = um;
+      if (!action && method === 'GET') {
+        const data = await exportUser(env, who);
+        if (!data) throw fail('this account no longer exists', 404);
+        return json(data, 200, headers);
+      }
+      if (action === 'disable' && method === 'POST') {
+        if (who === uid) throw fail('you cannot disable your own account');
+        const u = store(`user:${who}`);
+        const a = await u.get('account');
+        if (!a) throw fail('this account no longer exists', 404);
+        a.disabled = Boolean(body.disabled);
+        await u.put('account', a);
+        return json({ user: await desk.setDisabled(who, a.disabled) }, 200, headers);
+      }
+    }
+    // Backups: the list and the last outcome, one now, a download, a restore of what is missing.
+    if (path === '/admin/backups' && method === 'GET') {
+      return json({ backups: await listBackups(env), last: await desk.getMeta('lastBackup'), r2: Boolean(files) }, 200, headers);
+    }
+    if (path === '/admin/backups' && method === 'POST') {
+      const r = await runBackup(env, now);
+      if (!r.ok) throw fail(r.error, 503);
+      return json(r, 200, headers);
+    }
+    if (path === '/admin/backups/file' && method === 'GET') {
+      const name = new URL(request.url).searchParams.get('name') || '';
+      if (!/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(name) || !files) throw fail('no such backup', 404);
+      const obj = await files.get(PREFIX + name);
+      if (!obj) throw fail('no such backup', 404);
+      return new Response(obj.body, { headers: { ...headers, 'content-type': 'application/gzip', 'content-disposition': `attachment; filename="quran-recite-${name}"` } });
+    }
+    if (path === '/admin/backups/restore' && method === 'POST') {
+      if (body.confirm !== 'RESTORE') throw fail('type RESTORE to confirm');
+      return json({ restored: await restoreBackup(env, String(body.name || '')) }, 200, headers);
     }
     if (path === '/admin/questions' && method === 'GET') {
       const status = new URL(request.url).searchParams.get('status') || '';

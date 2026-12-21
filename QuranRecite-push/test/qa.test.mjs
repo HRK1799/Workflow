@@ -106,3 +106,41 @@ test('muftis: saved, edited, made inactive; the date first added stays', () => {
   assert.equal(m.active, false); assert.equal(m.created, 10); assert.equal(m.title, 'Mufti');
   assert.deepEqual(d.muftis({ activeOnly: true }).map((x) => x.uid), ['m2']);
 });
+
+test('the users list: kept up to date, searched, counted, disabled', () => {
+  const d = new DeskStore(sql());
+  d.touchUser({ uid: 'u1', name: 'Haroon Khan', email: 'haroon@example.com', kind: 'email', created: 10, seen: 10 });
+  d.touchUser({ uid: 'u2', name: 'Ali', email: '', kind: 'passkey', created: 20, seen: 20 });
+  d.touchUser({ uid: 'u1', name: 'Haroon K.', email: 'haroon@example.com', kind: 'email', created: 999, seen: Date.now() });
+  const all = d.users();
+  assert.equal(all.total, 2);
+  assert.deepEqual(all.users.map((u) => u.uid), ['u2', 'u1']); // newest first
+  assert.equal(d.user('u1').name, 'Haroon K.');
+  assert.equal(d.user('u1').created, 10); // the first time stays
+  assert.equal(all.stats.activeWeek, 1);
+  assert.equal(d.users({ q: 'HAROON' }).total, 1);
+  assert.equal(d.users({ q: '%' }).total, 2); // a wildcard is searched as text
+  assert.equal(d.setDisabled('u2', true).disabled, true);
+  assert.equal(d.users().stats.disabled, 1);
+  d.dropUser('u2');
+  assert.equal(d.users().total, 1);
+});
+
+test('a dump puts back only what is missing', () => {
+  const d = new DeskStore(sql());
+  d.touchUser({ uid: 'u1', name: 'A', email: '', kind: 'passkey', created: 1, seen: 1 });
+  const q = d.create('u1', cleanQuestion({ text: 'Q' }), { text: 'Q', files: [] }, 5);
+  d.reply(q.id, 'mufti', 'm1', { text: 'Answer', audio: null, files: [] }, 6);
+  const dump = d.dump();
+  assert.equal(dump.q.length, 1); assert.equal(dump.m.length, 2); assert.equal(dump.users.length, 1);
+  d.remove(q.id);
+  d.touchUser({ uid: 'u1', name: 'A renamed', email: '', kind: 'passkey', created: 1, seen: 9 });
+  const r = d.restore(dump);
+  assert.deepEqual(r, { q: 1, m: 2, mufti: 0, up: 0, users: 0 });
+  assert.equal(d.messages(q.id)[1].text, 'Answer');
+  assert.equal(d.user('u1').name, 'A renamed'); // what is here now is kept
+  assert.deepEqual(d.restore(dump), { q: 0, m: 0, mufti: 0, up: 0, users: 0 });
+  assert.equal(d.exportUser('u1')[0].messages.length, 2);
+  d.setMeta('lastBackup', { ok: true, at: 5 });
+  assert.deepEqual(d.getMeta('lastBackup'), { ok: true, at: 5 });
+});

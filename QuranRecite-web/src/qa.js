@@ -58,7 +58,27 @@ export const qa = {
   editMufti: (uid, m) => api(`/admin/muftis/${uid}`, { method: 'PUT', body: m }),
   newPassword: (uid) => api(`/admin/muftis/${uid}/password`, { method: 'POST', body: {} }),
   allQuestions: (status = '') => api(`/admin/questions${status ? `?status=${status}` : ''}`),
+  users: (q = '', offset = 0) => api(`/admin/users?q=${encodeURIComponent(q)}&offset=${offset}`),
+  exportUser: (uid) => api(`/admin/users/${uid}`),
+  disableUser: (uid, disabled) => api(`/admin/users/${uid}/disable`, { method: 'POST', body: { disabled } }),
+  backups: () => api('/admin/backups'),
+  backupNow: () => api('/admin/backups', { method: 'POST', body: {} }),
+  restore: (name) => api('/admin/backups/restore', { method: 'POST', body: { name, confirm: 'RESTORE' } }),
+  /** A backup file, as a Blob (the request needs the session, so it is not a plain link). */
+  backupFile: async (name) => {
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem('session') ?? 'null'); } catch { /* none */ }
+    const res = await fetch(`${PUSH_URL}/admin/backups/file?name=${encodeURIComponent(name)}`, { headers: session ? { authorization: `Bearer ${session}` } : {} });
+    if (!res.ok) throw new Error('the backup could not be downloaded');
+    return res.blob();
+  },
 };
+/** Saves a Blob as a file on this device. */
+export function saveFile(blob, name) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 /** Uploads a file (or a recorded Blob), with progress. Resolves with { key, name, type, kind, size }. */
 export function upload(file, name, onProgress) {
   return new Promise((resolve, reject) => {

@@ -8,6 +8,7 @@ import { signToken, readToken, newSecret } from './tokens.js';
 import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
 import { qaRoutes, deskClient, DeskStore } from './qa.js';
+import { runBackup } from './backup.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -133,10 +134,18 @@ async function accountRoutes(request, env, path, headers) {
   const session = async () => {
     const p = await readToken(secret, (request.headers.get('authorization') || '').replace(/^Bearer /, ''), 'session');
     if (!p) throw Object.assign(new Error('please sign in again'), { status: 401 });
+    if ((await store(`user:${p.uid}`).get('account'))?.disabled) throw Object.assign(new Error('this account has been disabled; contact the app\'s admin'), { status: 403 });
     return p.uid;
   };
+  // The admin's list of users: kept up to date when someone signs in or opens the app.
+  const touch = (uid, a) => deskClient(env)?.touchUser({ uid, name: a.profile?.name, email: a.email, kind: a.pw ? 'email' : 'passkey', created: a.created, seen: now }).catch(() => {});
   const sessionFor = (uid) => signToken(secret, { kind: 'session', uid, exp: now + 30 * 24 * 3600000 });
-  const signedIn = async (uid, account) => json({ session: await sessionFor(uid), id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
+  const signedIn = async (uid, account) => {
+    if (account.disabled) throw fail('this account has been disabled; contact the app\'s admin', 403);
+    await touch(uid, account);
+    return signedInJson(uid, account);
+  };
+  const signedInJson = async (uid, account) => json({ session: await sessionFor(uid), id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
   // Email accounts: 'email:<address>' points to its user, like 'cred:<id>' for a passkey.
   const byEmail = async (raw) => {
     const email = normEmail(raw);
@@ -356,16 +365,17 @@ async function accountRoutes(request, env, path, headers) {
     const user = store(`user:${uid}`);
     const account = await user.get('account');
     if (!account) throw Object.assign(new Error('this account no longer exists'), { status: 401 });
-    if (request.method === 'GET') return json({ id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
+    if (request.method === 'GET') { await touch(uid, account); return json({ id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers); }
     if (request.method === 'PUT') {
       account.profile = { ...account.profile, ...cleanProfile(body) };
       await user.put('account', account);
+      await touch(uid, account);
       return json({ profile: accountView(account) }, 200, headers);
     }
     if (request.method === 'DELETE') {
       // Their questions and files go too (an answer to a question is the asker's to keep or delete).
       const desk = deskClient(env);
-      if (desk) for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key);
+      if (desk) { for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key); await desk.dropUser(uid); }
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
@@ -388,6 +398,8 @@ async function accountRoutes(request, env, path, headers) {
 }
 
 export default {
+  /** The nightly backup (the cron in wrangler.toml). */
+  async scheduled(event, env, ctx) { ctx.waitUntil(runBackup(env, Date.now())); },
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/billing/webhook' && request.method === 'POST') return billingWebhook(request, env);
     // A file of Ask a Mufti, opened by <img>, <audio> or a link (no Origin header): its signed, short-lived address
@@ -412,6 +424,7 @@ export default {
         const sessionUid = async () => {
           const p = await readToken(secret, (request.headers.get('authorization') || '').replace(/^Bearer /, ''), 'session');
           if (!p) throw Object.assign(new Error('please sign in again'), { status: 401 });
+          if ((await store(`user:${p.uid}`).get('account'))?.disabled) throw Object.assign(new Error('this account has been disabled; contact the app\'s admin'), { status: 403 });
           return p.uid;
         };
         const r = await qaRoutes({ request, env, path, headers, store, secret, now: Date.now(), sessionUid });
