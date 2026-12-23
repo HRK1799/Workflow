@@ -164,13 +164,13 @@ export function initProfile({ onChange }) {
     $('authTabIn').setAttribute('aria-selected', String(!up));
     $('authTabUp').setAttribute('aria-selected', String(up));
     $('authTitle').textContent = up ? 'Create your account' : 'Welcome back';
-    $('authLead').textContent = up ? 'Free. Keeps your profile, emergency card, goals and progress on all your phones.' : 'Sign in to keep your profile, goals and progress on all your phones.';
+    $('authLead').textContent = up ? 'Free. A free account opens every part of Read Quran and keeps your progress on all your phones.' : 'Log in to Read Quran. Your profile, goals and progress follow you to every phone.';
     $('authNameWrap').hidden = !up;
     $('authPwHint').hidden = !up;
     $('authForgot').parentElement.hidden = up;
     $('authPassword').autocomplete = up ? 'new-password' : 'current-password';
     $('authPassword').placeholder = up ? 'Choose a password' : 'Your password';
-    $('authSubmit').querySelector('span').textContent = up ? 'Create account' : 'Sign in';
+    $('authSubmit').querySelector('span').textContent = up ? 'Sign up' : 'Log in';
     $('signInBtn').hidden = up;
     $('createAccount').hidden = !up;
     say('authMsg', '');

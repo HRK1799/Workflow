@@ -19,6 +19,8 @@ import { initMasjids } from './masjidview.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
+import { initGate } from './gate.js';
+import { signedIn, accountsAvailable } from './account.js';
 import { initNav } from './nav.js';
 import { initTafseer } from './tafsirview.js';
 import { initAsk } from './askview.js';
@@ -681,8 +683,12 @@ profile = initProfile({
     if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
     support?.render(); home?.render(); ask.check();
+    gate.check(); // signed in: the app opens; signed out or account deleted: back to the sign-up page
   },
 });
+// Without an account server (a local build with no VITE_PUSH_URL) there is no way to sign up, so the gate stays open.
+const gate = initGate({ signedIn: () => !accountsAvailable() || signedIn(), firstTime: firstVisit });
+gate.check();
 bell = initBell({
   reminders,
   refreshAnswers: async () => { await ask.check(); return null; },
@@ -726,6 +732,7 @@ for (const id of ['method', 'asrSchool']) $(id).addEventListener('change', () =>
 initStudio({ onBeforeRecord: () => !session }).catch((e) => console.log('studio:', e));
 $('stop').onclick = () => stopTake();
 
+gate.hideSplash(); // the app is ready to use; the recitation model keeps loading behind it
 try {
   client = await TajweedClient.create({ key: import.meta.env.VITE_QURANLAB_KEY });
   await client.prefetch(); // download the model at first visit, before the first tap
