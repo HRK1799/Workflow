@@ -168,7 +168,7 @@ export async function initStudio({ onBeforeRecord }) {
     const name = `quran-recite-${new Date(selected.createdAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}${presetOf(s) && presetOf(s) !== 'original' ? `-${presetOf(s)}` : ''}.wav`;
     const file = new File([bufferToWav(buffer)], name, { type: 'audio/wav' });
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Quran Recite' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], title: 'Read Quran' }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);

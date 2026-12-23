@@ -1,6 +1,6 @@
 {
-  "name": "Quran Recite",
-  "short_name": "Quran Recite",
+  "name": "Read Quran",
+  "short_name": "Read Quran",
   "description": "Recite with feedback, prayer times, reminders, masjids and the Qibla. Private: no account, no ads.",
   "start_url": "../",
   "scope": "../",

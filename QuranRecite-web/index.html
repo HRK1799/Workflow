@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#0F1A15" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Recite the Quran with feedback, prayer times, reminders, masjids and the Qibla. Free, private, no ads.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Quran Recite">
+  <meta name="apple-mobile-web-app-title" content="Read Quran">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>Quran Recite</title>
+  <title>Read Quran</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -20,7 +20,7 @@
 <body>
   <header class="topbar">
     <button id="backBtn" class="menu-btn icon-only" aria-label="Back" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
-    <button id="brand" class="brand" aria-label="Quran Recite home"><img class="brand-logo" src="/icon.svg" alt=""><span>Quran Recite</span></button>
+    <button id="brand" class="brand" aria-label="Read Quran home"><img class="brand-logo" src="/icon.svg" alt=""><span>Read Quran</span></button>
     <button id="dailyBtn" class="bell-btn icon-only" aria-label="Daily Ayah"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></button>
     <button id="bellBtn" class="bell-btn icon-only" aria-label="Notifications"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><em id="bellCount" class="bell-count" hidden></em></button>
     <button id="profileBtn" class="avatar-btn" aria-label="Your profile"><span id="avatarSmall" class="avatar small"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span></button>
@@ -395,7 +395,7 @@
       </section>
 
       <section class="ask-pane" data-pane="muftis" hidden>
-        <p class="note">Each mufti was checked by Quran Recite before being added.</p>
+        <p class="note">Each mufti was checked by Read Quran before being added.</p>
         <ul id="askMuftis" class="mufti-cards"></ul>
       </section>
       <p id="askMsg" class="note center" aria-live="polite"></p>
@@ -455,7 +455,7 @@
 
     <div id="tab-support" class="tab" hidden>
       <header class="page-head">
-        <h1>Support Quran Recite</h1>
+        <h1>Support Read Quran</h1>
         <p class="note">Everything stays free, with no ads. Your support keeps it that way.</p>
       </header>
 
@@ -494,7 +494,7 @@
 
       <section class="card donate-card" id="donateCard">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg></span>Donate</h2>
-        <p>Help keep Quran Recite free, ad-free and growing. Choose any amount.</p>
+        <p>Help keep Read Quran free, ad-free and growing. Choose any amount.</p>
         <div id="upiBox" class="upi-box" hidden>
           <h3><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Donate with UPI <span class="note">(India)</span></h3>
           <div class="upi-amounts" id="upiAmounts" role="radiogroup" aria-label="Amount"></div>
@@ -514,7 +514,7 @@
           <button id="donateMonthly"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span>Give monthly</span></button>
         </div>
         <p id="donateMsg" class="note" aria-live="polite"></p>
-        <p class="note">Donations cover the app's running costs. Quran Recite is not a registered charity, so they are not tax-deductible.<span id="lsNote"> Card and PayPal gifts are paid through Lemon Squeezy.</span></p>
+        <p class="note">Donations cover the app's running costs. Read Quran is not a registered charity, so they are not tax-deductible.<span id="lsNote"> Card and PayPal gifts are paid through Lemon Squeezy.</span></p>
       </section>
     </div>
 
@@ -673,7 +673,7 @@
         <button class="more-row" data-setup><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="mr-text"><b>Personalise</b><small>Your goal, prayer times and reminders</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <button class="more-row" id="moreShare"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span class="mr-text"><b>Share the app</b><small>Send it to family and friends</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
         <a class="more-row" href="privacy.html" target="_blank" rel="noopener"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="mr-text"><b>Privacy policy</b><small>What stays on your phone, what an account keeps, your rights</small></span><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></a>
-        <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Quran Recite</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="more-row" data-go="welcome"><span class="mr-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="mr-text"><b>About Read Quran</b><small>What it does, privacy and credits</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
       </nav>
     </div>
 
@@ -915,13 +915,13 @@
       <div class="row"><button id="clockSet" class="primary"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span>Set today's alarms in Clock</span></button></div>
       <p id="clockMsg" class="note" aria-live="polite"></p>
       <details class="settings">
-        <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>One-time setup: the “Quran Recite Alarms” shortcut</summary>
+        <summary><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>One-time setup: the “Read Quran Alarms” shortcut</summary>
         <ol class="steps">
-            <li>Open <b>Shortcuts</b> → <b>+</b> (new shortcut) and name it exactly <b>Quran Recite Alarms</b>.</li>
+            <li>Open <b>Shortcuts</b> → <b>+</b> (new shortcut) and name it exactly <b>Read Quran Alarms</b>.</li>
             <li>Add <b>Split Text</b>: split the <b>Shortcut Input</b> by <b>New Lines</b>.</li>
             <li>Add <b>Repeat with Each</b> item in <b>Split Text</b>.</li>
             <li>Inside the repeat, add the Clock action <b>Create Alarm</b> (search “alarm”): time = <b>Repeat Item</b>, label
-              “Quran Recite”, repeat = never.</li>
+              “Read Quran”, repeat = never.</li>
             <li>Done. Back here, tap <b>Set today's alarms in Clock</b> each day (or after changing reminders).</li>
           </ol>
         <p class="note">Each alarm is for today only; remove rung ones in Clock with Edit. Websites can't set alarms themselves, so this shortcut is the iPhone's own way.</p>

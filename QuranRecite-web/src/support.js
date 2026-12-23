@@ -64,7 +64,7 @@ export function iconFiles(id) {
 // ---- UPI (India): a donation goes straight from the donor's bank to the account behind the UPI ID ----
 // The ID and the name shown come from the build (GitHub variables UPI_ID and UPI_NAME). No fees and nothing to
 // confirm on a server: the app opens the donor's UPI app (or shows a QR code) and says thank you.
-export const UPI = { id: (env.VITE_UPI_ID || '').trim(), name: (env.VITE_UPI_NAME || 'Quran Recite').trim() };
+export const UPI = { id: (env.VITE_UPI_ID || '').trim(), name: (env.VITE_UPI_NAME || 'Read Quran').trim() };
 export const UPI_AMOUNTS = [51, 101, 251, 501];
 
 /** A UPI ID ("virtual payment address"): name@bank. */
@@ -74,7 +74,7 @@ export const validUpi = (id) => /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63
  * The upi://pay link that UPI apps open (NPCI's linking spec): to `id`, shown as `name`, in rupees. amount: a whole
  * number of rupees, or none to let the donor choose. '' when the ID is not a UPI ID.
  */
-export function upiLink({ id, name, amount = null, note = 'Donation to Quran Recite' }) {
+export function upiLink({ id, name, amount = null, note = 'Donation to Read Quran' }) {
   if (!validUpi(id)) return '';
   const p = [['pa', id], ['pn', name || id], ['cu', 'INR'], ['tn', note]];
   if (Number.isInteger(amount) && amount > 0 && amount <= 100000) p.splice(2, 0, ['am', `${amount}.00`]);

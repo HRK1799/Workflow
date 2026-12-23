@@ -1,4 +1,4 @@
-# Quran Recite server: reminder notifications and accounts
+# Read Quran server: reminder notifications and accounts
 
 A Cloudflare Worker that sends the app's salat and water reminders as Web Push notifications when the app is
 closed. Each phone's app sends its next reminders (time, title, text) and its push subscription; a Durable Object
@@ -21,7 +21,7 @@ sign-in for 15 minutes. One Durable Object per account, per passkey and per emai
 3. Note your **Account ID** (Workers & Pages overview, right side).
 4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**:
    `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the ID).
-5. Run the **Deploy Quran Recite web to Pages** workflow (Actions tab → Run workflow), or merge any change.
+5. Run the **Deploy Read Quran web to Pages** workflow (Actions tab → Run workflow), or merge any change.
    It deploys this server, then builds the app with its address.
 
 On iPhone, notifications work for the app opened from the Home Screen (Safari → Share → Add to Home Screen),
@@ -40,11 +40,11 @@ Sign-up codes and password resets are sent with [Resend](https://resend.com). Un
 3. **API Keys → Create API key**, permission "Sending access", for that domain. Copy it (it is shown once).
 4. In GitHub, **Settings → Secrets and variables → Actions**:
    - Secret `RESEND_API_KEY`: the key.
-   - Variable `EMAIL_FROM`: the sender, e.g. `Quran Recite <no-reply@your-domain.com>` (an address on the
+   - Variable `EMAIL_FROM`: the sender, e.g. `Read Quran <no-reply@your-domain.com>` (an address on the
      verified domain).
 5. Run the Pages workflow: it gives both to this server.
 
-To try it before a domain is verified, `EMAIL_FROM` can be `Quran Recite <onboarding@resend.dev>`: Resend then
+To try it before a domain is verified, `EMAIL_FROM` can be `Read Quran <onboarding@resend.dev>`: Resend then
 sends only to the email of your own Resend account.
 
 `node test/email-e2e.mjs` checks the whole flow against `wrangler dev` with a stand-in for Resend (see the file).
@@ -81,7 +81,7 @@ behind the UPI ID, with no fees; nothing passes through this server, and the app
 1. Use a UPI ID on an Indian bank account. For regular donations a free business UPI ID (PhonePe Business, Paytm
    for Business, Google Pay for Business) is safer than a personal one.
 2. In GitHub, **Settings → Secrets and variables → Actions → Variables**: `UPI_ID` (e.g. `name@okhdfcbank`) and
-   `UPI_NAME` (the name donors see, e.g. `Quran Recite`).
+   `UPI_NAME` (the name donors see, e.g. `Read Quran`).
 3. Run the Pages workflow.
 
 UPI is not shown inside the Google Play app: Google Play asks apps that are not registered charities to take

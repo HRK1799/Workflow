@@ -107,9 +107,9 @@ export function initSetup({ returning, reminders, dayFor, showTab, onGoal }) {
     }
     b.disabled = false;
     if (state === 'needs-home-screen') {
-      message = 'Reminders are on. To get them when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Quran Recite from there, and turn notifications on in Reminders.';
+      message = 'Reminders are on. To get them when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Read Quran from there, and turn notifications on in Reminders.';
     } else if (state === 'blocked') {
-      message = 'Reminders are on, but notifications are blocked: allow them in Settings › Notifications › Quran Recite.';
+      message = 'Reminders are on, but notifications are blocked: allow them in Settings › Notifications › Read Quran.';
     } else if (state === 'unsupported' || state === 'not-configured') {
       message = 'Reminders are on. This browser shows them while the app is open.';
     }

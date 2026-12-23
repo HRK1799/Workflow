@@ -44,7 +44,7 @@ export function initSupport({ onChange } = {}) {
     $('profileBtn').classList.toggle('supporter', on);
     $('morePremium').textContent = on ? 'Supporter' : '';
     $('supporterBadge').hidden = !on;
-    $('profilePremiumNote').textContent = on ? 'Thank you for supporting Quran Recite.' : '';
+    $('profilePremiumNote').textContent = on ? 'Thank you for supporting Read Quran.' : '';
 
     // Premium.
     $('premiumState').hidden = !on;

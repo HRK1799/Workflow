@@ -37,5 +37,5 @@ test('Clock alarms: only Easy reminders still ahead today, one per time', () => 
   const a = clockAlarms(at(12).getTime(), settings, () => day);
   assert.deepEqual(a.map((x) => x.time), ['15:30', '15:45', '19:00'], 'Asr, evening adhkar 15 min later, Isha; no Medium water, no "ends in"');
   assert.equal(a[1].label, 'Evening adhkar');
-  assert.equal(shortcutUrl(a), 'shortcuts://run-shortcut?name=Quran%20Recite%20Alarms&input=text&text=15%3A30%0A15%3A45%0A19%3A00');
+  assert.equal(shortcutUrl(a), 'shortcuts://run-shortcut?name=Read%20Quran%20Alarms&input=text&text=15%3A30%0A15%3A45%0A19%3A00');
 });

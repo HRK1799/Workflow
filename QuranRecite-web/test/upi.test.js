@@ -8,9 +8,9 @@ test('UPI IDs', () => {
 });
 
 test('the upi://pay link, with and without an amount', () => {
-  assert.equal(upiLink({ id: 'haroon@ybl', name: 'Quran Recite', amount: 101 }),
-    'upi://pay?pa=haroon%40ybl&pn=Quran%20Recite&am=101.00&cu=INR&tn=Donation%20to%20Quran%20Recite');
-  assert.equal(upiLink({ id: 'haroon@ybl', name: 'Haroon & Co' }), 'upi://pay?pa=haroon%40ybl&pn=Haroon%20%26%20Co&cu=INR&tn=Donation%20to%20Quran%20Recite');
+  assert.equal(upiLink({ id: 'haroon@ybl', name: 'Read Quran', amount: 101 }),
+    'upi://pay?pa=haroon%40ybl&pn=Read%20Quran&am=101.00&cu=INR&tn=Donation%20to%20Read%20Quran');
+  assert.equal(upiLink({ id: 'haroon@ybl', name: 'Haroon & Co' }), 'upi://pay?pa=haroon%40ybl&pn=Haroon%20%26%20Co&cu=INR&tn=Donation%20to%20Read%20Quran');
   assert.equal(upiLink({ id: 'haroon@ybl', name: 'X', amount: 0 }).includes('am='), false);
   assert.equal(upiLink({ id: 'haroon@ybl', name: 'X', amount: 2.5 }).includes('am='), false);
   assert.equal(upiLink({ id: 'not-an-id', name: 'X' }), '');

@@ -188,8 +188,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     const text = {
       on: '✓ Notifications are on for this phone.',
       off: 'Notifications are off. Turn them on to get reminders when the app is closed.',
-      blocked: 'Notifications are blocked: allow them in Settings › Notifications › Quran Recite.',
-      'needs-home-screen': 'To get reminders when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Quran Recite from your Home Screen, then turn notifications on here.',
+      blocked: 'Notifications are blocked: allow them in Settings › Notifications › Read Quran.',
+      'needs-home-screen': 'To get reminders when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Read Quran from your Home Screen, then turn notifications on here.',
       unsupported: 'This browser cannot show notifications; reminders show while the app is open.',
       'not-configured': 'Reminder notifications are not set up on this site yet; reminders show while the app is open.',
     }[state];

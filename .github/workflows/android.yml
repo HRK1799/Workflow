@@ -1,10 +1,10 @@
-# Builds Quran Recite for Android (QuranRecite-android): a Trusted Web Activity that opens the live site, so web
+# Builds Read Quran for Android (QuranRecite-android): a Trusted Web Activity that opens the live site, so web
 # updates reach Android without a new app. Rebuild only when the Android project itself changes.
 # Output: a signed .aab for Google Play and a signed .apk for testing, as run artifacts (without the upload key:
 # a debug .apk for testing only).
 # Secrets (the Play upload key; never in the repository): ANDROID_KEYSTORE_BASE64 (the .jks file, base64),
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them the build is unsigned.
-name: Build Quran Recite Android
+name: Build Read Quran Android
 
 on:
   push:
@@ -56,7 +56,7 @@ jobs:
       - name: Summary
         run: |
           {
-            echo "### Quran Recite Android, version code ${{ github.run_number }}"
+            echo "### Read Quran Android, version code ${{ github.run_number }}"
             if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
               echo "Signed with the upload key. Upload the .aab to Google Play (Release > Production or Testing)."
             else

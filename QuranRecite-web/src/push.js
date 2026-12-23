@@ -28,7 +28,7 @@ export async function pushState() {
 /** Asks for permission (call from a tap) and subscribes. */
 export async function enablePush() {
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') throw new Error('Notifications were not allowed. You can allow them in Settings › Notifications › Quran Recite.');
+  if (permission !== 'granted') throw new Error('Notifications were not allowed. You can allow them in Settings › Notifications › Read Quran.');
   const reg = (await registerWorker()) ?? (await navigator.serviceWorker.ready);
   await navigator.serviceWorker.ready;
   const existing = await reg.pushManager.getSubscription();
