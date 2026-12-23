@@ -24,7 +24,7 @@ $('dSignInForm').onsubmit = async (e) => {
   try { lastPassword = $('dPassword').value; await signInEmail($('dEmail').value.trim(), lastPassword); $('dPassword').value = ''; await start(); } catch (err) { $('dSignInMsg').textContent = `${cap(err.message)}.`; }
 };
 $('dPasskey').onclick = async () => {
-  $('dSignInMsg').textContent = 'Choose your Quran Recite passkey…';
+  $('dSignInMsg').textContent = 'Choose your Read Quran passkey…';
   try { await signIn(); await start(); } catch (err) { $('dSignInMsg').textContent = `${cap(err.message)}.`; }
 };
 $('dSignOut').onclick = () => { signOut(); me = null; $('dSignInMsg').textContent = ''; showOnly('dSignIn'); };

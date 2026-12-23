@@ -1,4 +1,4 @@
-// Quran Recite: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
+// Read Quran: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
 // reports what it heard. After a take of a chosen ayah, the correction log comes only from Quran Lab's documented
 // feedback engine (feedback/engine.js, proven by the engine vectors), worded as what was heard against what the ayah
 // has. Takes and recordings are kept on the phone, where the voice changer (studio.js) modifies them.

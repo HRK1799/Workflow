@@ -134,7 +134,7 @@ export function initAdhkar({ dayFor, onAlarmSettings, beforePlay }) {
     if (!('mediaSession' in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({ title: `${session.title} · ${st.i + 1} of ${list.length}`,
-        artist: session.artist, album: 'Quran Recite', artwork: [{ src: new URL(`${import.meta.env.BASE_URL}icon-512.png`, location.origin).href, sizes: '512x512', type: 'image/png' }] });
+        artist: session.artist, album: 'Read Quran', artwork: [{ src: new URL(`${import.meta.env.BASE_URL}icon-512.png`, location.origin).href, sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.setActionHandler('nexttrack', st.i < list.length - 1 ? () => { go(st.i + 1); playCurrent(); } : null);
       navigator.mediaSession.setActionHandler('previoustrack', st.i > 0 ? () => { go(st.i - 1); playCurrent(); } : null);
     } catch { /* not supported */ }
@@ -163,7 +163,7 @@ export function initAdhkar({ dayFor, onAlarmSettings, beforePlay }) {
    * Plays any list of reader items (readerlist.js). title: shown at the top; source: { label, name, url } for the
    * line at the bottom; artist: for the lock screen. Opened from a tap, so autoplay may start the sound.
    */
-  function openList({ title, items, source, artist = 'Quran Recite' }, { autoplay = false } = {}) {
+  function openList({ title, items, source, artist = 'Read Quran' }, { autoplay = false } = {}) {
     if (!items.length) return;
     pause();
     st.set = '';

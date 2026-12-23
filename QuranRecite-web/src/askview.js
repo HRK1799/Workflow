@@ -69,7 +69,7 @@ export function initAsk({ onBadge = () => {} } = {}) {
     if (m.bio) li.append(el('p', 'mufti-bio', m.bio));
     const v = el('p', 'mufti-verified');
     v.innerHTML = icon('shield');
-    v.append(m.verified.length ? `Verified: ${CHECKS.filter(([k]) => m.verified.includes(k)).map(([, n]) => n.replace(' checked', '').toLowerCase()).join(', ')}` : 'Added by Quran Recite');
+    v.append(m.verified.length ? `Verified: ${CHECKS.filter(([k]) => m.verified.includes(k)).map(([, n]) => n.replace(' checked', '').toLowerCase()).join(', ')}` : 'Added by Read Quran');
     li.append(v);
     return li;
   }

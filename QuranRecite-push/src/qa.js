@@ -405,9 +405,9 @@ export async function qaRoutes(h) {
       const asker = await store(`user:${q.uid}`).get('account');
       if (asker?.email && asker.emailVerified && env.RESEND_API_KEY) {
         await sendEmail(env, asker.email, {
-          subject: 'Your question has been answered · Quran Recite',
-          text: `Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name}` : ''},\n\nA mufti has answered your question "${after.title}". Open Quran Recite › Ask a Mufti to read or hear the answer.\n\nQuran Recite`,
-          html: `<p>Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name.replace(/[<>&"]/g, '')}` : ''},</p><p>A mufti has answered your question. Open <b>Quran Recite › Ask a Mufti</b> to read or hear the answer.</p><p>Quran Recite</p>`,
+          subject: 'Your question has been answered · Read Quran',
+          text: `Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name}` : ''},\n\nA mufti has answered your question "${after.title}". Open Read Quran › Ask a Mufti to read or hear the answer.\n\nRead Quran`,
+          html: `<p>Assalamu alaikum${asker.profile?.name ? ` ${asker.profile.name.replace(/[<>&"]/g, '')}` : ''},</p><p>A mufti has answered your question. Open <b>Read Quran › Ask a Mufti</b> to read or hear the answer.</p><p>Read Quran</p>`,
         }).catch(() => {});
       }
       return thread(after, 'mufti');

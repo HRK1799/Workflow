@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quran Recite as a Trusted Web Activity (androidbrowserhelper). -->
+<!-- Read Quran as a Trusted Web Activity (androidbrowserhelper). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />

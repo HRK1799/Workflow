@@ -145,7 +145,7 @@ async function cardImage(p, url) {
   const qs = 300;
   drawQR(ctx, url, x + w - qs - 40, y + h - qs - 40, qs);
   ctx.fillStyle = '#6B625D'; ctx.font = '500 30px system-ui, sans-serif';
-  wrapText(ctx, 'Scan for this card on any phone. Made with Quran Recite.', left, y + h - 200, w - qs - 140, 40, 3);
+  wrapText(ctx, 'Scan for this card on any phone. Made with Read Quran.', left, y + h - 200, w - qs - 140, 40, 3);
   return new Promise((res) => c.toBlob(res, 'image/png'));
 }
 
@@ -240,7 +240,7 @@ export function initProfile({ onChange }) {
     try { await afterSignIn(await register(name)); say('authMsg', ''); } catch (err) { say('authMsg', sentence(err.message), 'error'); }
   };
   $('signInBtn').onclick = async () => {
-    say('authMsg', 'Choose your Quran Recite passkey…');
+    say('authMsg', 'Choose your Read Quran passkey…');
     try { await afterSignIn(await signIn()); say('authMsg', ''); } catch (err) { say('authMsg', sentence(err.message), 'error'); }
   };
 

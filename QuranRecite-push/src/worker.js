@@ -1,4 +1,4 @@
-// Quran Recite push server (Cloudflare Worker + Durable Objects). The app sends each phone's next reminders (time,
+// Read Quran push server (Cloudflare Worker + Durable Objects). The app sends each phone's next reminders (time,
 // title, text; never a location) and its push subscription; a Durable Object per phone sets an alarm for the next
 // one and sends it as an encrypted Web Push. The VAPID key pair is made on first use and kept in a Durable Object.
 import { DurableObject } from 'cloudflare:workers';
@@ -263,7 +263,7 @@ async function accountRoutes(request, env, path, headers) {
     const challenge = b64u(crypto.getRandomValues(new Uint8Array(32)));
     const token = await signToken(secret, { kind: 'register', uid, name, challenge, origin, exp: now + 5 * 60000 });
     return json({ token, options: {
-      challenge, rp: { id: rpId, name: 'Quran Recite' }, user: { id: uid, name, displayName: name },
+      challenge, rp: { id: rpId, name: 'Read Quran' }, user: { id: uid, name, displayName: name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
       attestation: 'none', timeout: 120000,
@@ -341,7 +341,7 @@ async function accountRoutes(request, env, path, headers) {
     const token = await signToken(secret, { kind: 'addkey', uid, challenge, origin, exp: now + 5 * 60000 });
     const name = account.email || account.profile.name;
     return json({ token, options: {
-      challenge, rp: { id: rpId, name: 'Quran Recite' }, user: { id: uid, name, displayName: account.profile.name },
+      challenge, rp: { id: rpId, name: 'Read Quran' }, user: { id: uid, name, displayName: account.profile.name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
       excludeCredentials: Object.keys(account.creds ?? {}).map((id) => ({ type: 'public-key', id })),

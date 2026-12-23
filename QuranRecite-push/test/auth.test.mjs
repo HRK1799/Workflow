@@ -44,7 +44,7 @@ test('the email holds the code, and is sent with Resend; without a key it says e
   assert.match(m.html, /Haroon &lt;b&gt;/);
   await assert.rejects(sendEmail({}, 'a@b.co', m), /not set up/);
   let sent = null;
-  await sendEmail({ RESEND_API_KEY: 'k', EMAIL_FROM: 'Quran Recite <no-reply@x.app>' }, 'a@b.co', m, async (url, o) => { sent = { url, ...o }; return { ok: true }; });
+  await sendEmail({ RESEND_API_KEY: 'k', EMAIL_FROM: 'Read Quran <no-reply@x.app>' }, 'a@b.co', m, async (url, o) => { sent = { url, ...o }; return { ok: true }; });
   assert.equal(sent.url, 'https://api.resend.com/emails');
   assert.equal(sent.headers.authorization, 'Bearer k');
   assert.deepEqual(JSON.parse(sent.body).to, ['a@b.co']);

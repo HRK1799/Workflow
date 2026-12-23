@@ -117,8 +117,8 @@ export function clockAlarms(now, settings, days) {
     .filter((a) => !seen.has(a.time) && seen.add(a.time));
 }
 
-/** Runs the user's "Quran Recite Alarms" shortcut with one alarm time per line (Apple's run-shortcut URL scheme). */
-export const SHORTCUT_NAME = 'Quran Recite Alarms';
+/** Runs the user's "Read Quran Alarms" shortcut with one alarm time per line (Apple's run-shortcut URL scheme). */
+export const SHORTCUT_NAME = 'Read Quran Alarms';
 export const shortcutUrl = (alarms, name = SHORTCUT_NAME) =>
   `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(alarms.map((a) => a.time).join('\n'))}`;
 

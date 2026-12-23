@@ -1,4 +1,4 @@
-// Quran Recite's service worker: shows pushed reminders and opens the app's reminder screen when one is tapped.
+// Read Quran's service worker: shows pushed reminders and opens the app's reminder screen when one is tapped.
 // It caches nothing, so the app is always the latest version.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -6,7 +6,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let r = {};
   try { r = e.data ? e.data.json() : {}; } catch { r = { title: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(r.title || 'Quran Recite', {
+  e.waitUntil(self.registration.showNotification(r.title || 'Read Quran', {
     body: r.body || '', tag: r.tag || undefined, renotify: Boolean(r.tag), data: r,
   }));
 });

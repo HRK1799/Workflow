@@ -157,7 +157,7 @@ export function initTafseer({ reciter }) {
     $('tfPlay').setAttribute('aria-label', play.on ? 'Pause' : 'Play');
     for (const li of $('tfList').children) li.classList.toggle('now', Number(li.dataset.i) === play.i);
     if ('mediaSession' in navigator && r) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: `${SURAHS[st.surah - 1][0]} ${st.surah}:${r.aya}`, artist: `Tafseer · ${tafsirById(st.source).name}`, album: 'Quran Recite' }); } catch { /* not supported */ }
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: `${SURAHS[st.surah - 1][0]} ${st.surah}:${r.aya}`, artist: `Tafseer · ${tafsirById(st.source).name}`, album: 'Read Quran' }); } catch { /* not supported */ }
     }
   }
   function halt() {
