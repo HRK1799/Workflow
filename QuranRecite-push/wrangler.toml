@@ -6,6 +6,10 @@ compatibility_date = "2026-11-01"
 # The app's addresses allowed to use this server (comma-separated).
 ALLOWED_ORIGINS = "https://hrk1799.github.io,http://localhost:5173"
 
+# The nightly backup of accounts and questions to R2 (02:17 India time, IST; needs R2).
+[triggers]
+crons = ["47 20 * * *"]
+
 [[durable_objects.bindings]]
 name = "PHONES"
 class_name = "Phone"
@@ -14,6 +18,16 @@ class_name = "Phone"
 name = "ACCOUNTS"
 class_name = "Account"
 
+[[durable_objects.bindings]]
+name = "DESK"
+class_name = "Desk"
+
+# Voice notes and files for Ask a Mufti, in Cloudflare R2. The Pages workflow adds this binding when the
+# R2_ENABLED variable is "true" (R2 has to be turned on in the Cloudflare dashboard first):
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "quran-recite-files"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phone"]
@@ -21,3 +35,7 @@ new_sqlite_classes = ["Phone"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Account"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Desk"]

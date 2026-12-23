@@ -139,7 +139,7 @@ export function validateMasjid(f) {
 export function noteText(f) {
   const jumuah = { yes: 'yes', no: 'no' }[f.jumuah] ?? 'not sure';
   return [
-    `Missing ${f.kind === 'Musalla' ? 'musalla (prayer room)' : 'masjid (mosque)'} reported in the Quran Recite app.`,
+    `Missing ${f.kind === 'Musalla' ? 'musalla (prayer room)' : 'masjid (mosque)'} reported in the Read Quran app.`,
     `Name: ${f.name.trim()}`,
     `Jumu'ah prayer: ${jumuah}`,
     f.details?.trim() ? `Details: ${f.details.trim()}` : null,

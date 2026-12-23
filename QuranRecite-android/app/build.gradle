@@ -1,4 +1,4 @@
-// Quran Recite for Android: a Trusted Web Activity. The app opens the live site (https://hrk1799.github.io/Workflow/)
+// Read Quran for Android: a Trusted Web Activity. The app opens the live site (https://hrk1799.github.io/Workflow/)
 // full screen in Chrome, so every update to the website is on Android at once. Rebuild only when the name, icon,
 // colours or Android settings change.
 plugins {
@@ -24,7 +24,7 @@ android {
         manifestPlaceholders = [
             hostName: site,
             defaultUrl: startUrl,
-            launcherName: 'Quran Recite',
+            launcherName: 'Read Quran',
         ]
         // Digital Asset Links: the site's /.well-known/assetlinks.json names this app back, so Chrome shows it
         // without an address bar.

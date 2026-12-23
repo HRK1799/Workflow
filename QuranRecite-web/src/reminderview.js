@@ -188,8 +188,8 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     const text = {
       on: '✓ Notifications are on for this phone.',
       off: 'Notifications are off. Turn them on to get reminders when the app is closed.',
-      blocked: 'Notifications are blocked: allow them in Settings › Notifications › Quran Recite.',
-      'needs-home-screen': 'To get reminders when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Quran Recite from your Home Screen, then turn notifications on here.',
+      blocked: 'Notifications are blocked: allow them in Settings › Notifications › Read Quran.',
+      'needs-home-screen': 'To get reminders when the app is closed: tap Share ⬆ in Safari → “Add to Home Screen”, open Read Quran from your Home Screen, then turn notifications on here.',
       unsupported: 'This browser cannot show notifications; reminders show while the app is open.',
       'not-configured': 'Reminder notifications are not set up on this site yet; reminders show while the app is open.',
     }[state];
@@ -384,7 +384,14 @@ export function initReminders({ dayFor, reciteAyah, onAdhkar }) {
     changed();
   }
 
-  return { sync, open, renderWater, openSettings, apply, pushState };
+  /** For the bell: reminders of the last `pastHours` and of the next `nextHours`. */
+  function around(now = Date.now(), pastHours = 12, nextHours = 24) {
+    const days = (d) => dayFor(d) ?? { prayers: [] };
+    const past = buildSchedule(now - pastHours * 3600000, settings, days, pastHours).filter((r) => r.at <= now);
+    const next = schedule(now).filter((r) => r.at <= now + nextHours * 3600000);
+    return { past, next, any: settings.salat.on || settings.water.on || settings.adhkar?.on };
+  }
+  return { sync, open, renderWater, openSettings, apply, pushState, around };
 }
 
 export const isIPhone = isIOS;

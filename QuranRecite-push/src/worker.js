@@ -1,4 +1,4 @@
-// Quran Recite push server (Cloudflare Worker + Durable Objects). The app sends each phone's next reminders (time,
+// Read Quran push server (Cloudflare Worker + Durable Objects). The app sends each phone's next reminders (time,
 // title, text; never a location) and its push subscription; a Durable Object per phone sets an alarm for the next
 // one and sends it as an encrypted Web Push. The VAPID key pair is made on first use and kept in a Durable Object.
 import { DurableObject } from 'cloudflare:workers';
@@ -7,6 +7,8 @@ import { verifyRegistration, verifyAuthentication } from './webauthn.js';
 import { signToken, readToken, newSecret } from './tokens.js';
 import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
+import { qaRoutes, deskClient, DeskStore } from './qa.js';
+import { runBackup } from './backup.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -14,7 +16,7 @@ const MAX_AHEAD_MS = 7 * 24 * 3600000;
 
 function cors(origin, env) {
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
-  return allowed.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', vary: 'origin' } : null;
+  return allowed.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type, authorization, x-file-name', vary: 'origin' } : null;
 }
 const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { ...headers, 'content-type': 'application/json' } });
 
@@ -39,7 +41,7 @@ const MAX_PHOTO = 150_000;
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const CARD_FIELDS = ['name', 'photo', 'bloodGroup', 'age', 'phone', 'emergency', 'medical', 'place'];
 const text = (v, n) => String(v ?? '').trim().slice(0, n);
-/** A phone number as typed (+92 300 1234567), or '' for none; throws when it is not a phone number. */
+/** A phone number as typed (+91 98765 43210), or '' for none; throws when it is not a phone number. */
 function phone(v, what = 'the phone number') {
   const p = text(v, 24);
   if (p && !/^\+?[0-9][0-9 ()-]{5,22}$/.test(p)) throw new Error(`${what} should be digits, with + and the country code`);
@@ -132,10 +134,18 @@ async function accountRoutes(request, env, path, headers) {
   const session = async () => {
     const p = await readToken(secret, (request.headers.get('authorization') || '').replace(/^Bearer /, ''), 'session');
     if (!p) throw Object.assign(new Error('please sign in again'), { status: 401 });
+    if ((await store(`user:${p.uid}`).get('account'))?.disabled) throw Object.assign(new Error('this account has been disabled; contact the app\'s admin'), { status: 403 });
     return p.uid;
   };
+  // The admin's list of users: kept up to date when someone signs in or opens the app.
+  const touch = (uid, a) => deskClient(env)?.touchUser({ uid, name: a.profile?.name, email: a.email, kind: a.pw ? 'email' : 'passkey', created: a.created, seen: now }).catch(() => {});
   const sessionFor = (uid) => signToken(secret, { kind: 'session', uid, exp: now + 30 * 24 * 3600000 });
-  const signedIn = async (uid, account) => json({ session: await sessionFor(uid), id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
+  const signedIn = async (uid, account) => {
+    if (account.disabled) throw fail('this account has been disabled; contact the app\'s admin', 403);
+    await touch(uid, account);
+    return signedInJson(uid, account);
+  };
+  const signedInJson = async (uid, account) => json({ session: await sessionFor(uid), id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
   // Email accounts: 'email:<address>' points to its user, like 'cred:<id>' for a passkey.
   const byEmail = async (raw) => {
     const email = normEmail(raw);
@@ -239,6 +249,7 @@ async function accountRoutes(request, env, path, headers) {
     if (!account) throw fail('that code is not right');
     await useCode(uid, user, account, 'reset', body.code);
     account.pw = await hashPassword(String(body.password));
+    account.mustChange = false;
     account.emailVerified = true; // the code reached this inbox
     account.fails = 0; delete account.lockUntil;
     await user.put('account', account);
@@ -252,7 +263,7 @@ async function accountRoutes(request, env, path, headers) {
     const challenge = b64u(crypto.getRandomValues(new Uint8Array(32)));
     const token = await signToken(secret, { kind: 'register', uid, name, challenge, origin, exp: now + 5 * 60000 });
     return json({ token, options: {
-      challenge, rp: { id: rpId, name: 'Quran Recite' }, user: { id: uid, name, displayName: name },
+      challenge, rp: { id: rpId, name: 'Read Quran' }, user: { id: uid, name, displayName: name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
       attestation: 'none', timeout: 120000,
@@ -294,6 +305,7 @@ async function accountRoutes(request, env, path, headers) {
     const problem = passwordProblem(body.password);
     if (problem) throw fail(problem);
     account.pw = await hashPassword(String(body.password));
+    account.mustChange = false; // a mufti's first password, given by the admin, is now their own
     await user.put('account', account);
     return json({ ok: true, profile: accountView(account) }, 200, headers);
   }
@@ -329,7 +341,7 @@ async function accountRoutes(request, env, path, headers) {
     const token = await signToken(secret, { kind: 'addkey', uid, challenge, origin, exp: now + 5 * 60000 });
     const name = account.email || account.profile.name;
     return json({ token, options: {
-      challenge, rp: { id: rpId, name: 'Quran Recite' }, user: { id: uid, name, displayName: account.profile.name },
+      challenge, rp: { id: rpId, name: 'Read Quran' }, user: { id: uid, name, displayName: account.profile.name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
       excludeCredentials: Object.keys(account.creds ?? {}).map((id) => ({ type: 'public-key', id })),
@@ -353,13 +365,17 @@ async function accountRoutes(request, env, path, headers) {
     const user = store(`user:${uid}`);
     const account = await user.get('account');
     if (!account) throw Object.assign(new Error('this account no longer exists'), { status: 401 });
-    if (request.method === 'GET') return json({ id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers);
+    if (request.method === 'GET') { await touch(uid, account); return json({ id: uid, profile: accountView(account), premium: premiumView(account.premium, now) }, 200, headers); }
     if (request.method === 'PUT') {
       account.profile = { ...account.profile, ...cleanProfile(body) };
       await user.put('account', account);
+      await touch(uid, account);
       return json({ profile: accountView(account) }, 200, headers);
     }
     if (request.method === 'DELETE') {
+      // Their questions and files go too (an answer to a question is the asker's to keep or delete).
+      const desk = deskClient(env);
+      if (desk) { for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key); await desk.dropUser(uid); }
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
@@ -382,8 +398,17 @@ async function accountRoutes(request, env, path, headers) {
 }
 
 export default {
+  /** The nightly backup (the cron in wrangler.toml). */
+  async scheduled(event, env, ctx) { ctx.waitUntil(runBackup(env, Date.now())); },
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/billing/webhook' && request.method === 'POST') return billingWebhook(request, env);
+    // A file of Ask a Mufti, opened by <img>, <audio> or a link (no Origin header): its signed, short-lived address
+    // is the permission, so it comes before the CORS check.
+    if (new URL(request.url).pathname === '/qa/file' && request.method === 'GET') {
+      const store = (name) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(name));
+      const secret = fromB64u(await store('server-secret').secret());
+      return (await qaRoutes({ request, env, path: '/qa/file', headers: {}, store, secret, now: Date.now(), sessionUid: async () => null }));
+    }
     const headers = cors(request.headers.get('origin') || '', env);
     if (!headers) return new Response('origin not allowed', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -391,6 +416,18 @@ export default {
     try {
       if (path.startsWith('/auth/') || path === '/me' || path.startsWith('/me/') || path === '/sync') {
         const r = await accountRoutes(request, env, path, headers);
+        if (r) return r;
+      }
+      if (path.startsWith('/qa/') || path.startsWith('/admin/')) {
+        const store = (name) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(name));
+        const secret = fromB64u(await store('server-secret').secret());
+        const sessionUid = async () => {
+          const p = await readToken(secret, (request.headers.get('authorization') || '').replace(/^Bearer /, ''), 'session');
+          if (!p) throw Object.assign(new Error('please sign in again'), { status: 401 });
+          if ((await store(`user:${p.uid}`).get('account'))?.disabled) throw Object.assign(new Error('this account has been disabled; contact the app\'s admin'), { status: 403 });
+          return p.uid;
+        };
+        const r = await qaRoutes({ request, env, path, headers, store, secret, now: Date.now(), sessionUid });
         if (r) return r;
       }
       if (path === '/vapid' && request.method === 'GET') {
@@ -462,5 +499,15 @@ export class Account extends DurableObject {
     let s = await this.ctx.storage.get('secret');
     if (!s) { s = newSecret(); await this.ctx.storage.put('secret', s); }
     return s;
+  }
+}
+
+/** Ask a Mufti: the questions, their threads, the muftis and the uploads, in SQLite (see qa.js). */
+export class Desk extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.store = new DeskStore(ctx.storage.sql); }
+  /** One of DeskStore's methods: { ok } or { err, status }, as errors lose their status on the way back. */
+  run(name, args) {
+    if (typeof this.store[name] !== 'function' || ['constructor', 'all', 'one', 'sql'].includes(name)) return { err: 'no such action', status: 400 };
+    try { return { ok: this.store[name](...args) }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; }
   }
 }

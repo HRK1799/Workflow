@@ -1,4 +1,4 @@
-# Quran Recite (Android)
+# Read Quran (Android)
 
 The Android app is a **Trusted Web Activity**: it opens the live web app, https://hrk1799.github.io/Workflow/,
 full screen in Chrome. There is one app to maintain. Every change merged to `QuranRecite-web` is on Android
@@ -11,7 +11,7 @@ Android settings.
 ## Build
 
 GitHub Actions (`.github/workflows/android.yml`) builds on every push that changes this folder, or by hand
-from Actions › Build Quran Recite Android › Run workflow. The run's artifact holds:
+from Actions › Build Read Quran Android › Run workflow. The run's artifact holds:
 
 - `app-release.aab`: upload this to Google Play.
 - `app-release.apk`: install it on a phone to test.

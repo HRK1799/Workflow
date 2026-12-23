@@ -1,4 +1,4 @@
-// Quran Recite: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
+// Read Quran: runs Quran Lab's TajweedFormer model in the learner's browser. The SDK hears the recitation and
 // reports what it heard. After a take of a chosen ayah, the correction log comes only from Quran Lab's documented
 // feedback engine (feedback/engine.js, proven by the engine vectors), worded as what was heard against what the ayah
 // has. Takes and recordings are kept on the phone, where the voice changer (studio.js) modifies them.
@@ -19,6 +19,10 @@ import { initMasjids } from './masjidview.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
+import { initNav } from './nav.js';
+import { initTafseer } from './tafsirview.js';
+import { initAsk } from './askview.js';
+import { initBell } from './bellview.js';
 import { installIcons, setIcon } from './icons.js';
 import { initAdhkar } from './adhkarview.js';
 import { shareApp } from './share.js';
@@ -332,28 +336,37 @@ const adhkarPage = initAdhkarPage({
   listen: (list, opts) => adhkar.openList(list, opts), // adhkar: the reader, set up below
   reciter: () => $('reciter').value,
 });
-const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'masjids', 'qibla', 'reminders', 'support', 'more'];
+const TABS = ['home', 'welcome', 'profile', 'recite', 'dhikr', 'adhkar', 'tafseer', 'ask', 'prayer', 'settings', 'masjids', 'qibla', 'reminders', 'support', 'more'];
 // Pages reached from More: the tab bar keeps More lit and the top bar shows a back button.
-const UNDER_MORE = ['adhkar', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const UNDER_MORE = ['adhkar', 'tafseer', 'reminders', 'settings', 'masjids', 'qibla', 'profile', 'support', 'welcome'];
+const tafseer = initTafseer({ reciter: () => $('reciter').value });
+let bell = null; // the notifications bell, set up once reminders are
+const ask = initAsk({ onBadge: (n, list) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; $('tabAskDot').hidden = !n; bell?.setAnswers(list); } });
 let home = null;
-function showTab(name) {
+let nav = null; // going back (nav.js), set up once the first page is shown
+let shown = '';
+function showTab(name, { fromHistory = false } = {}) {
   if (name === 'today') name = 'home'; // the old Today tab is now part of Home
+  if (nav && !fromHistory && name !== shown) nav.pushed(name);
+  shown = name;
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
   $('progress').hidden = name !== 'recite';
-  const lit = UNDER_MORE.includes(name) ? 'more' : name;
+  const lit = UNDER_MORE.includes(name) ? 'more' : name === 'prayer' ? 'home' : name;
   for (const b of document.querySelectorAll('.tabbar button')) {
     if (b.dataset.tab === lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  $('backBtn').hidden = !UNDER_MORE.includes(name);
+  $('backBtn').hidden = name === 'home'; // every page but Home has a way back
   document.body.dataset.tab = name;
   store.set('tab', name);
   if (name === 'home') home?.render();
   if (name === 'dhikr') dhikr.show();
   if (name === 'adhkar') adhkarPage.show();
+  if (name === 'tafseer') tafseer.show();
+  if (name === 'ask') ask.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
-$('backBtn').onclick = () => showTab('more');
+$('backBtn').onclick = () => nav ? nav.back(shown) : showTab(UNDER_MORE.includes(shown) ? 'more' : 'home');
 function goTo_(tab, anchor) {
   showTab(tab);
   if (anchor) requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
@@ -362,6 +375,14 @@ for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => goTo_(
 $('moreShare').onclick = () => shareApp();
 $('brand').onclick = () => showTab('home');
 $('profileBtn').onclick = () => showTab('profile');
+// The Daily Ayah, from the top bar: a sheet over the page; going on to practise it closes the sheet.
+const closeDaily = () => { $('dailySheet').hidden = true; document.body.classList.remove('sheet-open'); };
+$('dailyBtn').onclick = () => { $('dailySheet').hidden = false; document.body.classList.add('sheet-open'); };
+$('dailyClose').onclick = closeDaily;
+$('dailySheet').addEventListener('click', (e) => { if (e.target === $('dailySheet')) closeDaily(); });
+$('dailyPractise').addEventListener('click', closeDaily);
+$('settingsReading').onclick = () => { showTab('recite'); $('readingBtn').click(); };
+$('openTafseer').onclick = () => { const c = chosen(); tafseer.open(c.surah, c.ayah); showTab('tafseer'); };
 
 /** Moves to an ayah (surah and ayah numbers). */
 function goTo(surah, ayah) {
@@ -628,6 +649,8 @@ const returning = !firstVisit && !hadSetup; // used the app before first-run set
 store.set('seenLanding', '1');
 const lastTab = store.get('tab', 'home') === 'today' ? 'home' : store.get('tab', 'home');
 showTab(firstVisit ? 'welcome' : (TABS.includes(lastTab) && lastTab !== 'welcome' ? lastTab : 'home'));
+nav = initNav({ showTab, fallback: (page) => (UNDER_MORE.includes(page) ? 'more' : 'home') });
+nav.first(shown);
 today = initToday({
   openAyah: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   play: (button, surah, ayah, reciter) => playOn(button, (done) => playUrl(ayahAudioUrl(reciter, surah, ayah), done)),
@@ -657,9 +680,21 @@ profile = initProfile({
     // Synced data or a new profile: refresh everything that reads it.
     if (RECITERS.some(([id]) => id === store.get('reciter'))) $('reciter').value = store.get('reciter');
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
-    support?.render(); home?.render();
+    support?.render(); home?.render(); ask.check();
   },
 });
+bell = initBell({
+  reminders,
+  refreshAnswers: async () => { await ask.check(); return null; },
+  go: (where, detail) => {
+    if (where === 'ask') { showTab('ask'); if (detail) ask.open(detail); }
+    else if (where === 'prayer') showTab('prayer');
+    else if (where === 'water') goTo_('reminders', 'waterCard');
+    else if (where === 'adhkar') showTab('adhkar');
+    else showTab('reminders');
+  },
+});
+ask.check(); // a new answer shows on the bell, the Ask tab and More
 support = initSupport({ onChange: () => profile.render() });
 home = initHome({
   dayFor: (d) => today.dayFor(d),
@@ -669,12 +704,13 @@ home = initHome({
   recite: (surah, ayah) => { goTo(surah, ayah); showTab('recite'); },
   open: (id, set) => {
     if (id === 'adhkar') adhkar.open(set);
-    else if (id === 'review') goTo_('home', 'reviewCard');
+    else if (id === 'review') goTo_('recite', 'reviewCard');
     else if (id === 'goal') showTab('recite');
     else if (id === 'water') goTo_('reminders', 'waterCard');
   },
   onWater: () => reminders.renderWater?.(),
-  onLocation: () => { goTo_('home', 'prayerCard'); $('useLocation').click(); },
+  onLocation: () => { showTab('settings'); $('useLocation').click(); },
+  onPrayer: () => showTab('prayer'),
 });
 onLocation(() => home.render());
 setup = initSetup({

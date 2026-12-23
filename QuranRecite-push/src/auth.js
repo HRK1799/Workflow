@@ -57,14 +57,14 @@ export async function checkCode(kept, uid, purpose, code, now = Date.now()) {
 
 /** The email for a code (plain text and simple HTML). purpose: 'verify' or 'reset'. */
 export function codeEmail(code, purpose, name = '') {
-  const what = purpose === 'reset' ? 'reset your Quran Recite password' : 'verify your email for Quran Recite';
-  const subject = purpose === 'reset' ? `${code} is your Quran Recite password reset code` : `${code} is your Quran Recite verification code`;
+  const what = purpose === 'reset' ? 'reset your Read Quran password' : 'verify your email for Read Quran';
+  const subject = purpose === 'reset' ? `${code} is your Read Quran password reset code` : `${code} is your Read Quran verification code`;
   const hello = name ? `Assalamu alaikum ${name},` : 'Assalamu alaikum,';
-  const text = `${hello}\n\nYour code to ${what} is:\n\n${code}\n\nIt works for 15 minutes. If you did not ask for it, you can ignore this email.\n\nQuran Recite`;
+  const text = `${hello}\n\nYour code to ${what} is:\n\n${code}\n\nIt works for 15 minutes. If you did not ask for it, you can ignore this email.\n\nRead Quran`;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const html = `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#17261E"><p>${esc(hello)}</p><p>Your code to ${what} is:</p>`
     + `<p style="font-size:32px;font-weight:700;letter-spacing:8px;background:#E3F2EA;color:#1D6B45;padding:16px;text-align:center;border-radius:12px">${code}</p>`
-    + '<p>It works for 15 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#5E6E65">Quran Recite</p></div>';
+    + '<p>It works for 15 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#5E6E65">Read Quran</p></div>';
   return { subject, text, html };
 }
 

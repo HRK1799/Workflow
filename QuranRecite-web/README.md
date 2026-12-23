@@ -1,4 +1,4 @@
-# Quran Recite (web)
+# Read Quran (web)
 
 A minimal Vite page on Quran Lab's TajweedFormer SDK (`@quran-lab/tajweedformer` 4.0.2). The SDK runs the model in
 the learner's browser and reports what it heard; this page shows that output and judges nothing.

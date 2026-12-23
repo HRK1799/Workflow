@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2E8B57" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1A15" media="(prefers-color-scheme: dark)">
+  <title>Mufti desk · Read Quran</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="desk">
+  <!-- The Mufti desk: muftis answer the questions asked in the app; the admin adds and checks the muftis. -->
+  <header class="topbar">
+    <a class="brand" href="./"><img class="brand-logo" src="/icon.svg" alt=""><span>Mufti desk</span></a>
+    <button id="dSignOut" class="link-like" hidden><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+  </header>
+  <main class="desk-main">
+    <section class="card auth-card" id="dSignIn" hidden>
+      <div class="auth-hero">
+        <span class="auth-logo"><img src="/icon.svg" alt=""></span>
+        <h2>Mufti desk</h2>
+        <p class="note">For muftis and the admin of Read Quran. Sign in with the email and password you were given.</p>
+      </div>
+      <form id="dSignInForm" class="form-stack" novalidate>
+        <label for="dEmail">Email</label>
+        <input id="dEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <label for="dPassword">Password</label>
+        <input id="dPassword" type="password" autocomplete="current-password">
+        <button class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Sign in</span></button>
+      </form>
+      <div class="or" id="dPasskeyOr"><span>or</span></div>
+      <button id="dPasskey" class="wide"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Sign in with a passkey</span></button>
+      <p id="dSignInMsg" class="auth-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="dChange" hidden>
+      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>Choose your own password</h2>
+      <p>You signed in with the first password the admin gave you. Choose your own before answering questions.</p>
+      <form id="dChangeForm" class="form-stack" novalidate>
+        <label for="dCurrent">First password</label><input id="dCurrent" type="password" autocomplete="current-password">
+        <label for="dNew">New password</label><input id="dNew" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a number">
+        <label for="dNew2">New password again</label><input id="dNew2" type="password" autocomplete="new-password">
+        <button class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Save my password</span></button>
+      </form>
+      <p id="dChangeMsg" class="auth-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="dNotMufti" hidden>
+      <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>This account is not on the desk</h2>
+      <p>The Mufti desk is for muftis added by the admin, and for the admin.</p>
+      <p class="note">If you own this app and want this account to be the admin, add this ID to the GitHub secret <b>ADMIN_IDS</b> and run the Pages workflow:</p>
+      <p class="desk-id"><code id="dMyId"></code> <button id="dCopyId" class="link-like">Copy</button></p>
+    </section>
+
+    <div id="dDesk" hidden>
+      <div class="desk-hello"><span class="mufti-avatar" id="dAvatar"></span><div><b id="dHello"></b><small id="dRole"></small></div></div>
+      <div class="ask-tabs desk-tabs" role="tablist" aria-label="Desk">
+        <button role="tab" data-d="open" aria-selected="true">Open <em id="dOpenN" class="ask-dot" hidden></em></button>
+        <button role="tab" data-d="mine" aria-selected="false">Mine <em id="dMineN" class="ask-dot" hidden></em></button>
+        <button role="tab" data-d="all" aria-selected="false" hidden>All</button>
+        <button role="tab" data-d="muftis" aria-selected="false" hidden>Muftis</button>
+        <button role="tab" data-d="users" aria-selected="false" hidden>Users</button>
+        <button role="tab" data-d="backups" aria-selected="false" hidden>Backups</button>
+      </div>
+
+      <section class="desk-pane" data-p="list">
+        <div class="desk-filter" id="dFilterWrap" hidden><label for="dFilter">Show</label>
+          <select id="dFilter"><option value="">All questions</option><option value="open">Open</option><option value="taken">Being answered</option><option value="answered">Answered</option><option value="closed">Closed</option></select></div>
+        <ul id="dList" class="ask-list"></ul>
+        <p id="dEmpty" class="note center" hidden></p>
+      </section>
+
+      <section class="desk-pane" data-p="thread" hidden>
+        <button id="dBack" class="link-like"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back to the list</button>
+        <div class="card">
+          <p class="kicker" id="dQMeta"></p>
+          <h2 id="dQTitle" class="desk-q-title"></h2>
+          <p id="dQStatus" class="ask-status"></p>
+          <div id="dThread" class="qa-thread"></div>
+          <div class="desk-actions">
+            <button id="dTake" class="primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Take this question</span></button>
+            <button id="dRelease" class="link-like">Hand back to the open list</button>
+            <div id="dAssignWrap" class="desk-assign" hidden><label for="dAssign">Give to</label><select id="dAssign"></select><button id="dAssignBtn">Assign</button></div>
+          </div>
+          <div id="dAnswerWrap" hidden>
+            <h3>Your answer</h3>
+            <div id="dAnswer"></div>
+          </div>
+          <p id="dQMsg" class="note" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="desk-pane" data-p="users" hidden>
+        <div class="desk-stats" id="uStats"></div>
+        <div class="desk-search"><input id="uSearch" type="search" placeholder="Search by name, email or ID" autocomplete="off"><button id="uGo">Search</button></div>
+        <ul id="uList" class="user-list"></ul>
+        <button id="uMore" class="link-like" hidden>Show more</button>
+        <p class="note">Each account is listed once it signs in or opens the app. Export gives everything the server keeps about a person (for their request); disabling stops them signing in or using their account at once.</p>
+      </section>
+
+      <section class="desk-pane" data-p="backups" hidden>
+        <div class="card">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>Backups</h2>
+          <p class="note">Every night at about 02:15 (India time), all accounts and questions are saved as one compressed file in your Cloudflare R2. The last 30 days are kept. Voice notes and files are in R2 already.</p>
+          <p id="bLast" class="backup-last"></p>
+          <button id="bNow" class="primary"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Back up now</span></button>
+          <p id="bMsg" class="note" aria-live="polite"></p>
+        </div>
+        <ul id="bList" class="backup-list"></ul>
+        <p class="note"><b>Restore</b> puts back what is missing from a backup (a deleted account, a lost question). It never changes or removes anything that is there now.</p>
+      </section>
+
+      <section class="desk-pane" data-p="muftis" hidden>
+        <button id="dAddMufti" class="primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add a mufti</span></button>
+        <div id="dPassBox" class="card pass-box" hidden>
+          <h3>First password for <span id="dPassFor"></span></h3>
+          <p class="pass"><code id="dPass"></code> <button id="dPassCopy" class="link-like">Copy</button></p>
+          <p class="note">Give it to the mufti privately (in person or by phone). It is shown only now. They sign in at this page with their email and this password, and choose their own.</p>
+        </div>
+        <form id="dMuftiForm" class="card form-stack" hidden novalidate>
+          <h3 id="dFormTitle">Add a mufti</h3>
+          <label for="mEmail">Email (they sign in with it)</label><input id="mEmail" type="email" autocapitalize="off" spellcheck="false">
+          <label for="mName">Full name</label><input id="mName" maxlength="80" placeholder="e.g. Abdullah Khan">
+          <div class="two">
+            <div class="form-stack"><label for="mTitle">Title</label><input id="mTitle" maxlength="60" placeholder="e.g. Mufti"></div>
+            <div class="form-stack"><label for="mMadhhab">School</label><select id="mMadhhab"></select></div>
+          </div>
+          <label for="mQual">Qualification</label><input id="mQual" maxlength="160" placeholder="e.g. Takhassus fil Ifta">
+          <label for="mInst">Institution</label><input id="mInst" maxlength="120" placeholder="e.g. Darul Uloom …">
+          <span class="label">Answers in</span><div id="mLangs" class="desk-checks"></div>
+          <label for="mBio">About (shown to users)</label><textarea id="mBio" rows="3" maxlength="600"></textarea>
+          <span class="label">Verification done by you</span><div id="mChecks" class="desk-checks"></div>
+          <label for="mNotes">Verification notes (only admins see them)</label><textarea id="mNotes" rows="2" maxlength="600" placeholder="e.g. Saw the ifta certificate dated …; spoke to Mufti … at …"></textarea>
+          <label class="check" id="mActiveWrap"><input type="checkbox" id="mActive" checked> Active (can answer, shown to users)</label>
+          <div class="row"><button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="mSave">Add mufti</span></button><button type="button" id="mCancel" class="link-like">Cancel</button></div>
+          <p id="mMsg" class="note" aria-live="polite"></p>
+        </form>
+        <ul id="dMuftis" class="mufti-cards"></ul>
+      </section>
+    </div>
+    <p id="dMsg" class="note center" aria-live="polite"></p>
+  </main>
+  <script type="module" src="/src/muftidesk.js"></script>
+</body>
+</html>

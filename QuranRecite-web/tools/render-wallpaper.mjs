@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 
 const [site, out, date] = process.argv.slice(2);
-const day = date || new Date().toLocaleDateString('en-CA', { timeZone: process.env.WALLPAPER_TZ || 'Asia/Karachi' });
+const day = date || new Date().toLocaleDateString('en-CA', { timeZone: process.env.WALLPAPER_TZ || 'Asia/Kolkata' });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1290, height: 2796 }, deviceScaleFactor: 1 });
 await page.goto(`${site.replace(/\/$/, '')}/wallpaper.html?date=${day}&w=1290&h=2796`);

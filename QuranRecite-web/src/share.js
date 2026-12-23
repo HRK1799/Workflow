@@ -8,7 +8,7 @@ async function copy(text) {
 
 /** Returns what happened: 'shared', 'copied', 'cancelled' or 'failed'. */
 export async function shareApp() {
-  const data = { title: 'Quran Recite', text: 'Recite the Quran with feedback, prayer times, reminders, masjids and the Qibla. Free, private, no ads.', url: APP_URL };
+  const data = { title: 'Read Quran', text: 'Recite the Quran with feedback, prayer times, reminders, masjids and the Qibla. Free, private, no ads.', url: APP_URL };
   if (navigator.share) {
     try { await navigator.share(data); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
   }
