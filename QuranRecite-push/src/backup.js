@@ -1,9 +1,10 @@
 // Backups: every night (the cron in wrangler.toml), and when the admin asks, everything the server keeps about
 // users is written to the R2 bucket as one compressed file, backups/YYYY-MM-DD.json.gz: each account with its synced
-// data, and every table of the desk (users, questions, messages, muftis, uploads). Backups older than KEEP_DAYS are
+// data, every table of the desk (users, questions, messages, muftis, uploads) and the masjid directory. Backups older than KEEP_DAYS are
 // deleted. Voice notes and files are already in R2 and are not copied again. A restore puts back what is missing
 // (an account, a question) and never overwrites what is there now.
 import { deskClient } from './qa.js';
+import { directoryClient } from './masjid.js';
 
 export const KEEP_DAYS = 30;
 export const PREFIX = 'backups/';
@@ -33,7 +34,7 @@ export async function runBackup(env, now = Date.now()) {
       if (account) accounts.push({ uid: u.uid, account, sync: (await s.get('sync')) ?? null });
     }
     const name = backupName(now);
-    const data = await gzip(JSON.stringify({ version: 1, at: now, accounts, desk: tables }));
+    const data = await gzip(JSON.stringify({ version: 1, at: now, accounts, desk: tables, masjids: (await directoryClient(env)?.dump()) ?? null }));
     await env.FILES.put(name, data, { httpMetadata: { contentType: 'application/gzip' }, customMetadata: { accounts: String(accounts.length) } });
     // Keep the last KEEP_DAYS days.
     const old = (await env.FILES.list({ prefix: PREFIX })).objects.filter((o) => o.uploaded.getTime() < now - KEEP_DAYS * 86400000);
@@ -72,7 +73,8 @@ export async function restoreBackup(env, name) {
     accounts += 1;
   }
   const rows = await deskClient(env).restore(b.desk);
-  return { accounts, ...rows };
+  const masjids = b.masjids ? (await directoryClient(env)?.restore(b.masjids)) ?? 0 : 0;
+  return { accounts, ...rows, masjids };
 }
 
 /** What the admin may download about one user (their data request): never the password hash or a code. */
@@ -84,5 +86,6 @@ export async function exportUser(env, uid) {
   return {
     exported: new Date().toISOString(), id: uid, account: { ...rest, hasPassword: Boolean(pw), passkeys: Object.keys(creds ?? {}).length },
     synced: (await s.get('sync')) ?? null, questions: await deskClient(env).exportUser(uid),
+    masjids: (await directoryClient(env)?.exportUser(uid)) ?? null,
   };
 }

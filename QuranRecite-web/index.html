@@ -104,7 +104,7 @@
               bookmarks, progress, revision plan and settings, on this app's server (Cloudflare), so they follow you
               to another phone. Delete your account any time in Profile: everything is erased.</li>
             <li><b>Reminders (optional):</b> the server gets only reminder times and texts, not your location.</li>
-            <li><b>Masjid search:</b> an area rounded to about 10 km is sent to OpenStreetMap's map search.</li>
+            <li><b>Masjid search:</b> an area rounded to about 10 km is sent to OpenStreetMap's map search and to our server, for verified masjids.</li>
             <li><b>Adhkar:</b> the recitations play from hisnmuslim.com, which sees only that a recording was requested.</li>
             <li><b>Recitation model:</b> Quran Lab's SDK runs in your browser; Quran Lab receives anonymous usage counts,
               and may ask whether you want to share recordings (your choice).</li>
@@ -804,15 +804,27 @@
     </div>
 
     <div id="tab-masjids" class="tab" hidden>
+      <section id="myMasjids" class="card" hidden>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span>My masjids</h2>
+        <ul id="myMasjidList" class="masjid-list"></ul>
+      </section>
       <section class="card">
         <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-mosque"/></svg></span>Masjids near you</h2>
         <div class="row">
           <button id="findMasjids" class="primary"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Find masjids near me</span></button>
         </div>
+        <form id="masjidSearch" class="desk-search" hidden><input id="masjidQ" type="search" aria-label="Search verified masjids" placeholder="Name, city or PIN" autocomplete="off"><button>Search</button></form>
         <p id="masjidStatus" class="note" aria-live="polite"></p>
+        <select id="masjidFacility" aria-label="Facilities" hidden><option value="">Any facilities</option></select>
         <ul id="masjidList" class="masjid-list"></ul>
-        <p class="note">Only an area rounded to about 10 km is sent to OpenStreetMap's map search; distances are worked
+        <p class="note">Only an area rounded to about 10 km is sent, to OpenStreetMap's map search and to our server for verified masjids; distances are worked
           out on this phone. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+      </section>
+
+      <section id="masjidDeskCard" class="card" hidden>
+        <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>For masjid committees</h2>
+        <p>Give your masjid its own page, with jamaat times that you or the muezzin keep up to date. We check every masjid before its page opens.</p>
+        <div class="row"><button id="openMasjidDesk"><span>Open the masjid desk</span></button></div>
       </section>
 
       <section class="card">

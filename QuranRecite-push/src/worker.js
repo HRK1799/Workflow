@@ -9,6 +9,7 @@ import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.j
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
 import { qaRoutes, deskClient, DeskStore } from './qa.js';
 import { runBackup } from './backup.js';
+import { masjidRoutes, directoryClient, DirectoryStore, FollowerStore, sendTo } from './masjid.js';
 
 const SUBJECT = 'https://hrk1799.github.io/Workflow/';
 const MAX_ITEMS = 200;
@@ -376,6 +377,8 @@ async function accountRoutes(request, env, path, headers) {
       // Their questions and files go too (an answer to a question is the asker's to keep or delete).
       const desk = deskClient(env);
       if (desk) { for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key); await desk.dropUser(uid); }
+      const dir = directoryClient(env); // out of every masjid's team; a verified masjid itself stays
+      if (dir) for (const key of await dir.removeUser(uid)) await env.FILES?.delete(key);
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
@@ -418,7 +421,7 @@ export default {
         const r = await accountRoutes(request, env, path, headers);
         if (r) return r;
       }
-      if (path.startsWith('/qa/') || path.startsWith('/admin/')) {
+      if (path.startsWith('/qa/') || path.startsWith('/admin/') || path === '/masjids' || path.startsWith('/masjids/')) {
         const store = (name) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(name));
         const secret = fromB64u(await store('server-secret').secret());
         const sessionUid = async () => {
@@ -427,7 +430,7 @@ export default {
           if ((await store(`user:${p.uid}`).get('account'))?.disabled) throw Object.assign(new Error('this account has been disabled; contact the app\'s admin'), { status: 403 });
           return p.uid;
         };
-        const r = await qaRoutes({ request, env, path, headers, store, secret, now: Date.now(), sessionUid });
+        const r = await (path.startsWith('/masjids') ? masjidRoutes : qaRoutes)({ request, env, path, headers, store, secret, now: Date.now(), sessionUid });
         if (r) return r;
       }
       if (path === '/vapid' && request.method === 'GET') {
@@ -509,5 +512,27 @@ export class Desk extends DurableObject {
   run(name, args) {
     if (typeof this.store[name] !== 'function' || ['constructor', 'all', 'one', 'sql'].includes(name)) return { err: 'no such action', status: 400 };
     try { return { ok: this.store[name](...args) }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; }
+  }
+}
+
+/** The masjid network's directory: every masjid, its team, invites and reports, in SQLite (see masjid.js). */
+export class MasjidDirectory extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.store = new DirectoryStore(ctx.storage.sql); }
+  /** One of DirectoryStore's methods, all or nothing: { ok } or { err, status }. */
+  run(name, args) {
+    if (typeof this.store[name] !== 'function' || ['constructor', 'all', 'one', 'sql', 'roll', 'note'].includes(name)) return { err: 'no such action', status: 400 };
+    try { return { ok: this.ctx.storage.transactionSync(() => this.store[name](...args)) }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; }
+  }
+}
+
+/** One masjid's followers: sends its notices to them in batches, from an alarm. */
+export class Masjid extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.store = new FollowerStore(ctx.storage.sql); }
+  follow(f, now) { try { this.store.follow(f, now); return { ok: true }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; } }
+  unfollow(endpoint) { this.store.unfollow(endpoint); }
+  async notify(notice, now) { this.store.queue(notice, now); await this.ctx.storage.setAlarm(Date.now()); }
+  async alarm() {
+    const vapid = await this.env.PHONES.get(this.env.PHONES.idFromName('vapid-keys')).vapid();
+    if (await this.store.step(sendTo(vapid, SUBJECT), Date.now())) await this.ctx.storage.setAlarm(Date.now() + 1000);
   }
 }

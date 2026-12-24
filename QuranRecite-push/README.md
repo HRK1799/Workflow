@@ -112,6 +112,21 @@ Deleting an account deletes its questions and files.
 
 `node test/qa-e2e.mjs` checks the whole flow against `wrangler dev` with an R2 binding and `ADMIN_EMAILS`.
 
+## Masjids
+
+Committees register their masjid; nothing is public until the admin verifies it (`src/masjid.js`). The admin is the same
+account as on the Mufti desk (`ADMIN_IDS` or `ADMIN_EMAILS`). On `masjid-desk.html`, under **Admin**:
+
+1. Call both committee members, look at the notice board photo (or visit), and ask two people who know the masjid. All
+   three are needed before **Verify this masjid** works.
+2. Once verified, its page opens and its leads can print the QR poster. After a year it is marked to be verified again.
+3. **Pause this page** hides a masjid at once, with a reason that its committee sees.
+
+Leads invite the muezzin with a link that works once, for 7 days. Proof photos need R2 (`R2_ENABLED`, see Ask a Mufti);
+without it, registering still works and the admin asks for the photo by phone. Followers' notification addresses are not in
+the nightly backup: phones send them again when the app or a masjid page is opened. `test/masjid-e2e.mjs` checks the whole
+journey against `wrangler dev`.
+
 ## Users and backups (the admin, on the Mufti desk)
 
 - **Users**: every account, with counts (users, active this week, disabled), search by name, email or ID, **Export

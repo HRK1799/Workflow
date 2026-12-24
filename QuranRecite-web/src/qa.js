@@ -80,12 +80,12 @@ export function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 /** Uploads a file (or a recorded Blob), with progress. Resolves with { key, name, type, kind, size }. */
-export function upload(file, name, onProgress) {
+export function upload(file, name, onProgress, path = '/qa/upload') {
   return new Promise((resolve, reject) => {
     let session = null;
     try { session = JSON.parse(localStorage.getItem('session') ?? 'null'); } catch { /* none */ }
     const x = new XMLHttpRequest();
-    x.open('POST', `${PUSH_URL}/qa/upload`);
+    x.open('POST', `${PUSH_URL}${path}`);
     x.setRequestHeader('content-type', file.type || 'application/octet-stream');
     x.setRequestHeader('x-file-name', encodeURIComponent(name || file.name || 'file'));
     if (session) x.setRequestHeader('authorization', `Bearer ${session}`);

@@ -326,7 +326,13 @@ fieldset.rem legend { padding: 0 0.3rem; font-weight: 700; }
 /* ---------- Masjids ---------- */
 .masjid-list { list-style: none; padding: 0; margin: 0.6rem 0; display: flex; flex-direction: column; gap: 0.55rem; }
 .masjid-list li { border: 1px solid var(--line); border-left: 4px solid var(--sea); border-radius: var(--radius-sm); padding: 0.7rem 0.85rem; }
-.masjid-name { font-weight: 700; }
+.masjid-name { font-weight: 700; overflow-wrap: anywhere; }
+.masjid-list li.in-network { background: color-mix(in srgb, var(--sea-soft) 55%, var(--surface)); }
+.masjid-verified { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-start: 0.5rem; font-size: 0.78rem; font-weight: 700; color: var(--on-soft); }
+#masjidSearch { margin-top: 0.7rem; }
+#masjidFacility { width: 100%; margin-bottom: 0.7rem; }
+#tab-masjids > .card + .card { margin-top: 1rem; }
+.masjid-next { margin: 0.15rem 0 0; font-weight: 600; }
 .masjid-ar { font-family: var(--arabic); margin-inline-start: 0.4rem; }
 .masjid-meta { font-size: 0.85rem; color: var(--muted); margin: 0.15rem 0 0.4rem; }
 .masjid-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.9rem; }

@@ -33,6 +33,11 @@ A landing page (**Home**) for first-time visitors, a top bar with the profile bu
   Listen, Practise it and Bookmark.
 - **Review today (Today):** a revision (muraja'a) plan: each ayah recited with a check gets a next date, doubling
   after a clear take (1, 2, 4 … 60 days), tomorrow after differences (`src/review.js`).
+- **My Masjid:** each verified masjid has its own page (`masjid.html?m=<id>`, no account needed) with the jamaat times the
+  masjid itself sets, when they were last confirmed, planned changes and facilities, in English, Hindi and Urdu. People
+  follow it to be told when the times change. Committees register and look after their masjid, invite the muezzin and
+  print a QR poster on the masjid desk (`masjid-desk.html`), where the admin also checks and verifies masjids. The words
+  are in `src/masjidtext.js`, the time rules in `src/masjidtimes.js`.
 - **Masjids:** masjids near you from OpenStreetMap (© OpenStreetMap contributors, ODbL) via an Overpass server,
   with a fallback server and a one-day cache; only an area rounded to about 10 km is sent, and distances are
   computed on the phone (`src/masjids.js`). **Add a missing masjid**: a short form (name, type, Jumu'ah, details,

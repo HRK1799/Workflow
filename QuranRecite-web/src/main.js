@@ -16,6 +16,7 @@ import { reviewSchedule } from './review.js';
 import { initToday } from './todayview.js';
 import { initQibla } from './qiblaview.js';
 import { initMasjids } from './masjidview.js';
+import { returnAfterSignIn } from './masjidnet.js';
 import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
@@ -344,6 +345,7 @@ const UNDER_MORE = ['adhkar', 'tafseer', 'reminders', 'settings', 'masjids', 'qi
 const tafseer = initTafseer({ reciter: () => $('reciter').value });
 let bell = null; // the notifications bell, set up once reminders are
 const ask = initAsk({ onBadge: (n, list) => { $('moreAskBadge').hidden = !n; $('moreAskBadge').textContent = n ? `${n} new` : ''; $('tabAskDot').hidden = !n; bell?.setAnswers(list); } });
+const masjids = initMasjids();
 let home = null;
 let nav = null; // going back (nav.js), set up once the first page is shown
 let shown = '';
@@ -365,6 +367,7 @@ function showTab(name, { fromHistory = false } = {}) {
   if (name === 'adhkar') adhkarPage.show();
   if (name === 'tafseer') tafseer.show();
   if (name === 'ask') ask.show();
+  if (name === 'masjids') masjids.show();
   window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.tabbar button')) b.onclick = () => showTab(b.dataset.tab);
@@ -662,7 +665,6 @@ today = initToday({
   onBookmarksChanged: () => { renderBookmarks(); refreshAyah(); },
 });
 initQibla();
-initMasjids();
 const adhkar = initAdhkar({
   dayFor: (d) => today.dayFor(d),
   beforePlay: () => stopAll(),
@@ -684,6 +686,7 @@ profile = initProfile({
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
     support?.render(); home?.render(); ask.check();
     gate.check(); // signed in: the app opens; signed out or account deleted: back to the sign-up page
+    if (signedIn()) returnAfterSignIn(); // to the masjid page or desk that asked for it
   },
 });
 // Without an account server (a local build with no VITE_PUSH_URL) there is no way to sign up, so the gate stays open.

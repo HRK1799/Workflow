@@ -1,7 +1,7 @@
 // Profile and account screens: sign in or create an account (email and password, verified with an emailed code, or a
 // passkey), the profile (personal details, emergency contact, the emergency card with its QR code, Quran and prayer
 // preferences), sign-in and security, and log out. Also the top bar's avatar and the landing page's greeting.
-import qrcode from 'qrcode-generator';
+import { drawQR } from './qrdraw.js';
 import {
   accountsAvailable, passkeysAvailable, signedIn, cachedProfile, register, signIn, signOut, loadProfile, saveProfile, deleteAccount,
   syncNow, lastSync, signUpEmail, verifyEmail, resendCode, signInEmail, forgotPassword, resetPassword, changePassword, addEmail, addPasskey,
@@ -67,20 +67,6 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const sentence = (s) => cap(String(s || '').replace(/\.?$/, '.'));
 
 // ---- The QR code and the card image ----
-/** Draws a QR code of `text` into a square at (x, y) of `size` px, with its white quiet zone. */
-function drawQR(ctx, text, x, y, size) {
-  const qr = qrcode(0, 'M');
-  qr.addData(text, 'Byte');
-  qr.make();
-  const n = qr.getModuleCount();
-  const cell = size / (n + 8);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(x, y, size, size);
-  ctx.fillStyle = '#111';
-  for (let r = 0; r < n; r += 1) {
-    for (let c = 0; c < n; c += 1) if (qr.isDark(r, c)) ctx.fillRect(Math.floor(x + (c + 4) * cell), Math.floor(y + (r + 4) * cell), Math.ceil(cell), Math.ceil(cell));
-  }
-}
 function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
   const words = String(text).split(/\s+/);
   let line = '', lines = 0;
