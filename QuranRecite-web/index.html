@@ -18,6 +18,14 @@
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+  <div id="splash" class="splash" role="status" aria-label="Read Quran is loading">
+    <img class="splash-logo" src="/icon.svg" alt="">
+    <p class="splash-name">Read Quran</p>
+    <p class="splash-ar" lang="ar" dir="rtl">اقْرَأْ بِاسْمِ رَبِّكَ</p>
+    <div class="splash-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <script>setTimeout(function () { var s = document.getElementById('splash'); if (s) s.classList.add('done'); }, 8000);</script>
+  <div id="gate" class="gate" hidden><div id="gateInner" class="gate-inner"></div></div>
   <header class="topbar">
     <button id="backBtn" class="menu-btn icon-only" aria-label="Back" hidden><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
     <button id="brand" class="brand" aria-label="Read Quran home"><img class="brand-logo" src="/icon.svg" alt=""><span>Read Quran</span></button>
@@ -85,14 +93,14 @@
         <ul class="ticks">
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Prayer times and the Qibla are worked out on your phone.</span></li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Your recordings never leave your phone.</span></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>No ads, no tracking, and an account is optional.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>No ads and no tracking. Your account keeps only what you give it.</span></li>
         </ul>
         <p><a href="privacy.html" target="_blank" rel="noopener">Read the privacy policy</a></p>
         <details>
           <summary>Exactly what is stored where</summary>
           <ul class="small-list">
             <li><b>On your phone:</b> recordings, bookmarks, progress, revision plan, reminder settings, location.</li>
-            <li><b>With an account (optional):</b> your name, photo, goals, prayer location (rounded to about 100 m),
+            <li><b>With your account:</b> your name, photo, goals, prayer location (rounded to about 100 m),
               bookmarks, progress, revision plan and settings, on this app's server (Cloudflare), so they follow you
               to another phone. Delete your account any time in Profile: everything is erased.</li>
             <li><b>Reminders (optional):</b> the server gets only reminder times and texts, not your location.</li>
@@ -131,11 +139,11 @@
         <div class="auth-hero">
           <span class="auth-logo"><img src="/icon.svg" alt=""></span>
           <h2 id="authTitle">Welcome back</h2>
-          <p class="note" id="authLead">Sign in to keep your profile, goals and progress on all your phones.</p>
+          <p class="note" id="authLead">Log in to Read Quran. Your profile, goals and progress follow you to every phone.</p>
         </div>
         <div class="auth-tabs" role="tablist" aria-label="Account">
-          <button id="authTabIn" role="tab" aria-selected="true">Sign in</button>
-          <button id="authTabUp" role="tab" aria-selected="false">Create account</button>
+          <button id="authTabIn" role="tab" aria-selected="true">Log in</button>
+          <button id="authTabUp" role="tab" aria-selected="false">Sign up</button>
         </div>
         <p id="accountNote" class="note"></p>
         <form id="authForm" class="form-stack" novalidate>
@@ -152,13 +160,13 @@
           </div>
           <p id="authPwHint" class="note" hidden>At least 8 characters, with letters and a number.</p>
           <div class="auth-links"><button type="button" id="authForgot" class="link-like">Forgot password?</button></div>
-          <button id="authSubmit" class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Sign in</span></button>
+          <button id="authSubmit" class="primary wide" type="submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Log in</span></button>
         </form>
         <p id="authMsg" class="auth-msg" aria-live="polite"></p>
         <div class="or" id="passkeyOr"><span>or</span></div>
-        <button id="signInBtn" class="wide"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Sign in with a passkey</span></button>
-        <button id="createAccount" class="wide" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Create with a passkey instead</span></button>
-        <p class="note center">Optional: everything in the app works without an account. Recordings never leave your phone. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+        <button id="signInBtn" class="wide"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Log in with a passkey</span></button>
+        <button id="createAccount" class="wide" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Sign up with a passkey instead</span></button>
+        <p class="note center">Your recordings never leave your phone. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       </section>
 
       <section class="card auth-card" id="verifyCard" hidden>
