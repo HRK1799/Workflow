@@ -1,0 +1,66 @@
+# A test copy of the app, apart from the live one, for trying a branch on a phone before it is merged.
+# Site: https://read-quran-test.<subdomain>.workers.dev   Server: https://quran-recite-test.<subdomain>.workers.dev
+# It has its own accounts, masjids and file bucket (quran-recite-test-files); it never deploys to, or reads from, the
+# live server (quran-recite-push) or GitHub Pages. It uses the same repository secrets as pages.yml.
+# Admin of the test copy: ADMIN_EMAILS, or TEST_ADMIN_IDS (secret: your account ID on the test copy, which differs from
+# the live one). To remove it: delete the two workers and the bucket in the Cloudflare dashboard, and this file.
+name: Deploy the test copy
+
+on:
+  push:
+    branches: ['claude/dazzling-volta-h23vek']
+    paths: ['QuranRecite-web/**', 'QuranRecite-push/**', '.github/workflows/test-copy.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-copy
+  cancel-in-progress: true
+
+jobs:
+  test-copy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: |
+          (cd QuranRecite-push && npm ci && npm test)
+          (cd QuranRecite-web && npm ci && npm test)
+      - name: The test server
+        id: server
+        working-directory: QuranRecite-push
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          ADMIN_IDS: ${{ secrets.TEST_ADMIN_IDS }}
+          R2_ENABLED: ${{ vars.R2_ENABLED }}
+        run: |
+          SUB=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r .result.subdomain)
+          [ -n "$SUB" ] && [ "$SUB" != null ] || { echo "The workers.dev subdomain could not be read"; exit 1; }
+          bash ../.github/test-copy-config.sh "$SUB" "$R2_ENABLED"
+          if [ "$R2_ENABLED" = "true" ]; then npx wrangler r2 bucket create quran-recite-test-files 2>&1 | grep -v "already exists" || true; fi
+          npx wrangler deploy -c wrangler.test.toml ${EMAIL_FROM:+--var "EMAIL_FROM:$EMAIL_FROM"}
+          for name in ADMIN_EMAILS ADMIN_IDS RESEND_API_KEY; do
+            if [ -n "${!name}" ]; then printf '%s' "${!name}" | npx wrangler secret put "$name" -c wrangler.test.toml; echo "$name: set"; else echo "$name: not set"; fi
+          done
+          echo "R2_ENABLED: ${R2_ENABLED:-not set}"
+          echo "url=https://quran-recite-test.$SUB.workers.dev" >> "$GITHUB_OUTPUT"
+          echo "site=https://read-quran-test.$SUB.workers.dev" >> "$GITHUB_OUTPUT"
+      - name: The test site
+        working-directory: QuranRecite-web
+        env:
+          VITE_QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
+          VITE_PUSH_URL: ${{ steps.server.outputs.url }}
+        run: |
+          npm run build
+          bash ../.github/test-copy-mark.sh dist
+          ../QuranRecite-push/node_modules/.bin/wrangler deploy --name read-quran-test --assets dist --compatibility-date 2026-11-01
+          echo "Test copy: ${{ steps.server.outputs.site }}" >> "$GITHUB_STEP_SUMMARY"
