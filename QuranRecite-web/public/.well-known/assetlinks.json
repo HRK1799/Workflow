@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.hrk1799.quranrecite",
+    "sha256_cert_fingerprints": [
+      "4C:70:5E:FC:EF:E5:67:00:AC:12:FB:7A:BE:2A:A3:82:B3:96:D5:0E:53:54:3D:9E:54:C2:0B:4F:54:32:6D:C2"
+    ]
+  }
+}]

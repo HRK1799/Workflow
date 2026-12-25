@@ -10,7 +10,7 @@ import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, check
 import { qaRoutes, deskClient, DeskStore } from './qa.js';
 import { runBackup } from './backup.js';
 
-const SUBJECT = 'https://hrk1799.github.io/Workflow/';
+const SUBJECT = 'https://readquranmajid.com/';
 const MAX_ITEMS = 200;
 const MAX_AHEAD_MS = 7 * 24 * 3600000;
 
