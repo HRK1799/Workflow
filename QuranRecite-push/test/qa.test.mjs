@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { DeskStore, cleanQuestion, cleanMufti, publicMufti, isAdmin, fileKind, tempPassword } from '../src/qa.js';
+import { DeskStore, cleanQuestion, cleanMufti, publicMufti, isAdmin, fileKind, tempPassword, accessOf, PERMS, MAX_SUPERS, fixedSuperCount } from '../src/qa.js';
 
 // The Durable Object's sql.exec(), on Node's SQLite.
 const sql = () => { const db = new DatabaseSync(':memory:'); return { exec: (q, ...a) => db.prepare(q).all(...a) }; };
@@ -136,11 +136,48 @@ test('a dump puts back only what is missing', () => {
   d.remove(q.id);
   d.touchUser({ uid: 'u1', name: 'A renamed', email: '', kind: 'passkey', created: 1, seen: 9 });
   const r = d.restore(dump);
-  assert.deepEqual(r, { q: 1, m: 2, mufti: 0, up: 0, users: 0 });
+  assert.deepEqual(r, { q: 1, m: 2, mufti: 0, up: 0, users: 0, staff: 0, audit: 0 });
   assert.equal(d.messages(q.id)[1].text, 'Answer');
   assert.equal(d.user('u1').name, 'A renamed'); // what is here now is kept
-  assert.deepEqual(d.restore(dump), { q: 0, m: 0, mufti: 0, up: 0, users: 0 });
+  assert.deepEqual(d.restore(dump), { q: 0, m: 0, mufti: 0, up: 0, users: 0, staff: 0, audit: 0 });
   assert.equal(d.exportUser('u1')[0].messages.length, 2);
   d.setMeta('lastBackup', { ok: true, at: 5 });
   assert.deepEqual(d.getMeta('lastBackup'), { ok: true, at: 5 });
+});
+
+test('the team: roles, areas and at most two super admins', async () => {
+  const d = new DeskStore(sql());
+  const env = { ADMIN_IDS: 'boss' };
+  assert.deepEqual(await accessOf(env, {}, 'boss', d), { role: 'super', perms: PERMS, fixed: true });
+  assert.equal((await accessOf(env, {}, 'x', d)).role, null);
+  d.saveStaff('a1', 'admin', ['users'], 'boss', 5);
+  assert.deepEqual(await accessOf(env, {}, 'a1', d), { role: 'admin', perms: ['users'], fixed: false });
+  d.saveStaff('s2', 'super', PERMS, 'boss', 6);
+  assert.equal(fixedSuperCount(env) + d.superCount(), MAX_SUPERS);
+  assert.equal((await accessOf(env, {}, 's2', d)).perms.length, PERMS.length);
+  d.saveStaff('a1', 'admin', ['users', 'backups', 'nope'], 'x', 7);
+  assert.deepEqual((await accessOf(env, {}, 'a1', d)).perms, ['users', 'backups']);
+  assert.equal(d.staffOf('a1').addedBy, 'boss'); // who added them first is kept
+  d.removeStaff('a1');
+  assert.equal(d.staffOf('a1'), null);
+});
+
+test('the history log: newest first, filtered, pruned, and a deleted account takes its sign-ins with it', () => {
+  const d = new DeskStore(sql());
+  d.log({ at: 1, kind: 'security', actor: 'u1', actorName: 'Ayesha', action: 'login', target: 'u1', detail: { method: 'password' } });
+  d.log({ at: 2, kind: 'admin', actor: 'boss', actorName: 'Haroon', action: 'user.disable', target: 'u1' });
+  d.log({ at: 3, kind: 'mufti', actor: 'm1', actorName: 'Mufti A', action: 'question.answer', target: 'q1' });
+  d.log({ at: 4, kind: 'admin', actor: 'u1', actorName: 'Ayesha', action: 'mufti.add', target: 'm2' });
+  const all = d.history();
+  assert.deepEqual(all.map((e) => e.at), [4, 3, 2, 1]);
+  assert.deepEqual(all[3].detail, { method: 'password' });
+  assert.deepEqual(d.history({ kind: 'mufti' }).map((e) => e.action), ['question.answer']);
+  assert.deepEqual(d.history({ who: 'u1' }).map((e) => e.at), [4, 2, 1]);
+  assert.deepEqual(d.history({ before: all[1].id }).map((e) => e.at), [2, 1]);
+  d.dropUser('u1');
+  const left = d.history();
+  assert.deepEqual(left.map((e) => e.at), [4, 3, 2]); // the sign-in went; what was done to or by them stays
+  assert.equal(left[0].actorName, ''); // without their name
+  assert.equal(d.pruneHistory(3), 1);
+  assert.deepEqual(d.history().map((e) => e.at), [4, 3]);
 });

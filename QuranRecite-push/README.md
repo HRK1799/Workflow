@@ -129,3 +129,14 @@ No separate database server is needed: accounts are Durable Objects, questions a
 `node test/backup-e2e.mjs` checks the list, export, disabling, the nightly job, download and restore against
 `wrangler dev --test-scheduled` with an R2 binding.
 
+
+## The team and the history log
+
+- **Super admins** (at most two): the accounts in `ADMIN_IDS` / `ADMIN_EMAILS` (fixed; they cannot be removed on the
+  desk), plus one added on the desk (Mufti desk › Team). They can do everything, add and remove admins, and read the
+  history log.
+- **Admins**: added by a super admin by the email of their Read Quran account, with the areas they may use: Muftis,
+  Questions, Users, Backups.
+- **History log** (Mufti desk › History, super admins only): what admins and muftis do, and each account's sign-ins,
+  wrong passwords and password or email changes, never what anyone reads or recites. Kept for one year (the nightly
+  job removes older entries); a deleted account's sign-ins go with it, and other entries keep only its id.
