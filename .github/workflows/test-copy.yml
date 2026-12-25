@@ -2,8 +2,8 @@
 # Site: https://read-quran-test.<subdomain>.workers.dev   Server: https://quran-recite-test.<subdomain>.workers.dev
 # It has its own accounts, masjids and file bucket (quran-recite-test-files); it never deploys to, or reads from, the
 # live server (quran-recite-push) or GitHub Pages. It uses the same repository secrets as pages.yml.
-# Admin of the test copy: ADMIN_EMAILS, or TEST_ADMIN_IDS (secret: your account ID on the test copy, which differs from
-# the live one). To remove it: delete the two workers and the bucket in the Cloudflare dashboard, and this file.
+# Admin of the test copy: TEST_ADMIN_EMAILS (secret: the email you sign up with there), else ADMIN_EMAILS; or TEST_ADMIN_IDS
+# (secret: your account ID on the test copy, which differs from the live one). After adding one, re-run this workflow. To remove it: delete the two workers and the bucket in the Cloudflare dashboard, and this file.
 name: Deploy the test copy
 
 on:
@@ -39,7 +39,7 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
-          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          ADMIN_EMAILS: ${{ secrets.TEST_ADMIN_EMAILS || secrets.ADMIN_EMAILS }}
           ADMIN_IDS: ${{ secrets.TEST_ADMIN_IDS }}
           R2_ENABLED: ${{ vars.R2_ENABLED }}
         run: |

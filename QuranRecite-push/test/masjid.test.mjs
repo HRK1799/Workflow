@@ -49,7 +49,8 @@ test('only a verified masjid is found, and nothing private is shown', () => {
   assert.equal(d.near(area).length, 1);
   assert.equal(d.search('411001').length, 1);
   assert.equal(d.search('%').length, 0);
-  const seen = JSON.stringify(publicMasjid(d.masjid(m.id)));
+  const { id: _, ...shown } = publicMasjid(d.masjid(m.id)); // without its random id, which may contain "u1"
+  const seen = JSON.stringify(shown);
   for (const secret of ['98765', 'Ahmed', 'u1', 'spoke', 'Salim']) assert.ok(!seen.includes(secret), secret);
   assert.throws(() => d.decide(m.id, 'suspended', {}, 'admin', NOW), /reason/);
   d.decide(m.id, 'suspended', { reason: 'new committee' }, 'admin', NOW);
