@@ -126,7 +126,7 @@ test('deleting an account: out of the teams, waiting applications go, a verified
   assert.equal(d.masjid(b.id), null);
   assert.equal(d.masjid(a.id).status, 'verified');
   const dump = d.dump();
-  for (const t of ['member', 'log', 'file', 'report']) assert.ok(!JSON.stringify(dump[t]).includes('u1'), t);
+  for (const t of ['member', 'log', 'file', 'report']) assert.ok(!dump[t].some((row) => Object.values(row).includes('u1')), t); // whole values: a random id may contain "u1"
   assert.equal(d.masjid(a.id).applicant, '');
 });
 
