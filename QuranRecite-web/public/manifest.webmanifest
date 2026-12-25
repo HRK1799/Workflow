@@ -1,7 +1,7 @@
 {
   "name": "Read Quran",
   "short_name": "Read Quran",
-  "description": "Recite with feedback, prayer times, reminders, masjids and the Qibla. Private: no account, no ads.",
+  "description": "Read the Quran with Tafseer, prayer times, dhikr and Ask a Mufti. Free, private, no ads.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

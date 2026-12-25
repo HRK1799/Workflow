@@ -1,6 +1,6 @@
 # Read Quran (Android)
 
-The Android app is a **Trusted Web Activity**: it opens the live web app, https://hrk1799.github.io/Workflow/,
+The Android app is a **Trusted Web Activity**: it opens the live web app, https://readquranmajid.com/,
 full screen in Chrome. There is one app to maintain. Every change merged to `QuranRecite-web` is on Android
 as soon as the site deploys. Reminders (web push, shown as the app's own notifications), the microphone,
 location and the Quran Lab model all work as on the web, with the same key.
@@ -33,10 +33,10 @@ Upload key SHA-256: `4C:70:5E:FC:EF:E5:67:00:AC:12:FB:7A:BE:2A:A3:82:B3:96:D5:0E
 ## Digital Asset Links (no address bar)
 
 Chrome shows the app without a browser bar only when the site names the app back. That happens through
-`https://hrk1799.github.io/.well-known/assetlinks.json`, served from the `hrk1799.github.io` repository
-because a project site cannot serve the domain root.
+`https://readquranmajid.com/.well-known/assetlinks.json`, served by this repository's site from
+`QuranRecite-web/public/.well-known/assetlinks.json`.
 
-`assetlinks.json` in this folder is the file to publish there. After the first upload to Google Play, open
+`assetlinks.json` in this folder is the same file: keep the two in step. After the first upload to Google Play, open
 Play Console › Test and release › App integrity › App signing and copy the **App signing key certificate**
 SHA-256. Add it to `sha256_cert_fingerprints`, next to the upload key's, then publish the file again.
 

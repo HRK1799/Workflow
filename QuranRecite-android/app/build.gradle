@@ -1,12 +1,12 @@
-// Read Quran for Android: a Trusted Web Activity. The app opens the live site (https://hrk1799.github.io/Workflow/)
+// Read Quran for Android: a Trusted Web Activity. The app opens the live site (https://readquranmajid.com/)
 // full screen in Chrome, so every update to the website is on Android at once. Rebuild only when the name, icon,
 // colours or Android settings change.
 plugins {
     id 'com.android.application'
 }
 
-def site = 'hrk1799.github.io'
-def startUrl = "https://${site}/Workflow/"
+def site = 'readquranmajid.com'
+def startUrl = "https://${site}/"
 // Play needs a higher versionCode for each upload: CI passes its run number.
 def code = (System.getenv('VERSION_CODE') ?: '1') as int
 

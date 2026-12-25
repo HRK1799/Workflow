@@ -62,7 +62,7 @@ details and email addresses stay with Lemon Squeezy. Donations need nothing here
    - **Donation**: a one-time product with "pay what you want", and a **Monthly donation** subscription
      (pay what you want, or a few fixed amounts).
 2. For each product, set the confirmation button link to return to the app:
-   `https://hrk1799.github.io/Workflow/?support=premium` for Premium, `…/?support=thanks` for donations.
+   `https://readquranmajid.com/?support=premium` for Premium, `…/?support=thanks` for donations.
 3. **Settings → Webhooks → +**: URL `https://quran-recite-push.<your-subdomain>.workers.dev/billing/webhook`,
    a signing secret of your choice, events `subscription_created`, `subscription_updated`, `subscription_cancelled`,
    `subscription_resumed`, `subscription_expired`, `subscription_paused`, `subscription_unpaused`.
@@ -96,7 +96,7 @@ gives them a first password, which they must change when they first sign in on t
 Everything about questions is in one Durable Object (`Desk`, SQLite); voice notes and files are in Cloudflare R2.
 
 1. **Choose the admin.** Sign in to the app once (passkey or email), open
-   `https://hrk1799.github.io/Workflow/mufti.html` and copy *Your account ID*. In GitHub, **Settings → Secrets and
+   `https://readquranmajid.com/mufti.html` and copy *Your account ID*. In GitHub, **Settings → Secrets and
    variables → Actions → New repository secret**: `ADMIN_IDS` = that ID (several IDs: comma-separated).
    (`ADMIN_EMAILS` works too, for an account whose email is verified.)
 2. **Turn on R2 for voice notes and files** (questions work as text without it): in the Cloudflare dashboard,
