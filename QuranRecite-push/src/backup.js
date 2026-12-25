@@ -84,5 +84,6 @@ export async function exportUser(env, uid) {
   return {
     exported: new Date().toISOString(), id: uid, account: { ...rest, hasPassword: Boolean(pw), passkeys: Object.keys(creds ?? {}).length },
     synced: (await s.get('sync')) ?? null, questions: await deskClient(env).exportUser(uid),
+    history: await deskClient(env).history({ who: uid, limit: 200 }),
   };
 }

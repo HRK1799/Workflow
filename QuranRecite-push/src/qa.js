@@ -28,6 +28,26 @@ export const isAdmin = (env, account, uid = '') => Boolean(
   || (uid && String(env.ADMIN_IDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(uid)),
 );
 
+/** What an admin may be allowed to do. A super admin may do all of it, and manage the team and read the history log. */
+export const PERMS = ['muftis', 'questions', 'users', 'backups'];
+/** At most this many super admins: the ones named in ADMIN_IDS / ADMIN_EMAILS count, then the ones added on the desk. */
+export const MAX_SUPERS = 2;
+const listOf = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+export const fixedSuperCount = (env) => listOf(env.ADMIN_IDS).length + listOf(env.ADMIN_EMAILS).length;
+/** The history log keeps a year. */
+export const AUDIT_KEEP_MS = 365 * 86400000;
+
+/**
+ * Who this account is on the desk: { role: 'super' | 'admin' | null, perms, fixed }. The accounts in ADMIN_IDS /
+ * ADMIN_EMAILS are super admins who cannot be removed from the desk; others are given a role by a super admin.
+ */
+export async function accessOf(env, account, uid, desk) {
+  if (isAdmin(env, account, uid)) return { role: 'super', perms: [...PERMS], fixed: true };
+  const st = desk ? await desk.staffOf(uid) : null;
+  if (!st) return { role: null, perms: [], fixed: false };
+  return { role: st.role, perms: st.role === 'super' ? [...PERMS] : st.perms.filter((x) => PERMS.includes(x)), fixed: false };
+}
+
 /** A new question from the app. Returns { title, text, madhhab, lang, share } or throws a message to show. */
 export function cleanQuestion(b) {
   const body = text(b.text, LIMITS.text);
@@ -80,8 +100,15 @@ export const DESK_SQL = [
   // Every account, for the admin's list and the backups (kept up to date when someone signs in or opens the app).
   'CREATE TABLE IF NOT EXISTS users (uid TEXT PRIMARY KEY, name TEXT, email TEXT, kind TEXT, created INTEGER, seen INTEGER, disabled INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)',
+  // The team: super admins added on the desk and admins with the areas they may use.
+  'CREATE TABLE IF NOT EXISTS staff (uid TEXT PRIMARY KEY, role TEXT, perms TEXT, added_by TEXT, added INTEGER)',
+  // The history log: what admins and muftis did, and accounts' sign-ins and security changes. Kept a year.
+  `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, actor TEXT, actor_name TEXT,
+    action TEXT, target TEXT, detail TEXT)`,
+  'CREATE INDEX IF NOT EXISTS audit_at ON audit (at)',
+  'CREATE INDEX IF NOT EXISTS audit_actor ON audit (actor)',
 ];
-const TABLES = ['q', 'm', 'mufti', 'up', 'users'];
+const TABLES = ['q', 'm', 'mufti', 'up', 'users', 'staff', 'audit'];
 const parse = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
 const qRow = (r) => r && ({ id: r.id, uid: r.uid, title: r.title, madhhab: r.madhhab, lang: r.lang, status: r.status, mufti: r.mufti,
   share: Boolean(r.share), created: r.created, updated: r.updated, answered: r.answered, unread: Boolean(r.unread), muftiUnread: Boolean(r.mufti_unread) });
@@ -189,7 +216,41 @@ export class DeskStore {
       ON CONFLICT(uid) DO UPDATE SET name = excluded.name, email = excluded.email, kind = excluded.kind, seen = excluded.seen`,
     u.uid, u.name || '', u.email || '', u.kind || '', u.created || u.seen, u.seen);
   }
-  dropUser(uid) { this.sql.exec('DELETE FROM users WHERE uid = ?', uid); }
+  /** A deleted account: off the users list and the team, and its own sign-in history goes with it. */
+  dropUser(uid) {
+    this.sql.exec('DELETE FROM users WHERE uid = ?', uid);
+    this.sql.exec('DELETE FROM staff WHERE uid = ?', uid);
+    this.sql.exec("DELETE FROM audit WHERE actor = ? AND kind = 'security'", uid);
+    this.sql.exec("UPDATE audit SET actor_name = '' WHERE actor = ?", uid);
+  }
+
+  // ---- The team ----
+  staffOf(uid) { const r = this.one('SELECT * FROM staff WHERE uid = ?', uid); return r && { uid: r.uid, role: r.role, perms: parse(r.perms, []), addedBy: r.added_by, added: r.added }; }
+  staff() { return this.all('SELECT * FROM staff ORDER BY added').map((r) => ({ uid: r.uid, role: r.role, perms: parse(r.perms, []), addedBy: r.added_by, added: r.added })); }
+  saveStaff(uid, role, perms, by, now) {
+    const was = this.staffOf(uid);
+    this.sql.exec('INSERT OR REPLACE INTO staff (uid, role, perms, added_by, added) VALUES (?, ?, ?, ?, ?)', uid, role, JSON.stringify(perms), was?.addedBy ?? by, was?.added ?? now);
+    return this.staffOf(uid);
+  }
+  removeStaff(uid) { this.sql.exec('DELETE FROM staff WHERE uid = ?', uid); }
+  superCount() { return this.one("SELECT COUNT(*) AS n FROM staff WHERE role = 'super'").n; }
+
+  // ---- The history log ----
+  log(e) {
+    this.sql.exec('INSERT INTO audit (at, kind, actor, actor_name, action, target, detail) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      e.at, e.kind || 'admin', e.actor || '', String(e.actorName || '').slice(0, 80), e.action, String(e.target || ''), e.detail ? JSON.stringify(e.detail) : null);
+  }
+  /** The newest entries first, 50 at a time (before: an entry id), optionally of one kind or about one account. */
+  history({ before = 0, kind = '', who = '', limit = 50 } = {}) {
+    const w = [], a = [];
+    if (before) { w.push('id < ?'); a.push(before); }
+    if (kind) { w.push('kind = ?'); a.push(kind); }
+    if (who) { w.push('(actor = ? OR target = ?)'); a.push(who, who); }
+    return this.all(`SELECT * FROM audit ${w.length ? `WHERE ${w.join(' AND ')}` : ''} ORDER BY id DESC LIMIT ?`, ...a, Math.min(200, limit))
+      .map((r) => ({ id: r.id, at: r.at, kind: r.kind, actor: r.actor, actorName: r.actor_name, action: r.action, target: r.target, detail: r.detail ? parse(r.detail, null) : null }));
+  }
+  /** Entries older than `before` (ms) go. Returns how many. */
+  pruneHistory(before) { const n = this.one('SELECT COUNT(*) AS n FROM audit WHERE at < ?', before).n; this.sql.exec('DELETE FROM audit WHERE at < ?', before); return n; }
   /** The users matching `q` (name, email or id), newest first, a page at a time; and how many there are. */
   users({ q = '', offset = 0, limit = 50 } = {}) {
     const like = `%${String(q).toLowerCase().replace(/[%_]/g, '')}%`;
@@ -299,7 +360,11 @@ export async function qaRoutes(h) {
   const user = store(`user:${uid}`);
   const account = await user.get('account');
   if (!account) throw fail('this account no longer exists', 401);
-  const admin = isAdmin(env, account, uid);
+  const access = await accessOf(env, account, uid, desk);
+  const admin = Boolean(access.role);
+  const can = (perm) => access.perms.includes(perm);
+  const actorName = account.profile?.name || account.email || '';
+  const log = (action, target = '', detail = null, kind = 'admin') => desk.log({ at: now, kind, actor: uid, actorName, action, target, detail }).catch(() => {});
   const me = await desk.mufti(uid);
   const mufti = me?.active ? me : null;
   const body = method === 'POST' || method === 'PUT' ? (path === '/qa/upload' ? null : await request.json().catch(() => ({}))) : {};
@@ -331,12 +396,12 @@ export async function qaRoutes(h) {
   const roleIn = (q) => {
     if (q.uid === uid) return 'asker';
     if (mufti && (q.mufti === uid || q.status === 'open')) return 'mufti';
-    if (admin) return 'admin';
+    if (can('questions')) return 'admin';
     return null;
   };
 
   if (path === '/qa/me' && method === 'GET') {
-    return json({ id: uid, admin, mufti: me ? { ...publicMufti(me), verification: me.verification } : null, mustChange: Boolean(account.mustChange), name: account.profile?.name, email: account.email || '', files: Boolean(files) }, 200, headers);
+    return json({ id: uid, admin, role: access.role, perms: access.perms, fixed: access.fixed, mufti: me ? { ...publicMufti(me), verification: me.verification } : null, mustChange: Boolean(account.mustChange), name: account.profile?.name, email: account.email || '', files: Boolean(files) }, 200, headers);
   }
   if (path === '/qa/upload' && method === 'POST') {
     if (!files) throw fail('attachments are not set up on this server yet', 503);
@@ -384,15 +449,21 @@ export async function qaRoutes(h) {
     if (!action && method === 'DELETE') {
       if (role !== 'asker' && role !== 'admin') throw fail('only the asker can delete a question', 403);
       for (const key of await desk.remove(id)) await files?.delete(key);
+      if (role === 'admin') await log('question.delete', id, { title: q.title });
       return json({ ok: true }, 200, headers);
     }
-    if (action === 'take' && method === 'POST') { if (!mufti) throw fail('only muftis can take questions', 403); await desk.take(id, uid); return thread(await desk.question(id), 'mufti'); }
-    if (action === 'release' && method === 'POST') { await desk.release(id, uid); return json({ ok: true }, 200, headers); }
+    if (action === 'take' && method === 'POST') {
+      if (!mufti) throw fail('only muftis can take questions', 403);
+      await desk.take(id, uid); await log('question.take', id, { title: q.title }, 'mufti');
+      return thread(await desk.question(id), 'mufti');
+    }
+    if (action === 'release' && method === 'POST') { await desk.release(id, uid); await log('question.release', id, { title: q.title }, 'mufti'); return json({ ok: true }, 200, headers); }
     if (action === 'assign' && method === 'POST') {
-      if (!admin) throw fail('only the admin can assign questions', 403);
+      if (!can('questions')) throw fail('only an admin with access to questions can assign them', 403);
       const to = await desk.mufti(String(body.mufti || ''));
       if (!to?.active) throw fail('choose an active mufti');
       await desk.take(id, to.uid, { force: true });
+      await log('question.assign', id, { title: q.title, to: to.uid, toName: to.name });
       return json({ question: await desk.question(id) }, 200, headers);
     }
     if (action === 'reply' && method === 'POST') {
@@ -401,6 +472,7 @@ export async function qaRoutes(h) {
       if (role === 'asker') { await desk.reply(id, 'asker', uid, msg, now); return thread(await desk.question(id), 'asker'); }
       if (role !== 'mufti' || q.mufti !== uid) throw fail(q.status === 'open' ? 'take the question first, so no one else answers it at the same time' : 'this question is with another mufti', 409);
       const after = await desk.reply(id, 'mufti', uid, msg, now);
+      await log('question.answer', id, { title: q.title, voice: Boolean(msg.audio), files: msg.files.length }, 'mufti');
       // Tell the asker by email (no words of the question or answer in it), when email is set up.
       const asker = await store(`user:${q.uid}`).get('account');
       if (asker?.email && asker.emailVerified && env.RESEND_API_KEY) {
@@ -418,6 +490,7 @@ export async function qaRoutes(h) {
     }
     if (action === 'close' && method === 'POST') {
       if (role !== 'asker' && role !== 'admin') throw fail('only the asker can close a question', 403);
+      if (role === 'admin') await log('question.close', id, { title: q.title });
       return json({ question: { ...(await desk.close(id)), uid: undefined } }, 200, headers);
     }
   }
@@ -425,6 +498,8 @@ export async function qaRoutes(h) {
   // ---- Admin: muftis and all questions ----
   if (path.startsWith('/admin/')) {
     if (!admin) throw fail('only the admin can do this', 403);
+    const area = ['muftis', 'users', 'backups', 'questions'].find((a) => path.startsWith(`/admin/${a}`)) || 'super';
+    if (area === 'super' ? access.role !== 'super' : !can(area)) throw fail(area === 'super' ? 'only a super admin can do this' : `you do not have access to ${area}; ask a super admin`, 403);
     if (path === '/admin/muftis' && method === 'GET') {
       const list = [];
       for (const m of await desk.muftis({})) { const a = await store(`user:${m.uid}`).get('account'); list.push({ ...m, email: a?.email || '' }); }
@@ -447,6 +522,7 @@ export async function qaRoutes(h) {
         await store(`email:${email}`).put('uid', muftiUid);
       } else if (await desk.mufti(muftiUid)) throw fail('this email is already a mufti; edit them in the list', 409);
       const m = await desk.saveMufti(muftiUid, { ...data, verifiedBy: account.email, verifiedAt: now }, true, now);
+      await log('mufti.add', muftiUid, { name: data.name, email, newAccount: !existing });
       return json({ mufti: { ...m, email }, existing, password }, 200, headers);
     }
     const mm = path.match(/^\/admin\/muftis\/([A-Za-z0-9_-]+)(?:\/(password))?$/);
@@ -458,6 +534,7 @@ export async function qaRoutes(h) {
         const data = body.name !== undefined ? cleanMufti(body) : m;
         const saved = await desk.saveMufti(muftiUid, { ...m, ...data, verifiedBy: account.email, verifiedAt: now, uid: undefined, active: undefined, created: undefined },
           body.active !== undefined ? Boolean(body.active) : m.active, now);
+        await log(saved.active === m.active ? 'mufti.edit' : saved.active ? 'mufti.activate' : 'mufti.deactivate', muftiUid, { name: saved.name });
         return json({ mufti: saved }, 200, headers);
       }
       if (action === 'password' && method === 'POST') {
@@ -467,6 +544,7 @@ export async function qaRoutes(h) {
         const password = tempPassword();
         a.pw = await hashPassword(password); a.mustChange = true; delete a.lockUntil; a.fails = 0;
         await u.put('account', a);
+        await log('mufti.password', muftiUid, { name: m.name });
         return json({ password }, 200, headers);
       }
     }
@@ -481,6 +559,7 @@ export async function qaRoutes(h) {
       if (!action && method === 'GET') {
         const data = await exportUser(env, who);
         if (!data) throw fail('this account no longer exists', 404);
+        await log('user.export', who);
         return json(data, 200, headers);
       }
       if (action === 'disable' && method === 'POST') {
@@ -490,6 +569,7 @@ export async function qaRoutes(h) {
         if (!a) throw fail('this account no longer exists', 404);
         a.disabled = Boolean(body.disabled);
         await u.put('account', a);
+        await log(a.disabled ? 'user.disable' : 'user.enable', who);
         return json({ user: await desk.setDisabled(who, a.disabled) }, 200, headers);
       }
     }
@@ -500,6 +580,7 @@ export async function qaRoutes(h) {
     if (path === '/admin/backups' && method === 'POST') {
       const r = await runBackup(env, now);
       if (!r.ok) throw fail(r.error, 503);
+      await log('backup.now', r.name || '');
       return json(r, 200, headers);
     }
     if (path === '/admin/backups/file' && method === 'GET') {
@@ -507,15 +588,72 @@ export async function qaRoutes(h) {
       if (!/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(name) || !files) throw fail('no such backup', 404);
       const obj = await files.get(PREFIX + name);
       if (!obj) throw fail('no such backup', 404);
+      await log('backup.download', name);
       return new Response(obj.body, { headers: { ...headers, 'content-type': 'application/gzip', 'content-disposition': `attachment; filename="quran-recite-${name}"` } });
     }
     if (path === '/admin/backups/restore' && method === 'POST') {
       if (body.confirm !== 'RESTORE') throw fail('type RESTORE to confirm');
-      return json({ restored: await restoreBackup(env, String(body.name || '')) }, 200, headers);
+      const restored = await restoreBackup(env, String(body.name || ''));
+      await log('backup.restore', String(body.name || ''), restored);
+      return json({ restored }, 200, headers);
     }
     if (path === '/admin/questions' && method === 'GET') {
       const status = new URL(request.url).searchParams.get('status') || '';
       return json({ questions: await desk.everything(['open', 'taken', 'answered', 'closed'].includes(status) ? status : '') }, 200, headers);
+    }
+
+    // ---- Super admins: the team and the history log ----
+    const person = async (who) => { const a = await store(`user:${who}`).get('account'); return { name: a?.profile?.name || '', email: a?.email || '' }; };
+    if (path === '/admin/staff' && method === 'GET') {
+      const fixed = [];
+      for (const id of listOf(env.ADMIN_IDS)) fixed.push({ uid: id, role: 'super', perms: [...PERMS], fixed: true, ...(await person(id)) });
+      for (const e of listOf(env.ADMIN_EMAILS)) { const id = await store(`email:${normEmail(e)}`).get('uid'); if (id && !fixed.some((f) => f.uid === id)) fixed.push({ uid: id, role: 'super', perms: [...PERMS], fixed: true, ...(await person(id)) }); }
+      const added = [];
+      for (const st of await desk.staff()) added.push({ ...st, fixed: false, ...(await person(st.uid)) });
+      return json({ staff: [...fixed, ...added], perms: PERMS, maxSupers: MAX_SUPERS, supers: fixedSuperCount(env) + (await desk.superCount()) }, 200, headers);
+    }
+    const cleanRole = (b) => {
+      const role = b.role === 'super' ? 'super' : 'admin';
+      const perms = role === 'super' ? [...PERMS] : (Array.isArray(b.perms) ? b.perms : []).filter((x) => PERMS.includes(x));
+      if (role === 'admin' && !perms.length) throw fail('tick at least one area this admin may use');
+      return { role, perms };
+    };
+    const roomForSuper = async () => { if (fixedSuperCount(env) + (await desk.superCount()) >= MAX_SUPERS) throw fail(`there can be at most ${MAX_SUPERS} super admins`, 409); };
+    if (path === '/admin/staff' && method === 'POST') {
+      const email = normEmail(body.email);
+      if (!email) throw fail('enter the email they signed up with');
+      const who = await store(`email:${email}`).get('uid');
+      if (!who || !(await store(`user:${who}`).get('account'))) throw fail('no Read Quran account uses this email; ask them to sign up in the app first', 404);
+      if ((await accessOf(env, await store(`user:${who}`).get('account'), who, desk)).role) throw fail('this account is already on the team; change it in the list', 409);
+      const { role, perms } = cleanRole(body);
+      if (role === 'super') await roomForSuper();
+      const st = await desk.saveStaff(who, role, perms, uid, now);
+      await log('staff.add', who, { email, role, perms });
+      return json({ member: { ...st, fixed: false, ...(await person(who)) } }, 200, headers);
+    }
+    const sm = path.match(/^\/admin\/staff\/([A-Za-z0-9_-]+)$/);
+    if (sm) {
+      const who = sm[1];
+      const st = await desk.staffOf(who);
+      if (!st) throw fail(listOf(env.ADMIN_IDS).includes(who) ? 'this super admin is set in GitHub (ADMIN_IDS) and cannot be changed here' : 'not on the team', 404);
+      if (who === uid) throw fail('another super admin has to change your own role');
+      if (method === 'PUT') {
+        const { role, perms } = cleanRole(body);
+        if (role === 'super' && st.role !== 'super') await roomForSuper();
+        const saved = await desk.saveStaff(who, role, perms, uid, now);
+        await log('staff.change', who, { from: { role: st.role, perms: st.perms }, to: { role, perms } });
+        return json({ member: { ...saved, fixed: false, ...(await person(who)) } }, 200, headers);
+      }
+      if (method === 'DELETE') {
+        await desk.removeStaff(who);
+        await log('staff.remove', who, { role: st.role });
+        return json({ ok: true }, 200, headers);
+      }
+    }
+    if (path === '/admin/history' && method === 'GET') {
+      const u = new URL(request.url).searchParams;
+      const kind = ['admin', 'mufti', 'security'].includes(u.get('kind')) ? u.get('kind') : '';
+      return json({ entries: await desk.history({ before: Number(u.get('before')) || 0, kind, who: String(u.get('who') || '').slice(0, 40) }) }, 200, headers);
     }
   }
   return null;

@@ -44,12 +44,13 @@ async function start() {
   showOnly('dDesk');
   $('dHello').textContent = me.mufti ? `${me.mufti.title ? `${me.mufti.title} ` : ''}${me.mufti.name}` : me.name || 'Admin';
   $('dAvatar').textContent = ($('dHello').textContent.trim()[0] || 'A').toUpperCase();
-  $('dRole').textContent = [me.admin ? 'Admin' : '', me.mufti?.active ? `${madhhabName(me.mufti.madhhab)} · ${me.mufti.languages.map(langName).join(', ')}` : ''].filter(Boolean).join(' · ');
-  for (const b of document.querySelectorAll('[data-d]')) {
-    const adminOnly = ['all', 'muftis', 'users', 'backups'].includes(b.dataset.d), muftiOnly = b.dataset.d === 'open' || b.dataset.d === 'mine';
-    b.hidden = (adminOnly && !me.admin) || (muftiOnly && !me.mufti?.active);
-  }
-  if (!me.mufti?.active && (tab === 'open' || tab === 'mine')) tab = 'all';
+  $('dRole').textContent = [me.role === 'super' ? 'Super admin' : me.role === 'admin' ? 'Admin' : '', me.mufti?.active ? `${madhhabName(me.mufti.madhhab)} · ${me.mufti.languages.map(langName).join(', ')}` : ''].filter(Boolean).join(' · ');
+  // Each tab for whoever may use it: muftis answer; admins see the areas they were given; super admins see everything.
+  const perms = me.perms || [];
+  const allowed = { open: Boolean(me.mufti?.active), mine: Boolean(me.mufti?.active), all: perms.includes('questions'), muftis: perms.includes('muftis'),
+    users: perms.includes('users'), backups: perms.includes('backups'), team: me.role === 'super', history: me.role === 'super' };
+  for (const b of document.querySelectorAll('[data-d]')) b.hidden = !allowed[b.dataset.d];
+  if (!allowed[tab]) tab = Object.keys(allowed).find((k) => allowed[k]) || 'open';
   setTab(tab);
 }
 
@@ -57,11 +58,12 @@ async function start() {
 function setTab(t) {
   tab = t;
   for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-selected', String(b.dataset.d === t));
-  for (const p of document.querySelectorAll('.desk-pane')) p.hidden = p.dataset.p !== (['muftis', 'users', 'backups'].includes(t) ? t : 'list');
+  for (const p of document.querySelectorAll('.desk-pane')) p.hidden = p.dataset.p !== (['muftis', 'users', 'backups', 'team', 'history'].includes(t) ? t : 'list');
   $('dFilterWrap').hidden = t !== 'all';
   current = null;
   $('dMsg').textContent = '';
-  if (t === 'muftis') loadMuftis(); else if (t === 'users') loadUsers(true); else if (t === 'backups') loadBackups(); else loadList();
+  if (t === 'muftis') loadMuftis(); else if (t === 'users') loadUsers(true); else if (t === 'backups') loadBackups();
+  else if (t === 'team') loadTeam(); else if (t === 'history') loadHistory(true); else loadList();
 }
 for (const b of document.querySelectorAll('[data-d]')) b.onclick = () => setTab(b.dataset.d);
 $('dFilter').onchange = () => loadList();
@@ -117,8 +119,9 @@ function showQuestion(r) {
   $('dTake').hidden = !(me.mufti?.active && q.status === 'open');
   $('dRelease').hidden = !(mineQ && q.status === 'taken' && !q.answered);
   $('dAnswerWrap').hidden = !(mineQ && q.status !== 'closed');
-  $('dAssignWrap').hidden = !(me.admin && q.status !== 'closed');
-  if (me.admin) {
+  const canQ = (me.perms || []).includes('questions');
+  $('dAssignWrap').hidden = !(canQ && q.status !== 'closed');
+  if (canQ) {
     $('dAssign').replaceChildren(...muftiList.filter((m) => m.active).map((m) => opt(m.uid, `${m.name} (${madhhabName(m.madhhab)}; ${m.languages.join(', ')})`)));
     if (q.mufti) $('dAssign').value = q.mufti.uid;
   }
@@ -127,7 +130,7 @@ function showQuestion(r) {
 }
 async function openQuestion(id) {
   $('dMsg').textContent = '';
-  if (me.admin && !muftiList.length) { try { muftiList = (await qa.adminMuftis()).muftis; } catch { /* the list stays empty */ } }
+  if ((me.perms || []).includes('questions') && !muftiList.length) { try { muftiList = (await qa.adminMuftis()).muftis; } catch { /* the list stays empty */ } }
   try { showQuestion(await qa.question(id)); window.scrollTo(0, 0); } catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
 }
 $('dBack').onclick = () => setTab(tab);
@@ -304,5 +307,119 @@ $('bNow').onclick = async () => {
   try { const r = await qa.backupNow(); $('bMsg').textContent = `✓ Saved: ${r.accounts} accounts, ${sizeText(r.size)}.`; loadBackups(); } catch (err) { $('bMsg').textContent = `${cap(err.message)}.`; }
   $('bNow').disabled = false;
 };
+
+// ---- Super admins: the team ----
+const AREAS = { muftis: 'Muftis: add, check and edit', questions: 'Questions: see all and assign', users: 'Users: list, export, disable', backups: 'Backups: make, download, restore' };
+const permBox = (k, on = false) => { const l = el('label', 'check'); const i = el('input'); i.type = 'checkbox'; i.name = 'tPerm'; i.value = k; i.checked = on; l.append(i, ` ${AREAS[k]}`); return l; };
+$('tPerms').replaceChildren(...Object.keys(AREAS).map((k) => permBox(k)));
+const roleOf = () => document.querySelector('input[name=tRole]:checked').value;
+for (const r of document.querySelectorAll('input[name=tRole]')) r.onchange = () => { $('tPermsWrap').hidden = roleOf() === 'super'; };
+let teamInfo = null;
+function teamRow(m) {
+  const li = el('li', 'user-row');
+  const head = el('div', 'user-head');
+  head.append(el('span', 'mufti-avatar small-av', (m.name || m.email || '?').trim()[0]?.toUpperCase() || '?'));
+  const id = el('div');
+  id.append(el('b', '', `${m.name || 'No name'}${m.uid === me.id ? ' (you)' : ''}`), el('small', '', m.email || 'Passkey account'),
+    el('small', 'note', m.role === 'super' ? `Super admin${m.fixed ? ' · set in GitHub' : ''}` : `Admin · ${m.perms.map((p) => cap(p)).join(', ')}`));
+  head.append(id);
+  li.append(head);
+  if (m.fixed || m.uid === me.id) return li;
+  const edit = el('div', 'form-stack team-edit');
+  edit.hidden = true;
+  const boxes = el('div', 'desk-checks'); boxes.append(...Object.keys(AREAS).map((k) => permBox(k, m.perms.includes(k))));
+  const toSuper = el('label', 'check'); const ts = el('input'); ts.type = 'checkbox'; ts.checked = m.role === 'super'; toSuper.append(ts, ' Super admin');
+  const save = el('button', 'primary', 'Save');
+  const msg = el('p', 'note');
+  save.onclick = async () => {
+    try {
+      const r = await qa.editStaff(m.uid, { role: ts.checked ? 'super' : 'admin', perms: [...boxes.querySelectorAll('input:checked')].map((i) => i.value) });
+      li.replaceWith(teamRow(r.member));
+    } catch (err) { msg.textContent = `${cap(err.message)}.`; }
+  };
+  edit.append(toSuper, boxes, save, msg);
+  const actions = el('div', 'row');
+  const ch = el('button', '', 'Change'); ch.onclick = () => { edit.hidden = !edit.hidden; };
+  const rm = el('button', 'danger', 'Remove');
+  rm.onclick = async () => {
+    if (!confirm(`Remove ${m.name || m.email} from the team? Their Read Quran account stays; they just lose access to the desk.`)) return;
+    try { await qa.removeStaff(m.uid); li.remove(); } catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
+  };
+  actions.append(ch, rm);
+  li.append(actions, edit);
+  return li;
+}
+async function loadTeam() {
+  $('tList').replaceChildren(el('li', 'note', 'Loading…'));
+  try {
+    teamInfo = await qa.staff();
+    $('tList').replaceChildren(...teamInfo.staff.map(teamRow));
+    const full = teamInfo.supers >= teamInfo.maxSupers;
+    const sup = document.querySelector('input[name=tRole][value=super]');
+    sup.disabled = full; sup.parentElement.title = full ? `There are already ${teamInfo.maxSupers} super admins` : '';
+    if (full && sup.checked) { document.querySelector('input[name=tRole][value=admin]').checked = true; $('tPermsWrap').hidden = false; }
+  } catch (err) { $('tList').replaceChildren(); $('dMsg').textContent = `${cap(err.message)}.`; }
+}
+$('tForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('tMsg').textContent = '';
+  try {
+    const r = await qa.addStaff({ email: $('tEmail').value.trim(), role: roleOf(), perms: [...document.querySelectorAll('input[name=tPerm]:checked')].map((i) => i.value) });
+    $('tMsg').textContent = `✓ ${r.member.name || r.member.email} is now ${r.member.role === 'super' ? 'a super admin' : 'an admin'}. They see the desk the next time they open it.`;
+    $('tEmail').value = '';
+    loadTeam();
+  } catch (err) { $('tMsg').textContent = `${cap(err.message)}.`; }
+};
+
+// ---- Super admins: the history log ----
+const ACTIONS = {
+  login: 'Logged in', 'login.failed': 'Typed a wrong password', 'login.locked': 'Was locked out after too many wrong passwords',
+  'account.verified': 'Created an account (email verified)', 'account.created': 'Created an account', 'account.deleted': 'An account was deleted',
+  'email.verified': 'Verified their email', 'email.changed': 'Changed their email', 'password.changed': 'Changed their password',
+  'password.first-changed': 'Chose their own password', 'password.reset': 'Reset their password', 'passkey.added': 'Added a passkey',
+  'question.take': 'Took a question', 'question.release': 'Handed back a question', 'question.answer': 'Answered a question',
+  'question.assign': 'Assigned a question', 'question.delete': 'Deleted a question', 'question.close': 'Closed a question',
+  'mufti.add': 'Added a mufti', 'mufti.edit': 'Edited a mufti', 'mufti.activate': 'Activated a mufti', 'mufti.deactivate': 'Deactivated a mufti',
+  'mufti.password': 'Gave a mufti a new first password', 'user.export': 'Exported a user’s data', 'user.disable': 'Disabled an account',
+  'user.enable': 'Enabled an account', 'backup.now': 'Made a backup', 'backup.download': 'Downloaded a backup', 'backup.restore': 'Restored from a backup',
+  'staff.add': 'Added to the team', 'staff.change': 'Changed a role on the team', 'staff.remove': 'Removed from the team',
+};
+let hBefore = 0, hWho = '';
+function about(e) {
+  const d = e.detail || {};
+  const bits = [];
+  if (d.title) bits.push(`“${d.title}”`);
+  if (d.name) bits.push(d.name);
+  if (d.toName) bits.push(`to ${d.toName}`);
+  if (d.email && e.kind !== 'security') bits.push(d.email);
+  if (d.role) bits.push(d.role === 'super' ? 'super admin' : `admin (${(d.perms || []).join(', ')})`);
+  if (d.to?.role) bits.push(`now ${d.to.role === 'super' ? 'super admin' : `admin (${d.to.perms.join(', ')})`}`);
+  if (d.method) bits.push(`with a ${d.method}`);
+  if (!bits.length && e.target && e.target !== e.actor) bits.push(`account ${e.target.slice(0, 8)}…`);
+  return bits.join(' · ');
+}
+function historyRow(e) {
+  const li = el('li', `user-row hist-${e.kind}`);
+  const who = el('button', 'link-like hist-who', e.actorName || (e.action === 'account.deleted' ? 'A deleted account' : `Account ${e.actor.slice(0, 8)}…`));
+  who.onclick = () => { hWho = e.actor; loadHistory(true); };
+  const top = el('div', 'hist-top'); top.append(who, el('small', 'note', new Date(e.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })));
+  li.append(top, el('p', 'hist-what', `${ACTIONS[e.action] || e.action}${about(e) ? ` · ${about(e)}` : ''}`));
+  return li;
+}
+async function loadHistory(fresh) {
+  if (fresh) { hBefore = 0; $('hList').replaceChildren(el('li', 'note', 'Loading…')); }
+  $('hWho').hidden = !hWho;
+  if (hWho) { $('hWho').replaceChildren(`Showing one account only. `); const c = el('button', 'link-like', 'Show everyone'); c.onclick = () => { hWho = ''; loadHistory(true); }; $('hWho').append(c); }
+  try {
+    const r = await qa.history({ before: hBefore, kind: $('hKind').value, who: hWho });
+    if (fresh) $('hList').replaceChildren();
+    $('hList').append(...r.entries.map(historyRow));
+    if (fresh && !r.entries.length) $('hList').replaceChildren(el('li', 'note', 'Nothing here yet.'));
+    if (r.entries.length) hBefore = r.entries.at(-1).id;
+    $('hMore').hidden = r.entries.length < 50;
+  } catch (err) { $('dMsg').textContent = `${cap(err.message)}.`; }
+}
+$('hKind').onchange = () => loadHistory(true);
+$('hMore').onclick = () => loadHistory(false);
 
 start();

@@ -1451,3 +1451,18 @@ a.brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--
 .gate-inner { max-width: 460px; margin: 0 auto; }
 .gate .auth-card { margin: 0; }
 html.locked, html.locked body { overflow: hidden; }
+
+/* "Are you a Mufti?" on the log-in page */
+.mufti-login { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 1.1rem 0 0.2rem; padding: 0.7rem 1rem;
+  border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+.mufti-login b { color: var(--sea); }
+.mufti-login .i { color: var(--sea); }
+
+/* The desk's history log */
+.hist-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+.hist-who { font-weight: 700; padding: 0; min-height: 0; text-align: left; }
+.hist-what { margin: 0.25rem 0 0; font-size: 0.92rem; }
+.user-row.hist-security { border-left: 3px solid var(--peach-deep); }
+.user-row.hist-mufti { border-left: 3px solid var(--sea); }
+.user-row.hist-admin { border-left: 3px solid #6D4AA8; }
+.team-edit { margin-top: 0.6rem; }

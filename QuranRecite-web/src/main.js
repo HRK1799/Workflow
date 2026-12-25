@@ -20,6 +20,7 @@ import { initReminders } from './reminderview.js';
 import { onLocation } from './location.js';
 import { initProfile } from './profileview.js';
 import { initGate } from './gate.js';
+import { qa } from './qa.js';
 import { signedIn, accountsAvailable } from './account.js';
 import { initNav } from './nav.js';
 import { initTafseer } from './tafsirview.js';
@@ -684,11 +685,24 @@ profile = initProfile({
     renderBookmarks(); refreshAyah(); showProgress(); today?.renderReview(); today?.renderPrayers(); reminders.sync();
     support?.render(); home?.render(); ask.check();
     gate.check(); // signed in: the app opens; signed out or account deleted: back to the sign-up page
+    showDeskRow();
   },
 });
 // Without an account server (a local build with no VITE_PUSH_URL) there is no way to sign up, so the gate stays open.
+// Muftis and the team see a way to their desk in More; nobody else does.
+async function showDeskRow() {
+  const row = $('moreDesk');
+  if (!signedIn() || !accountsAvailable()) { row.hidden = true; return; }
+  try {
+    const me = await qa.me();
+    const roleName = me.role === 'super' ? 'Super admin' : me.role === 'admin' ? 'Admin' : '';
+    row.hidden = !(me.mufti?.active || me.role);
+    $('moreDeskNote').textContent = [roleName, me.mufti?.active ? 'Mufti' : ''].filter(Boolean).join(' · ') + (me.role ? ': questions, muftis and the team' : ': your questions to answer');
+  } catch { row.hidden = true; }
+}
 const gate = initGate({ signedIn: () => !accountsAvailable() || signedIn(), firstTime: firstVisit });
 gate.check();
+showDeskRow();
 bell = initBell({
   reminders,
   refreshAnswers: async () => { await ask.check(); return null; },

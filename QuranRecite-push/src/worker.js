@@ -7,7 +7,7 @@ import { verifyRegistration, verifyAuthentication } from './webauthn.js';
 import { signToken, readToken, newSecret } from './tokens.js';
 import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.js';
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
-import { qaRoutes, deskClient, DeskStore } from './qa.js';
+import { qaRoutes, deskClient, DeskStore, AUDIT_KEEP_MS } from './qa.js';
 import { runBackup } from './backup.js';
 
 const SUBJECT = 'https://readquranmajid.com/';
@@ -138,6 +138,8 @@ async function accountRoutes(request, env, path, headers) {
     return p.uid;
   };
   // The admin's list of users: kept up to date when someone signs in or opens the app.
+  // The history log: sign-ins and security changes of an account (never what it reads or recites).
+  const security = (uid, a, action, detail = null) => deskClient(env)?.log({ at: now, kind: 'security', actor: uid, actorName: a?.profile?.name || a?.email || '', action, target: uid, detail }).catch(() => {});
   const touch = (uid, a) => deskClient(env)?.touchUser({ uid, name: a.profile?.name, email: a.email, kind: a.pw ? 'email' : 'passkey', created: a.created, seen: now }).catch(() => {});
   const sessionFor = (uid) => signToken(secret, { kind: 'session', uid, exp: now + 30 * 24 * 3600000 });
   const signedIn = async (uid, account) => {
@@ -205,8 +207,10 @@ async function accountRoutes(request, env, path, headers) {
     const { uid, user, account } = await byEmail(body.email);
     if (!account) throw fail('there is no account with this email; create one first');
     await useCode(uid, user, account, 'verify', body.code);
+    const firstTime = !account.emailVerified;
     account.emailVerified = true;
     await user.put('account', account);
+    await security(uid, account, firstTime ? 'account.verified' : 'email.verified', { email: account.email });
     return signedIn(uid, account);
   }
   if (path === '/auth/email/resend' && request.method === 'POST') {
@@ -222,8 +226,10 @@ async function accountRoutes(request, env, path, headers) {
     if (account.lockUntil > now) throw fail(`too many tries; try again in ${Math.ceil((account.lockUntil - now) / 60000)} min, or reset your password`, 429);
     if (!(await checkPassword(body.password, account.pw))) {
       account.fails = (account.fails || 0) + 1;
-      if (account.fails >= LOGIN_FAILS) { account.lockUntil = now + LOCK_MS; account.fails = 0; }
+      const locked = account.fails >= LOGIN_FAILS;
+      if (locked) { account.lockUntil = now + LOCK_MS; account.fails = 0; }
       await user.put('account', account);
+      await security(uid, account, locked ? 'login.locked' : 'login.failed', { method: 'password' });
       throw wrong();
     }
     account.fails = 0;
@@ -234,6 +240,7 @@ async function accountRoutes(request, env, path, headers) {
       throw fail('verify your email first: we sent you a code', 403, { needsVerify: true, email: account.email });
     }
     await user.put('account', account);
+    await security(uid, account, 'login', { method: 'password' });
     return signedIn(uid, account);
   }
   if (path === '/auth/password/forgot' && request.method === 'POST') {
@@ -253,6 +260,7 @@ async function accountRoutes(request, env, path, headers) {
     account.emailVerified = true; // the code reached this inbox
     account.fails = 0; delete account.lockUntil;
     await user.put('account', account);
+    await security(uid, account, 'password.reset');
     return signedIn(uid, account);
   }
 
@@ -275,6 +283,7 @@ async function accountRoutes(request, env, path, headers) {
     const reg = await verifyRegistration(body.credential, { challenge: p.challenge, origin, rpId });
     await store(`cred:${reg.credentialId}`).put('uid', p.uid);
     await store(`user:${p.uid}`).put('account', { profile: { name: p.name, photo: null, goals: { dailyAyat: 0, memorise: '', reciter: '' }, location: null }, created: now, rpId, creds: { [reg.credentialId]: { publicKey: reg.publicKey, signCount: reg.signCount } } });
+    await security(p.uid, { profile: { name: p.name } }, 'account.created', { method: 'passkey' });
     return json({ session: await sessionFor(p.uid), id: p.uid, profile: { name: p.name, email: '', emailVerified: false, hasPassword: false, passkeys: 1, created: now }, premium: { active: false } }, 200, headers);
   }
   if (path === '/auth/login/options' && request.method === 'POST') {
@@ -295,6 +304,7 @@ async function accountRoutes(request, env, path, headers) {
     const signCount = await verifyAuthentication(body.credential, { challenge: p.challenge, origin, rpId, publicKey: cred.publicKey, signCount: cred.signCount });
     account.creds[credId].signCount = signCount;
     await user.put('account', account);
+    await security(uid, account, 'login', { method: 'passkey' });
     return signedIn(uid, account);
   }
   if (path === '/me/password' && request.method === 'POST') {
@@ -305,8 +315,10 @@ async function accountRoutes(request, env, path, headers) {
     const problem = passwordProblem(body.password);
     if (problem) throw fail(problem);
     account.pw = await hashPassword(String(body.password));
+    const wasFirst = Boolean(account.mustChange);
     account.mustChange = false; // a mufti's first password, given by the admin, is now their own
     await user.put('account', account);
+    await security(uid, account, wasFirst ? 'password.first-changed' : 'password.changed');
     return json({ ok: true, profile: accountView(account) }, 200, headers);
   }
   if (path === '/me/email' && request.method === 'POST') {
@@ -332,6 +344,7 @@ async function accountRoutes(request, env, path, headers) {
     account.emailVerified = false;
     delete account.code;
     await sendCode(uid, user, account, 'verify');
+    await security(uid, account, 'email.changed', { email });
     return json({ pending: true, email, profile: accountView(account) }, 200, headers);
   }
   if (path === '/me/passkey/options' && request.method === 'POST') {
@@ -358,6 +371,7 @@ async function accountRoutes(request, env, path, headers) {
     account.creds = { ...account.creds, [reg.credentialId]: { publicKey: reg.publicKey, signCount: reg.signCount } };
     await store(`cred:${reg.credentialId}`).put('uid', uid);
     await user.put('account', account);
+    await security(uid, account, 'passkey.added');
     return json({ ok: true, profile: accountView(account) }, 200, headers);
   }
   if (path === '/me') {
@@ -376,6 +390,7 @@ async function accountRoutes(request, env, path, headers) {
       // Their questions and files go too (an answer to a question is the asker's to keep or delete).
       const desk = deskClient(env);
       if (desk) { for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key); await desk.dropUser(uid); }
+      await security(uid, {}, 'account.deleted'); // with no name: only that an account was deleted, and when
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
       await user.clear();
@@ -399,7 +414,10 @@ async function accountRoutes(request, env, path, headers) {
 
 export default {
   /** The nightly backup (the cron in wrangler.toml). */
-  async scheduled(event, env, ctx) { ctx.waitUntil(runBackup(env, Date.now())); },
+  async scheduled(event, env, ctx) {
+    const now = Date.now();
+    ctx.waitUntil(Promise.all([runBackup(env, now), deskClient(env)?.pruneHistory(now - AUDIT_KEEP_MS).catch(() => 0)]));
+  },
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/billing/webhook' && request.method === 'POST') return billingWebhook(request, env);
     // A file of Ask a Mufti, opened by <img>, <audio> or a link (no Origin header): its signed, short-lived address
