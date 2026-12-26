@@ -42,7 +42,7 @@ SHA-256. Add it to `sha256_cert_fingerprints`, next to the upload key's, then pu
 
 ## Google Play
 
-1. Create the app in Play Console. The package name is `io.github.hrk1799.quranrecite`.
+1. Create the app in Play Console. The package name is `com.readquranmajid.app`.
 2. Upload `app-release.aab` and accept Play App Signing.
 3. Add Play's app signing SHA-256 to `assetlinks.json`, as described above.
 4. Store listing: reuse the web app's name, description and icon (`QuranRecite-web/public/icon-512.png`).

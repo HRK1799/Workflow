@@ -11,11 +11,11 @@ def startUrl = "https://${site}/"
 def code = (System.getenv('VERSION_CODE') ?: '1') as int
 
 android {
-    namespace 'io.github.hrk1799.quranrecite'
+    namespace 'com.readquranmajid.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'io.github.hrk1799.quranrecite'
+        applicationId 'com.readquranmajid.app'
         minSdk 21
         targetSdk 35
         versionCode code
