@@ -19,6 +19,6 @@ test('the upi://pay link, with and without an amount', () => {
 test('the Google Play app is recognised from its referrer, and remembered for the visit', () => {
   const mem = new Map(); const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
   assert.equal(inPlayApp({ referrer: 'https://google.com' }, storage), false);
-  assert.equal(inPlayApp({ referrer: 'android-app://io.github.hrk1799.quranrecite/' }, storage), true);
+  assert.equal(inPlayApp({ referrer: 'android-app://com.readquranmajid.app/' }, storage), true);
   assert.equal(inPlayApp({ referrer: '' }, storage), true);
 });
