@@ -4,6 +4,7 @@
 // deleted. Voice notes and files are already in R2 and are not copied again. A restore puts back what is missing
 // (an account, a question) and never overwrites what is there now.
 import { deskClient } from './qa.js';
+import { bookClient } from './book.js';
 import { directoryClient } from './masjid.js';
 
 export const KEEP_DAYS = 30;
@@ -34,7 +35,7 @@ export async function runBackup(env, now = Date.now()) {
       if (account) accounts.push({ uid: u.uid, account, sync: (await s.get('sync')) ?? null });
     }
     const name = backupName(now);
-    const data = await gzip(JSON.stringify({ version: 1, at: now, accounts, desk: tables, masjids: (await directoryClient(env)?.dump()) ?? null }));
+    const data = await gzip(JSON.stringify({ version: 1, at: now, accounts, desk: tables, masjids: (await directoryClient(env)?.dump()) ?? null, books: await dumpBooks(env) }));
     await env.FILES.put(name, data, { httpMetadata: { contentType: 'application/gzip' }, customMetadata: { accounts: String(accounts.length) } });
     // Keep the last KEEP_DAYS days.
     const old = (await env.FILES.list({ prefix: PREFIX })).objects.filter((o) => o.uploaded.getTime() < now - KEEP_DAYS * 86400000);
@@ -43,6 +44,18 @@ export async function runBackup(env, now = Date.now()) {
   } catch (e) {
     return done({ ok: false, error: e.message });
   }
+}
+
+/** Every masjid's accounts, by masjid id. */
+async function dumpBooks(env) {
+  const out = {};
+  for (const mid of (await directoryClient(env)?.books()) ?? []) out[mid] = await bookClient(env, mid).dump();
+  return out;
+}
+async function entriesOf(env, uid) {
+  const out = {};
+  for (const mid of (await directoryClient(env)?.bookkeeper(uid)) ?? []) out[mid] = await bookClient(env, mid).exportUser(uid);
+  return out;
 }
 
 /** The backups kept, newest first. */
@@ -74,7 +87,9 @@ export async function restoreBackup(env, name) {
   }
   const rows = await deskClient(env).restore(b.desk);
   const masjids = b.masjids ? (await directoryClient(env)?.restore(b.masjids)) ?? 0 : 0;
-  return { accounts, ...rows, masjids };
+  let books = 0;
+  for (const [mid, d] of Object.entries(b.books ?? {})) if (/^m[a-z0-9]{9}$/.test(mid) && env.MASJID && await bookClient(env, mid).restore(d)) books += 1;
+  return { accounts, ...rows, masjids, books };
 }
 
 /** What the admin may download about one user (their data request): never the password hash or a code. */
@@ -87,6 +102,7 @@ export async function exportUser(env, uid) {
     exported: new Date().toISOString(), id: uid, account: { ...rest, hasPassword: Boolean(pw), passkeys: Object.keys(creds ?? {}).length },
     synced: (await s.get('sync')) ?? null, questions: await deskClient(env).exportUser(uid),
     masjids: (await directoryClient(env)?.exportUser(uid)) ?? null,
+    masjidAccounts: await entriesOf(env, uid),
     history: await deskClient(env).history({ who: uid, limit: 200 }),
   };
 }

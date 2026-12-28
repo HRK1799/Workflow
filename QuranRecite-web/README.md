@@ -38,6 +38,8 @@ A landing page (**Home**) for first-time visitors, a top bar with the profile bu
   follow it to be told when the times change. Committees register and look after their masjid, invite the muezzin and
   print a QR poster on the masjid desk (`masjid-desk.html`), where the admin also checks and verifies masjids. The words
   are in `src/masjidtext.js`, the time rules in `src/masjidtimes.js`.
+- **Masjid accounts:** on the desk the team enters money in and out, another lead approves, months are closed and a picture
+  is made for WhatsApp (`src/masjidbook.js`); the public page shows totals by type only (`src/masjidmoney.js`).
 - **Masjids:** masjids near you from OpenStreetMap (© OpenStreetMap contributors, ODbL) via an Overpass server,
   with a fallback server and a one-day cache; only an area rounded to about 10 km is sent, and distances are
   computed on the phone (`src/masjids.js`). **Add a missing masjid**: a short form (name, type, Jumu'ah, details,

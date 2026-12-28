@@ -9,6 +9,7 @@ import { verifySignature, premiumFromEvent, isPremium, newer } from './billing.j
 import { normEmail, passwordProblem, hashPassword, checkPassword, newCode, checkCode, codeEmail, sendEmail, RESEND_GAP_MS, LOGIN_FAILS, LOCK_MS } from './auth.js';
 import { qaRoutes, deskClient, DeskStore, AUDIT_KEEP_MS } from './qa.js';
 import { runBackup } from './backup.js';
+import { BookStore, BOOK_CALLS, bookClient } from './book.js';
 import { masjidRoutes, directoryClient, DirectoryStore, FollowerStore, sendTo } from './masjid.js';
 
 const SUBJECT = 'https://readquranmajid.com/';
@@ -392,7 +393,10 @@ async function accountRoutes(request, env, path, headers) {
       const desk = deskClient(env);
       if (desk) { for (const key of await desk.removeUser(uid)) await env.FILES?.delete(key); await desk.dropUser(uid); }
       const dir = directoryClient(env); // out of every masjid's team; a verified masjid itself stays
-      if (dir) for (const key of await dir.removeUser(uid)) await env.FILES?.delete(key);
+      if (dir) {
+        for (const mid of await dir.bookkeeper(uid)) for (const key of await bookClient(env, mid).removeUser(uid)) await env.FILES?.delete(key);
+        for (const key of await dir.removeUser(uid)) await env.FILES?.delete(key);
+      }
       await security(uid, {}, 'account.deleted'); // with no name: only that an account was deleted, and when
       for (const credId of Object.keys(account.creds ?? {})) await store(`cred:${credId}`).clear();
       if (account.email) await store(`email:${account.email}`).clear();
@@ -545,7 +549,12 @@ export class MasjidDirectory extends DurableObject {
 
 /** One masjid's followers: sends its notices to them in batches, from an alarm. */
 export class Masjid extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.store = new FollowerStore(ctx.storage.sql); }
+  constructor(ctx, env) { super(ctx, env); this.store = new FollowerStore(ctx.storage.sql); this.money = new BookStore(ctx.storage.sql); }
+  /** One of the accounts' actions, all or nothing: { ok } or { err, status }. */
+  book(name, args) {
+    if (!BOOK_CALLS.includes(name)) return { err: 'no such action', status: 400 };
+    try { return { ok: this.ctx.storage.transactionSync(() => this.money[name](...args)) }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; }
+  }
   follow(f, now) { try { this.store.follow(f, now); return { ok: true }; } catch (e) { return { err: e.message, status: e.status ?? 400 }; } }
   unfollow(endpoint) { this.store.unfollow(endpoint); }
   async notify(notice, now) { this.store.queue(notice, now); await this.ctx.storage.setAlarm(Date.now()); }

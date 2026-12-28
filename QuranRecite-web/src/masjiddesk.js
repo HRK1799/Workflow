@@ -8,6 +8,8 @@ import { t, say, langPicker, dateText } from './masjidtext.js';
 import { istNow, minutes, toHHMM, timesOn, planned, parsePlace, DAILY } from './masjidtimes.js';
 import { el, planBox } from './masjidui.js';
 import { drawPoster } from './masjidposter.js';
+import { btn, card, note, field, input, select, check, run, shareText } from './masjidform.js';
+import { openBook } from './masjidbook.js';
 
 installIcons();
 const $ = (id) => document.getElementById(id);
@@ -16,18 +18,7 @@ const FACILITIES = ['women', 'wudu', 'toilets', 'parking', 'wheelchair', 'classe
 const DEFAULTS = { fajr: '05:45', dhuhr: '13:15', asr: '17:00', maghrib: { after: 5 }, isha: '20:15', jumuah: ['13:30'] };
 let me = null, tab = 'mine', open = null, joinToken = '';
 
-const btn = (cls, ic, label, onclick) => { const b = el('button', cls); b.type = 'button'; if (ic) b.innerHTML = icon(ic); b.append(el('span', '', label)); b.onclick = onclick; return b; };
-const card = (title, ...kids) => { const c = el('section', 'card'); if (title) c.append(el('h2', '', title)); c.append(...kids); return c; };
-const note = () => { const p = el('p', 'say'); p.setAttribute('role', 'status'); p.show = (x, kind = 'ok') => { p.className = `say ${kind}`; p.textContent = x; }; return p; };
 const tag = (status) => el('span', `mj-tag${{ pending: ' wait', rejected: ' off', suspended: ' off' }[status] || ''}`, t({ pending: 'sPending', verified: 'sVerified', rejected: 'sRejected', suspended: 'sSuspended' }[status]));
-let n = 0;
-/** A label and its control. */
-function field(label, input, kids = []) { input.id ||= `f${n += 1}`; const l = el('label', '', label); l.htmlFor = input.id; return [l, input, ...kids]; }
-const input = (value = '', props = {}) => Object.assign(el('input'), { value, ...props });
-const select = (options, value) => { const s = el('select'); s.append(...options.map(([v, x]) => Object.assign(el('option', '', x), { value: v }))); s.value = value; return s; };
-const check = (label, on = false) => { const l = el('label', 'check'); const i = Object.assign(el('input'), { type: 'checkbox', checked: on }); l.append(i, ` ${label}`); l.input = i; return l; };
-/** Runs a server call from a button: off while it runs, and says what went wrong. */
-async function run(b, p, work) { b.disabled = true; p.show(t('working')); try { await work(); } catch (e) { p.show(say(e.message), 'error'); } b.disabled = false; }
 
 // ---- The times editor, for registering and for the team ----
 function timesEditor(start, onChange = () => {}) {
@@ -141,10 +132,6 @@ function posterCard(m) {
   }));
   return card(t('poster'), el('p', '', t('posterText')), go, p, out);
 }
-async function shareText(text, p) {
-  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text); p.show(t('copied')); } catch { /* the link is on the page to copy */ }
-}
 function teamCard(m) {
   const c = card(t('team')), body = el('div'), p = note();
   c.append(body, p);
@@ -195,6 +182,10 @@ function showMasjid(m, said = '') {
   if (['pending', 'verified'].includes(m.status)) {
     if (m.status === 'verified') { const a = el('a', 'btn', t('openPage')); a.href = pageUrl(m.id); const r = el('div', 'mj-actions'); r.append(a); head.append(r); }
     const tc = timesCard(m); if (said) tc.say.show(said); parts.push(tc);
+    if (m.status === 'verified') {
+      const b = btn('primary wide', 'wallet', t('openBook'), () => openBook($('view'), m, () => showMasjid(m)));
+      parts.push(card(t('accounts'), el('p', '', t('accountsText')), b));
+    }
     if (m.role !== 'helper') parts.push(teamCard(m), detailsCard(m));
     if (m.status === 'verified') parts.push(posterCard(m));
   }

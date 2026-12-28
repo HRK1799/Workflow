@@ -7,6 +7,7 @@
 import { signToken } from './tokens.js';
 import { accessOf, deskClient, fileKind } from './qa.js';
 import { sendPush } from './webpush.js';
+import { bookClient } from './book.js';
 
 const text = (v, n) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, n);
 const line = (v, n) => text(v, n * 2).replace(/\s+/g, ' ').slice(0, n);
@@ -139,9 +140,10 @@ export const DIRECTORY_SQL = [
   'CREATE TABLE IF NOT EXISTS report (id TEXT PRIMARY KEY, mid TEXT, uid TEXT, about TEXT, text TEXT, at INTEGER, done INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS file (key TEXT PRIMARY KEY, uid TEXT, mid TEXT, name TEXT, type TEXT, kind TEXT, at INTEGER)',
   // What changed on a masjid and who changed it, for its leads and the admin.
+  'CREATE TABLE IF NOT EXISTS keeper (mid TEXT, uid TEXT, PRIMARY KEY (mid, uid))', // who has written in which masjid's accounts
   'CREATE TABLE IF NOT EXISTS log (id TEXT PRIMARY KEY, mid TEXT, uid TEXT, what TEXT, at INTEGER)',
 ];
-const TABLES = ['masjid', 'member', 'invite', 'report', 'file', 'log'];
+const TABLES = ['masjid', 'member', 'invite', 'report', 'file', 'log', 'keeper'];
 const parse = (s, d) => { try { return JSON.parse(s) ?? d; } catch { return d; } };
 const mRow = (r) => r && ({ id: r.id, status: r.status, name: r.name, city: r.city, pin: r.pin, lat: r.lat, lng: r.lng, ...parse(r.data, {}),
   times: parse(r.times, null), next: parse(r.next, null), confirmedAt: r.confirmed, confirmedRole: r.confirmed_role, applicant: r.applicant,
@@ -283,6 +285,13 @@ export class DirectoryStore {
     return this.masjid(id);
   }
 
+  // ---- The accounts (book.js keeps them, in each masjid's own object) ----
+  keeps(id, uid) { this.sql.exec('INSERT OR IGNORE INTO keeper (mid, uid) VALUES (?, ?)', id, uid); }
+  wrote(id, uid, what, now) { this.note(id, uid, `accounts: ${what}`, now); }
+  bookkeeper(uid) { return this.all('SELECT mid FROM keeper WHERE uid = ?', uid).map((r) => r.mid); }
+  books() { return this.all('SELECT DISTINCT mid FROM keeper').map((r) => r.mid); }
+  leads(id) { return this.one('SELECT COUNT(*) AS n FROM member WHERE mid = ? AND role = \'lead\'', id).n; }
+
   // ---- Reports of a mistake ----
   report(id, uid, b, now) {
     if (this.one('SELECT COUNT(*) AS n FROM report WHERE uid = ? AND at > ?', uid, now - DAY).n >= LIMITS.reports) throw fail('you have sent 5 reports today; thank you, please try again tomorrow', 429);
@@ -306,6 +315,8 @@ export class DirectoryStore {
     }
     this.sql.exec('DELETE FROM file WHERE uid = ? AND mid IS NULL', uid);
     this.sql.exec('DELETE FROM member WHERE uid = ?', uid);
+    this.sql.exec('DELETE FROM keeper WHERE uid = ? AND mid IN (SELECT mid FROM keeper GROUP BY mid HAVING COUNT(*) > 1)', uid);
+    this.sql.exec('UPDATE OR IGNORE keeper SET uid = \'\' WHERE uid = ?', uid); // the masjid stays in books(), for the backups
     this.sql.exec('DELETE FROM report WHERE uid = ?', uid);
     this.sql.exec('DELETE FROM invite WHERE by = ?', uid);
     this.sql.exec('UPDATE log SET uid = \'\' WHERE uid = ?', uid);
@@ -418,6 +429,7 @@ export async function masjidRoutes(h) {
   if (path === '/masjids/search' && method === 'GET') return json({ masjids: await dir.search(url.searchParams.get('q') || '') }, 200, headers);
   const one = path.match(/^\/masjids\/(m[a-z0-9]{9})(?:\/([a-z]+)(?:\/([A-Za-z0-9_-]+))?)?$/);
   if (one && !one[2] && method === 'GET') return json({ masjid: publicMasjid(await verified(one[1])) }, 200, headers);
+  if (one?.[2] === 'accounts' && method === 'GET') { await verified(one[1]); return json({ accounts: await bookClient(env, one[1]).open(now) }, 200, headers); }
   if (one?.[2] === 'follow' && method === 'POST') {
     await verified(one[1]);
     const r = await own(one[1]).follow(cleanFollower(await readBody(), env.PUSH_TEST_HOST), now);
@@ -435,8 +447,7 @@ export async function masjidRoutes(h) {
   const admin = (await accessOf(env, account, uid, desk)).role === 'super';
   const person = account.profile?.name || '';
 
-  if (path === '/masjids/upload' && method === 'POST') {
-    if (!files) throw fail('photos cannot be added yet; the admin will ask for them by phone', 503);
+  const readFile = async () => {
     const type = String(request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     const kind = fileKind(type);
     if (!['image', 'pdf'].includes(kind)) throw fail('add a photo or a PDF');
@@ -446,10 +457,26 @@ export async function masjidRoutes(h) {
     if (data.byteLength > LIMITS.fileBytes) throw fail('the file is too large (10 MB at most)', 413);
     let name = 'file';
     try { name = line(decodeURIComponent(request.headers.get('x-file-name') || 'file'), 120).replace(/[\\/]/g, '_') || 'file'; } catch { /* a badly encoded name */ }
+    return { data, name, type, kind };
+  };
+  if (path === '/masjids/upload' && method === 'POST') {
+    if (!files) throw fail('photos cannot be added yet; the admin will ask for them by phone', 503);
+    const { data, name, type, kind } = await readFile();
     const key = `masjid/${uid}/${now.toString(36)}-${rid(6)}`;
     await dir.addFile({ key, uid, name, type, kind, at: now }); // first: it also enforces the daily limit
     await files.put(key, data, { httpMetadata: { contentType: type } });
     return json({ key, name, kind }, 200, headers);
+  }
+  if (one?.[2] === 'bills' && method === 'POST') { // a photo or PDF of a bill, for the masjid's team only
+    if (!files) throw fail('photos cannot be added on this server yet', 503);
+    await verified(one[1]);
+    if (!(await dir.role(one[1], uid))) throw fail('only this masjid\'s team can do this', 403);
+    const f = await readFile();
+    const key = `masjid-bills/${one[1]}/${now.toString(36)}-${rid(8)}`;
+    await dir.keeps(one[1], uid);
+    await bookClient(env, one[1]).addBill({ key, uid, name: f.name, type: f.type, kind: f.kind, at: now });
+    await files.put(key, f.data, { httpMetadata: { contentType: f.type } });
+    return json({ key, name: f.name, kind: f.kind }, 200, headers);
   }
   const body = method === 'POST' || method === 'PUT' ? await readBody() : {};
 
@@ -460,12 +487,14 @@ export async function masjidRoutes(h) {
   }
   if (path === '/masjids/join' && method === 'POST') return json(await dir.join(await sha(String(body.token ?? '')), uid, person, now), 200, headers);
 
+  /** A stored photo or PDF with a link that works for an hour. */
+  const link = async (f) => (files ? { name: f.name, kind: f.kind, url: `${url.origin}/qa/file?t=${encodeURIComponent(await signToken(secret, { kind: 'file', key: f.key, type: f.type, name: f.name, exp: now + 3600000 }))}` } : { name: f.name, kind: f.kind });
+
   // ---- The admin ----
   if (path === '/masjids/admin' && method === 'GET') {
     if (!admin) throw fail('only the admin can do this', 403);
     const status = url.searchParams.get('status') || 'pending';
     const list = await dir.list(['pending', 'verified', 'suspended', 'rejected'].includes(status) ? status : 'pending');
-    const link = async (f) => (files ? { name: f.name, kind: f.kind, url: `${url.origin}/qa/file?t=${encodeURIComponent(await signToken(secret, { kind: 'file', key: f.key, type: f.type, name: f.name, exp: now + 3600000 }))}` } : { name: f.name, kind: f.kind });
     const out = [];
     for (const m of list) out.push({ ...m, proof: await Promise.all((await dir.files(m.id)).map(link)) });
     return json({ masjids: out, counts: await dir.counts(), reports: await dir.reports() }, 200, headers);
@@ -483,7 +512,8 @@ export async function masjidRoutes(h) {
   }
   if (action === 'report' && !arg && method === 'POST') { await verified(id); await dir.report(id, uid, body, now); return json({ ok: true }, 200, headers); }
 
-  const role = (await dir.role(id, uid)) ?? (admin ? 'admin' : null);
+  const mine = await dir.role(id, uid);
+  const role = mine ?? (admin ? 'admin' : null);
   if (!role) throw fail('only this masjid\'s team can do this', 403);
   const lead = role === 'lead' || admin;
   const needLead = () => { if (!lead) throw fail('only a masjid lead can do this', 403); };
@@ -515,6 +545,42 @@ export async function masjidRoutes(h) {
   }
   if (action === 'invites' && arg && method === 'DELETE') { needLead(); await dir.cancelInvite(id, arg); return json({ ok: true }, 200, headers); }
   if (action === 'members' && arg && method === 'DELETE') { if (arg !== uid) needLead(); await dir.leave(id, arg, uid, now); return json({ ok: true }, 200, headers); }
+
+  // ---- The accounts. The app's admin may look, but only the masjid's own team enters and approves. ----
+  if (['book', 'entries', 'close', 'export'].includes(action)) {
+    const book = bookClient(env, id);
+    const q = url.searchParams;
+    if (action === 'book' && !arg && method === 'GET') {
+      const v = await book.view(q.get('month') || '', now);
+      const links = async (l) => Promise.all((l ?? []).map(async (e) => ({ ...e, uid: undefined, mine: e.uid === uid, bills: await Promise.all(e.bills.map(link)) })));
+      return json({ ...v, waiting: await links(v.waiting), entries: await links(v.entries), role, leads: await dir.leads(id), files: Boolean(files) }, 200, headers);
+    }
+    if (action === 'export' && !arg && method === 'GET') {
+      needLead();
+      const from = String(q.get('from')), to = String(q.get('to'));
+      if (![from, to].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) throw fail('choose the date');
+      return json({ entries: (await book.range(from, to)).map((e) => ({ ...e, uid: undefined, bills: e.bills.map((f) => f.name) })) }, 200, headers);
+    }
+    if (method === 'GET') return null;
+    if (m.status !== 'verified') throw fail('the accounts open once the masjid is verified', 409);
+    if (!mine) throw fail('only this masjid\'s team can do this', 403);
+    const leadOnly = () => { if (mine !== 'lead') throw fail('only a masjid lead can do this', 403); };
+    await dir.keeps(id, uid);
+    const done = async (what, r) => { await dir.wrote(id, uid, what, now); return json({ ok: true, id: r }, 200, headers); };
+    if (action === 'book' && !arg && method === 'POST') { leadOnly(); return done('set up', await (body.again ? book.reopen(body, uid, person, now) : book.setup(body, uid, person, now))); }
+    if (action === 'book' && !arg && method === 'PUT') { leadOnly(); return json({ settings: await book.change(body) }, 200, headers); }
+    if (action === 'close' && !arg && method === 'POST') { leadOnly(); await book.close(body, uid, person, now); return done(`closed ${body.month}`); }
+    if (action === 'entries' && !arg && method === 'POST') return done('entered', await book.enter(body, uid, person, Boolean(files), now));
+    if (action === 'entries' && arg && method === 'POST') {
+      const n = Number(arg);
+      if (body.do === 'withdraw') { await book.withdraw(n, uid, now); return done(`withdrew ${n}`); }
+      if (body.do === 'correct') return done(`corrects ${n}`, await book.correct(n, body.reason, uid, person, now));
+      leadOnly();
+      if (body.do === 'approve') { await book.approve(n, uid, person, now); return done(`approved ${n}`); }
+      if (body.do === 'decline') { await book.decline(n, body.reason, uid, person, now); return done(`declined ${n}`); }
+    }
+    return null;
+  }
   if (action === 'reports' && arg && method === 'POST') { needLead(); await dir.reportDone(arg, id); return json({ ok: true }, 200, headers); }
   return null;
 }

@@ -95,12 +95,48 @@ ok('a change planned for a later day', plan.masjid?.next?.from === day && plan.m
 ok('and cancelled', (await call('DELETE', `/masjids/${id}/next`, lead)).masjid?.next === null);
 ok('confirmed', (await call('POST', `/masjids/${id}/confirm`, helper)).masjid?.confirmedAt > stamp);
 
+// The accounts.
+const lead2 = await account(`second${stamp}@example.com`, 'Salim Khan');
+await call('POST', '/masjids/join', lead2, { token: (await call('POST', `/masjids/${id}/invites`, lead, { role: 'lead', name: 'Salim' })).token });
+const ist = (d = 0) => new Date(Date.now() + 5.5 * 3600000 - d * 86400000).toISOString().slice(0, 10), today = ist();
+const book = (who) => call('GET', `/masjids/${id}/book`, who), act = (who, n, b) => call('POST', `/masjids/${id}/entries/${n}`, who, b), enter = (who, b) => call('POST', `/masjids/${id}/entries`, who, { how: 'cash', date: today, fund: 'general', ...b });
+ok('no accounts are public before they start', (await call('GET', `/masjids/${id}/accounts`)).accounts === null);
+ok('only a lead starts the accounts', (await call('POST', `/masjids/${id}/book`, helper, { start: today.slice(0, 7) })).status === 403);
+const set = await call('POST', `/masjids/${id}/book`, lead, { start: today.slice(0, 7), billLimit: '2000', opening: { general: { cash: '1000', bank: '5000' } } });
+ok('a lead starts them', set.status === 200, set.error);
+const opened = (await book(lead2)).waiting;
+ok('who entered cannot approve; the app\'s admin and strangers cannot either', (await act(lead, opened[0].id, { do: 'approve' })).status === 403 && (await act(admin, opened[0].id, { do: 'approve' })).status === 403 && (await act(other, opened[0].id, { do: 'approve' })).status === 403);
+for (const e of opened) await act(lead2, e.id, { do: 'approve' });
+const fri = await enter(helper, { kind: 'in', cat: 'friday', amount: '4,500', counted: ['Yusuf', 'Bilal'] });
+ok('the muezzin enters a collection but cannot approve', fri.status === 200 && (await act(helper, fri.id, { do: 'approve' })).status === 403, fri.error);
+ok('approved by a lead', (await act(lead, fri.id, { do: 'approve' })).status === 200);
+ok('a large bill needs its photo', /photo/.test((await enter(helper, { kind: 'out', cat: 'repairs', amount: '2500' })).error));
+ok('a stranger cannot add a bill or read the book', (await call('POST', `/masjids/${id}/bills`, other, png, 'image/png')).status === 403 && (await book(other)).status === 403);
+const bill = await call('POST', `/masjids/${id}/bills`, helper, png, 'image/png');
+const rep = await enter(helper, { kind: 'out', cat: 'repairs', amount: '2500', bills: [bill.key], note: 'Rashid plumber' });
+await act(lead2, rep.id, { do: 'approve' });
+const bv = await book(lead), shown = bv.entries.find((e) => e.id === rep.id);
+ok('the team opens the bill', (await fetch(shown.bills[0].url, { headers: { origin: ORIGIN } })).status === 200 && shown.name === 'Yusuf' && shown.byName === 'Salim Khan', bill.error);
+const acc = await call('GET', `/masjids/${id}/accounts`), am = acc.accounts?.months[0].funds.general;
+ok('the public sees totals', am?.start === 600000 && am.in.friday === 450000 && am.out.repairs === 250000 && am.end === 800000);
+ok('and no name, note, bill or balance by bank', !/Rashid|Yusuf|Salim|Bilal|bill|bank|uid/.test(JSON.stringify(acc)));
+const fixIt = await act(helper, rep.id, { do: 'correct', reason: 'Wrong amount' }); await act(lead, fixIt.id, { do: 'approve' });
+ok('a correction cancels it and both stay', (await call('GET', `/masjids/${id}/accounts`)).accounts.months[0].funds.general.end === 1050000 && (await book(lead)).entries.filter((e) => [rep.id, fixIt.id].includes(e.id)).length === 2);
+ok('this month cannot be closed yet', (await call('POST', `/masjids/${id}/close`, lead, { month: today.slice(0, 7), cash: '1', bank: '1' })).status === 409);
+ok('only leads take the yearly file', (await call('GET', `/masjids/${id}/export?from=2026-04-01&to=2027-12-31`, helper)).status === 403 && (await call('GET', `/masjids/${id}/export?from=2026-04-01&to=2027-12-31`, lead)).entries?.length === 5);
+const bk = await call('POST', '/admin/backups', admin);
+ok('the backup includes the accounts', bk.status === 200, bk.error);
+const zipped = await fetch(`${API}/admin/backups/file?name=${(await call('GET', '/admin/backups', admin)).backups?.[0]?.name}`, { headers: { origin: ORIGIN, authorization: `Bearer ${admin}` } });
+const saved = JSON.parse(await new Response(zipped.body.pipeThrough(new DecompressionStream('gzip'))).text());
+ok('with every entry of this masjid', saved.books?.[id]?.entry.length === 5);
+
 // Reports, pausing, deleting the account.
 ok('a report needs an account, then reaches the lead', (await call('POST', `/masjids/${id}/report`, null, { about: 'times' })).status === 401 && (await call('POST', `/masjids/${id}/report`, other, { about: 'times', text: 'Isha is 8:15' })).ok && (await call('GET', `/masjids/${id}/team`, lead)).reports?.[0]?.text === 'Isha is 8:15');
 ok('paused: gone from the public, the lead sees why', (await call('POST', `/masjids/${id}/decide`, admin, { status: 'suspended', reason: 'Committee changed' })).masjid?.status === 'suspended' && (await call('GET', `/masjids/${id}`)).status === 404 && (await call('GET', '/masjids/mine', lead)).masjids?.[0].reason === 'Committee changed');
 ok('no changes while paused', (await call('PUT', `/masjids/${id}/times`, helper, { times })).status === 409);
 await call('DELETE', '/me', helper);
-ok('a deleted account leaves the team', (await call('GET', `/masjids/${id}/team`, lead)).members?.length === 1);
+ok('a deleted account leaves the team', (await call('GET', `/masjids/${id}/team`, lead)).members?.length === 2);
+ok('and its name leaves the accounts, which stay', await book(lead).then((v) => v.entries.length === 5 && !JSON.stringify(v.entries.map((e) => [e.name, e.byName])).includes('Yusuf')));
 const limited = `limited${stamp}@example.com`, second = await account(limited, 'Limited Admin');
 ok('an admin with chosen areas cannot see applications', (await call('POST', '/admin/staff', admin, { email: limited, role: 'admin', perms: ['questions'] })).status === 200 && (await call('GET', '/masjids/admin', second)).status === 403);
 const log = (await call('GET', '/admin/history?kind=admin', admin)).entries?.filter((e) => e.target === id).map((e) => e.action);

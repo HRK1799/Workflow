@@ -70,3 +70,16 @@ html[lang='ur'] .mj-next b { line-height: 1.8; }
 .mj .checks .check { min-height: 2.5rem; margin: 0; }
 [dir='rtl'] .topbar .brand { margin-right: 0; margin-left: auto; }
 [dir='rtl'] .mj summary::after, [dir='rtl'].mj summary::after, [dir='rtl'] body.mj summary::after { margin-left: 0; margin-right: auto; }
+
+/* The accounts */
+.mj-money { margin-top: 0.8rem; } .mj-money caption { text-align: start; font-weight: 700; padding: 0.4rem 0; }
+.mj-money .part > * { font-weight: 500; padding: 0.35rem 0.5rem; border-bottom: 0; } .mj-money .part > :first-child { padding-inline-start: 1.4rem; }
+.mj-money .total > * { font-weight: 700; } .mj-money .in > * { background: var(--sea-soft); color: var(--on-soft); } .mj-money .out > * { background: var(--peach-soft); color: var(--peach-ink); }
+.mj-money td { white-space: nowrap; }
+.mj .card > select { width: 100%; margin-bottom: 0.8rem; }
+.mj-total { font: 700 2.2rem/1.3 'Plus Jakarta Sans', sans-serif; margin: 0; font-variant-numeric: tabular-nums; }
+.mj-entry { padding: 0.8rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.3rem; justify-items: start; } .mj-entry:last-child { border-bottom: 0; }
+.mj-entry-top { display: flex; justify-content: space-between; gap: 0.8rem; width: 100%; } .mj-entry-top > :last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mj-entry .plus { color: var(--ok); } .mj-entry .minus { color: var(--danger); } .mj-entry.off .mj-entry-top { opacity: 0.6; text-decoration: line-through; }
+.mj-entry small { color: var(--muted); } .mj-entry p { margin: 0; overflow-wrap: anywhere; } .mj-entry details { width: 100%; }
+.mj-bills { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }

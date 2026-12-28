@@ -127,6 +127,15 @@ without it, registering still works and the admin asks for the photo by phone. F
 the nightly backup: phones send them again when the app or a masjid page is opened. `test/masjid-e2e.mjs` checks the whole
 journey against `wrangler dev`.
 
+### A masjid's accounts
+
+`src/book.js` keeps each masjid's accounts in that masjid's own object and enforces the rules: one person enters and a
+different lead approves; only approved entries count; nothing is edited or deleted, a correction cancels an entry and both
+stay; collections in cash name two counters; an expense over the masjid's limit needs a photo of the bill; zakat is its own
+fund and cannot be overspent; a month closes only when cash and bank match, and is then locked. The public route gives
+totals by type only. The admin can look but not enter or approve. The accounts are in the nightly backup and come back only
+where they are gone altogether; bill photos are in R2, not in the backup.
+
 ## Users and backups (the admin, on the Mufti desk)
 
 - **Users**: every account, with counts (users, active this week, disabled), search by name, email or ID, **Export

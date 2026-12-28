@@ -7,11 +7,12 @@ import { net, follow, unfollow, isFollowing, refreshFollows, publicUrl, deskUrl,
 import { t, say, langPicker, dateText } from './masjidtext.js';
 import { istNow, clock, planned, nextJamaat, isStale } from './masjidtimes.js';
 import { el, timesTable, planBox } from './masjidui.js';
+import { accountsCard } from './masjidmoney.js';
 
 installIcons();
 const page = document.getElementById('page');
 const id = new URLSearchParams(location.search).get('m') || '';
-let m = null, followNote = '', drawn = '';
+let m = null, followNote = '', drawn = '', accounts = null, month = '';
 
 const button = (cls, ic, label, onclick) => { const b = el('button', cls); b.innerHTML = icon(ic); b.append(el('span', '', label)); b.onclick = onclick; return b; };
 const linkTo = (href, ic, label) => { const a = el('a', 'btn'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon(ic); a.append(el('span', '', label)); return a; };
@@ -99,6 +100,7 @@ function render() {
   const parts = [head()];
   if (!stale) parts.push(nextCard()); // a next jamaat nobody has confirmed lately would be a guess
   parts.push(timesCard(stale));
+  if (accounts) parts.push(accountsCard(accounts, month, (x) => { month = x; }));
   if (m.facilities.length || m.about) {
     const c = el('section', 'card');
     if (m.facilities.length) { const ul = el('ul', 'mj-chips'); ul.append(...m.facilities.map((x) => el('li', 'mj-tag', t(x)))); c.append(el('h2', '', t('facilities')), ul); }
@@ -129,6 +131,7 @@ async function load(first) {
     if (!fresh) throw Object.assign(new Error('not found'), { status: 404 });
     const changed = JSON.stringify(fresh) !== JSON.stringify(m);
     m = fresh;
+    if (first) net.accounts(id).then((a) => { accounts = a; if (a && !page.querySelector('details[open]')) render(); }).catch(() => {}); // the page does not wait for them
     if (first || (changed && !page.querySelector('details[open]'))) render();
   } catch (e) {
     if (!first) return; // what is shown stays
