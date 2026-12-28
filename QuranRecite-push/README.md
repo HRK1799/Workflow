@@ -62,7 +62,7 @@ details and email addresses stay with Lemon Squeezy. Donations need nothing here
    - **Donation**: a one-time product with "pay what you want", and a **Monthly donation** subscription
      (pay what you want, or a few fixed amounts).
 2. For each product, set the confirmation button link to return to the app:
-   `https://hrk1799.github.io/Workflow/?support=premium` for Premium, `…/?support=thanks` for donations.
+   `https://readquranmajid.com/?support=premium` for Premium, `…/?support=thanks` for donations.
 3. **Settings → Webhooks → +**: URL `https://quran-recite-push.<your-subdomain>.workers.dev/billing/webhook`,
    a signing secret of your choice, events `subscription_created`, `subscription_updated`, `subscription_cancelled`,
    `subscription_resumed`, `subscription_expired`, `subscription_paused`, `subscription_unpaused`.
@@ -96,7 +96,7 @@ gives them a first password, which they must change when they first sign in on t
 Everything about questions is in one Durable Object (`Desk`, SQLite); voice notes and files are in Cloudflare R2.
 
 1. **Choose the admin.** Sign in to the app once (passkey or email), open
-   `https://hrk1799.github.io/Workflow/mufti.html` and copy *Your account ID*. In GitHub, **Settings → Secrets and
+   `https://readquranmajid.com/mufti.html` and copy *Your account ID*. In GitHub, **Settings → Secrets and
    variables → Actions → New repository secret**: `ADMIN_IDS` = that ID (several IDs: comma-separated).
    (`ADMIN_EMAILS` works too, for an account whose email is verified.)
 2. **Turn on R2 for voice notes and files** (questions work as text without it): in the Cloudflare dashboard,
@@ -114,8 +114,8 @@ Deleting an account deletes its questions and files.
 
 ## Masjids
 
-Committees register their masjid; nothing is public until the admin verifies it (`src/masjid.js`). The admin is the same
-account as on the Mufti desk (`ADMIN_IDS` or `ADMIN_EMAILS`). On `masjid-desk.html`, under **Admin**:
+Committees register their masjid; nothing is public until the admin verifies it (`src/masjid.js`). Only **super admins** of
+the Mufti desk can do this, since applications hold phone numbers; each decision is in the history log. On `masjid-desk.html`, under **Admin**:
 
 1. Call both committee members, look at the notice board photo (or visit), and ask two people who know the masjid. All
    three are needed before **Verify this masjid** works.
@@ -144,3 +144,14 @@ No separate database server is needed: accounts are Durable Objects, questions a
 `node test/backup-e2e.mjs` checks the list, export, disabling, the nightly job, download and restore against
 `wrangler dev --test-scheduled` with an R2 binding.
 
+
+## The team and the history log
+
+- **Super admins** (at most two): the accounts in `ADMIN_IDS` / `ADMIN_EMAILS` (fixed; they cannot be removed on the
+  desk), plus one added on the desk (Mufti desk › Team). They can do everything, add and remove admins, and read the
+  history log.
+- **Admins**: added by a super admin by the email of their Read Quran account, with the areas they may use: Muftis,
+  Questions, Users, Backups.
+- **History log** (Mufti desk › History, super admins only): what admins and muftis do, and each account's sign-ins,
+  wrong passwords and password or email changes, never what anyone reads or recites. Kept for one year (the nightly
+  job removes older entries); a deleted account's sign-ins go with it, and other entries keep only its id.

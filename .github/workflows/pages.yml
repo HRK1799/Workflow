@@ -1,5 +1,5 @@
-# Builds QuranRecite-web and publishes it to GitHub Pages (https://hrk1799.github.io/Workflow/), with today's
-# Daily Ayah wallpaper at /Workflow/wallpaper/today.png (rebuilt every night for the iPhone Shortcuts automation).
+# Builds QuranRecite-web and publishes it to GitHub Pages (https://readquranmajid.com/, the custom domain set in Settings › Pages), with today's
+# Daily Ayah wallpaper at /wallpaper/today.png (rebuilt every night for the iPhone Shortcuts automation).
 # Secrets: QURANLAB_KEY (the Quran Lab production web key). Optional, for reminder notifications:
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the push server in QuranRecite-push is then deployed too).
 # Optional variables: VOICE_URL (AI voice proxy), PUSH_URL (overrides the push server's address),
@@ -106,16 +106,16 @@ jobs:
           VITE_LS_DONATE_MONTHLY_URL: ${{ vars.LS_DONATE_MONTHLY_URL }}
           VITE_UPI_ID: ${{ vars.UPI_ID }}
           VITE_UPI_NAME: ${{ vars.UPI_NAME }}
-          PAGES_BASE: /Workflow/
+          PAGES_BASE: /
       - name: Render today's Daily Ayah wallpaper
         env:
           WALLPAPER_TZ: ${{ vars.WALLPAPER_TZ || 'Asia/Kolkata' }}
         run: |
           npx playwright install --with-deps chromium
           mkdir -p dist/wallpaper
-          (npx vite preview --port 4173 --strictPort --base /Workflow/ > preview.log 2>&1 &)
-          curl -s -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://localhost:4173/Workflow/
-          node tools/render-wallpaper.mjs http://localhost:4173/Workflow dist/wallpaper/today.png
+          (npx vite preview --port 4173 --strictPort --base / > preview.log 2>&1 &)
+          curl -s -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://localhost:4173/
+          node tools/render-wallpaper.mjs http://localhost:4173 dist/wallpaper/today.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: QuranRecite-web/dist

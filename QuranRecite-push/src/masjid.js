@@ -5,7 +5,7 @@
 // Public: a verified masjid's name, place, facilities and times. Never public: who applied, the committee's phone
 // numbers, the proof, the followers or how many there are.
 import { signToken } from './tokens.js';
-import { isAdmin, fileKind } from './qa.js';
+import { accessOf, deskClient, fileKind } from './qa.js';
 import { sendPush } from './webpush.js';
 
 const text = (v, n) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, n);
@@ -430,7 +430,9 @@ export async function masjidRoutes(h) {
   const uid = await h.sessionUid();
   const account = await store(`user:${uid}`).get('account');
   if (!account) throw fail('this account no longer exists', 401);
-  const admin = isAdmin(env, account, uid);
+  // Super admins only: applications hold committee members' phone numbers.
+  const desk = deskClient(env);
+  const admin = (await accessOf(env, account, uid, desk)).role === 'super';
   const person = account.profile?.name || '';
 
   if (path === '/masjids/upload' && method === 'POST') {
@@ -475,7 +477,9 @@ export async function masjidRoutes(h) {
   if (!m) throw fail('this masjid is not in the network', 404);
   if (action === 'decide' && method === 'POST') {
     if (!admin) throw fail('only the admin can do this', 403);
-    return json({ masjid: await dir.decide(id, String(body.status ?? ''), body, uid, now) }, 200, headers);
+    const after = await dir.decide(id, String(body.status ?? ''), body, uid, now);
+    await desk?.log({ at: now, kind: 'admin', actor: uid, actorName: person || account.email || '', action: `masjid.${after.status}`, target: id, detail: { name: after.name } }).catch(() => {});
+    return json({ masjid: after }, 200, headers);
   }
   if (action === 'report' && !arg && method === 'POST') { await verified(id); await dir.report(id, uid, body, now); return json({ ok: true }, 200, headers); }
 

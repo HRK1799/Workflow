@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 # The app's addresses allowed to use this server (comma-separated).
-ALLOWED_ORIGINS = "https://hrk1799.github.io,http://localhost:5173"
+ALLOWED_ORIGINS = "https://readquranmajid.com,https://hrk1799.github.io,http://localhost:5173"
 
 # The nightly backup of accounts and questions to R2 (02:17 India time, IST; needs R2).
 [triggers]

@@ -87,5 +87,6 @@ export async function exportUser(env, uid) {
     exported: new Date().toISOString(), id: uid, account: { ...rest, hasPassword: Boolean(pw), passkeys: Object.keys(creds ?? {}).length },
     synced: (await s.get('sync')) ?? null, questions: await deskClient(env).exportUser(uid),
     masjids: (await directoryClient(env)?.exportUser(uid)) ?? null,
+    history: await deskClient(env).history({ who: uid, limit: 200 }),
   };
 }

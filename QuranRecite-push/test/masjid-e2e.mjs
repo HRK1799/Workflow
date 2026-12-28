@@ -101,5 +101,9 @@ ok('paused: gone from the public, the lead sees why', (await call('POST', `/masj
 ok('no changes while paused', (await call('PUT', `/masjids/${id}/times`, helper, { times })).status === 409);
 await call('DELETE', '/me', helper);
 ok('a deleted account leaves the team', (await call('GET', `/masjids/${id}/team`, lead)).members?.length === 1);
+const limited = `limited${stamp}@example.com`, second = await account(limited, 'Limited Admin');
+ok('an admin with chosen areas cannot see applications', (await call('POST', '/admin/staff', admin, { email: limited, role: 'admin', perms: ['questions'] })).status === 200 && (await call('GET', '/masjids/admin', second)).status === 403);
+const log = (await call('GET', '/admin/history?kind=admin', admin)).entries?.filter((e) => e.target === id).map((e) => e.action);
+ok('the decisions are in the history log', log?.join() === 'masjid.suspended,masjid.verified', log?.join());
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exitCode = failed ? 1 : 0;

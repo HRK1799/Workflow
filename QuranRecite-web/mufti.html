@@ -66,6 +66,8 @@
         <button role="tab" data-d="muftis" aria-selected="false" hidden>Muftis</button>
         <button role="tab" data-d="users" aria-selected="false" hidden>Users</button>
         <button role="tab" data-d="backups" aria-selected="false" hidden>Backups</button>
+        <button role="tab" data-d="team" aria-selected="false" hidden>Team</button>
+        <button role="tab" data-d="history" aria-selected="false" hidden>History</button>
       </div>
 
       <section class="desk-pane" data-p="list">
@@ -113,6 +115,37 @@
         </div>
         <ul id="bList" class="backup-list"></ul>
         <p class="note"><b>Restore</b> puts back what is missing from a backup (a deleted account, a lost question). It never changes or removes anything that is there now.</p>
+      </section>
+
+      <section class="desk-pane" data-p="team" hidden>
+        <div class="card">
+          <h2 class="card-title"><span class="h-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>The team</h2>
+          <p class="note"><b>Super admins</b> (at most two) can do everything: add and remove admins, choose what each may do, and read the history log. <b>Admins</b> use only the areas ticked for them.</p>
+          <form id="tForm" class="form-stack" novalidate>
+            <label for="tEmail">Their email (the one they use in Read Quran)</label>
+            <input id="tEmail" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com">
+            <span class="label">Role</span>
+            <div class="desk-checks" id="tRole">
+              <label class="check"><input type="radio" name="tRole" value="admin" checked> Admin</label>
+              <label class="check"><input type="radio" name="tRole" value="super"> Super admin</label>
+            </div>
+            <div id="tPermsWrap"><span class="label">Areas they may use</span><div id="tPerms" class="desk-checks"></div></div>
+            <button class="primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add to the team</span></button>
+            <p id="tMsg" class="note" aria-live="polite"></p>
+          </form>
+        </div>
+        <ul id="tList" class="user-list"></ul>
+        <p class="note">Someone must have a Read Quran account before you add them. A super admin set in GitHub (ADMIN_IDS) cannot be changed here.</p>
+      </section>
+
+      <section class="desk-pane" data-p="history" hidden>
+        <div class="desk-filter"><label for="hKind">Show</label>
+          <select id="hKind"><option value="">Everything</option><option value="admin">Admin actions</option><option value="mufti">Mufti actions</option><option value="security">Sign-ins and security</option></select>
+        </div>
+        <p id="hWho" class="note" hidden></p>
+        <ul id="hList" class="user-list"></ul>
+        <button id="hMore" class="link-like" hidden>Show older</button>
+        <p class="note">What admins and muftis do, and each account's sign-ins and password or email changes. Never what anyone reads or recites. Kept for one year; a deleted account's sign-ins go with it.</p>
       </section>
 
       <section class="desk-pane" data-p="muftis" hidden>
